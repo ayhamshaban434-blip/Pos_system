@@ -1526,23 +1526,47 @@
     }
 
     // =========================================================================
-    // NAVIGATION (HOME GRID <-> SUB-SCREENS)
+    // NAVIGATION & MOBILE BACK BUTTON HANDLER (HOME GRID <-> SUB-SCREENS)
     // =========================================================================
-    function openSection(secId, titleText) {
+    function renderHomeUI() {
+      document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('sub-screen-bar').classList.add('hidden');
+      document.getElementById('home-dashboard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSection(secId, titleText, skipPush = false) {
       document.getElementById('home-dashboard').classList.add('hidden');
       document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('sub-screen-bar').classList.remove('hidden');
       document.getElementById('sub-screen-title').textContent = titleText;
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) {
+        history.pushState({ view: 'section', secId, titleText }, '', '#' + secId);
+      }
     }
 
     function goHome() {
-      document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('sub-screen-bar').classList.add('hidden');
-      document.getElementById('home-dashboard').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (history.state && history.state.view === 'section') {
+        history.back();
+      } else {
+        renderHomeUI();
+      }
     }
+
+    window.addEventListener('popstate', (e) => {
+      const appVisible = !document.getElementById('app-screen').classList.contains('hidden');
+      if (!appVisible) return;
+      const inSubScreen = !document.getElementById('sub-screen-bar').classList.contains('hidden');
+      if (inSubScreen) {
+        renderHomeUI();
+        history.pushState({ view: 'home' }, '', '#home');
+      } else {
+        history.pushState({ view: 'home' }, '', '#home');
+        toast('أنت في الشاشة الرئيسية (استخدم زر خروج بالأعلى للخروج)', 'info');
+      }
+    });
 
     function switchSubPill(panelId, btn) {
       const parent = btn.closest('.sec-panel');
@@ -1652,6 +1676,8 @@
         document.getElementById('mfg-form-area').classList.remove('hidden');
       }
 
+      history.replaceState({ view: 'home' }, '', '#home');
+      history.pushState({ view: 'home' }, '', '#home');
       document.getElementById('mfg-date').value = new Date().toISOString().slice(0, 10);
       renderQueueBanner();
       await refreshAllData();
