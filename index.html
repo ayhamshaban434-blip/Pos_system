@@ -1144,20 +1144,45 @@
           <button type="button" id="btn-create-branch" class="btn-primary" style="width:100%;" onclick="saveBranchWithUser()">🏢 إنشاء الفرع وحساب الدخول معاً</button>
         </div>
 
+        <!-- Edit Existing Branch Card -->
+        <div id="edit-branch-card" class="card hidden" style="border:2px solid var(--primary);background:#f0fdfa;">
+          <div class="card-title">
+            <span>✏️ تعديل بيانات الفرع وحساب الدخول</span>
+            <button type="button" class="btn-outline btn-sm" onclick="closeEditBranch()">إغلاق</button>
+          </div>
+          <input type="hidden" id="edit-branch-id" />
+          <div class="grid grid-3 mb-2">
+            <div>
+              <label>اسم الفرع / المستودع</label>
+              <input type="text" id="edit-branch-name" />
+            </div>
+            <div>
+              <label>اسم المستخدم للدخول</label>
+              <input type="text" id="edit-branch-username" dir="ltr" placeholder="مثال: branch1" />
+            </div>
+            <div>
+              <label>كلمة مرور جديدة (اتركها فارغة للإبقاء على القديمة)</label>
+              <input type="text" id="edit-branch-password" dir="ltr" placeholder="6 أحرف على الأقل..." />
+            </div>
+          </div>
+          <button type="button" id="btn-update-branch" class="btn-primary" style="width:100%;" onclick="submitEditBranch()">💾 حفظ التعديلات</button>
+        </div>
+
         <div class="card">
           <div class="card-title">
-            <span>الفروع وأرصدة الصناديق وإدارة كلمات المرور</span>
+            <span>الفروع وأرصدة الصناديق وإدارة الحسابات</span>
             <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('branches')">📥 تصدير Excel</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th>الرمز</th>
                   <th>الفرع</th>
                   <th>اسم المستخدم</th>
                   <th>صندوق الليرة (SYP)</th>
                   <th>صندوق الدولار (USD)</th>
-                  <th>إدارة كلمة المرور</th>
+                  <th>التعديل وكلمة المرور</th>
                 </tr>
               </thead>
               <tbody id="branches-list-body"></tbody>
