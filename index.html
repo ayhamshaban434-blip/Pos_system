@@ -220,13 +220,22 @@
     .tile-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
     .tile-btn:active { transform: scale(0.97); background: #eaf5f1; }
     .tile-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
+      width: auto;
+      height: auto;
+      min-width: 56px;
+      min-height: 56px;
+      background: transparent !important;
+      border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 25px;
+      font-size: 38px;
+      line-height: 1.1;
+      filter: drop-shadow(0 3px 6px rgba(15, 41, 38, 0.14));
+      transition: transform 0.16s ease;
+    }
+    .tile-btn:hover .tile-icon {
+      transform: scale(1.08);
     }
     .tile-title { font-size: 15.5px; font-weight: 800; color: var(--secondary); line-height: 1.3; }
     .tile-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.3; }
@@ -434,25 +443,25 @@
         <!-- Branch Home Grid (4 Core Tiles) -->
         <div id="branch-home-grid" class="home-grid hidden">
           <button type="button" class="tile-btn" onclick="openSection('sec-invoices', '🧾 الفواتير ونقطة البيع')">
-            <div class="tile-icon" style="background:#ccfbf1;color:#0f766e;">🧾</div>
+            <div class="tile-icon" style="color:#0f766e;">🛍️</div>
             <div class="tile-title">الفواتير</div>
             <div class="tile-sub">فاتورة بيع • شراء • مرتجع</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', '💰 الصندوق والسندات')">
-            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">💰</div>
+            <div class="tile-icon" style="color:#15803d;">🏦</div>
             <div class="tile-title">الصندوق</div>
             <div class="tile-sub">قبض • صرف • تحويل • تصريف</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', '📦 المخزن والتصنيع')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">📦</div>
+            <div class="tile-icon" style="color:#b45309;">🏭</div>
             <div class="tile-title">المخزن</div>
             <div class="tile-sub">تصنيع • تحويل مستودع • جرد</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-reports', '📊 الكشوفات والتقارير')">
-            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">📊</div>
+            <div class="tile-icon" style="color:#0369a1;">📈</div>
             <div class="tile-title">الكشوفات</div>
             <div class="tile-sub">ملخص اليوم • حسابات • فواتير</div>
           </button>
@@ -461,43 +470,43 @@
         <!-- Admin Home Grid (Full Control Tiles) -->
         <div id="admin-home-grid" class="home-grid hidden">
           <button type="button" class="tile-btn" onclick="openSection('sec-branches', '🏢 إدارة الفروع والمستخدمين')">
-            <div class="tile-icon" style="background:#ccfbf1;color:#0f766e;">🏢</div>
+            <div class="tile-icon" style="color:#0f766e;">🏬</div>
             <div class="tile-title">الفروع والمستخدمون</div>
             <div class="tile-sub">إضافة فرع وحساب • كلمات المرور</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-invoices', '🧾 الفواتير والرقابة')">
-            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🧾</div>
+            <div class="tile-icon" style="color:#0f766e;">🛍️</div>
             <div class="tile-title">الفواتير</div>
             <div class="tile-sub">إنشاء ومراجعة فواتير الفروع</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', '💸 الخزينة والسندات')">
-            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">💸</div>
+            <div class="tile-icon" style="color:#15803d;">🏦</div>
             <div class="tile-title">الخزينة والسندات</div>
             <div class="tile-sub">قبض • صرف • تحويلات الصناديق</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', '📦 المواد والجرد والتسويات')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">📦</div>
+            <div class="tile-icon" style="color:#b45309;">🏭</div>
             <div class="tile-title">المواد والمخازن</div>
             <div class="tile-sub">بطاقات المواد • التسعير • الجرد</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-parties', '👥 الزبائن والموردون')">
-            <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">👥</div>
+            <div class="tile-icon" style="color:#0369a1;">🤝</div>
             <div class="tile-title">الزبائن والموردون</div>
             <div class="tile-sub">فتح الحسابات وكشوفات الذمم</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-reports', '📊 التقارير والأرباح و Excel')">
-            <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">📊</div>
+            <div class="tile-icon" style="color:#15803d;">📈</div>
             <div class="tile-title">التقارير و Excel</div>
             <div class="tile-sub">الأرباح • المبيعات • التصدير الشامل</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', '⚙️ الإعدادات وسعر الصرف')">
-            <div class="tile-icon" style="background:#e2e8f0;color:#334155;">⚙️</div>
+            <div class="tile-icon" style="color:#115e59;">🛠️</div>
             <div class="tile-title">الإعدادات والشجرة</div>
             <div class="tile-sub">سعر الصرف • التصنيفات • الإقفال</div>
           </button>
@@ -521,25 +530,25 @@
         <!-- Step A: Only the 4 Invoice Type Icon Cards -->
         <div id="inv-type-menu" class="home-grid">
           <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('sale')">
-            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">🛒</div>
+            <div class="tile-icon" style="color:#15803d;">🛍️</div>
             <div class="tile-title">فاتورة بيع</div>
             <div class="tile-sub">نقطة بيع للزبائن</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('purchase')">
-            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">📥</div>
+            <div class="tile-icon" style="color:#0369a1;">📦</div>
             <div class="tile-title">فاتورة شراء</div>
             <div class="tile-sub">إدخال مشتريات ومواد</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('sale_return')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">↩️</div>
+            <div class="tile-icon" style="color:#b45309;">🔄</div>
             <div class="tile-title">مرتجع بيع</div>
             <div class="tile-sub">إرجاع بضاعة من زبون</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('purchase_return')">
-            <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">↪️</div>
+            <div class="tile-icon" style="color:#b91c1c;">🔁</div>
             <div class="tile-title">مرتجع شراء</div>
             <div class="tile-sub">إرجاع بضاعة لمورد</div>
           </button>
@@ -703,31 +712,31 @@
         <!-- Step A: Separate Cashbox Icon Cards (قبض، دفع، تصريف، تحويل، كشف) -->
         <div id="cb-menu" class="home-grid">
           <button type="button" class="tile-btn" onclick="openVoucherKindForm('receipt', '📥 أمر قبض')">
-            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📥</div>
+            <div class="tile-icon" style="color:#15803d;">💵</div>
             <div class="tile-title">قبض</div>
             <div class="tile-sub">سند قبض نقدي</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openVoucherKindForm('payment', '📤 أمر دفع')">
-            <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">📤</div>
+            <div class="tile-icon" style="color:#b91c1c;">💳</div>
             <div class="tile-title">دفع</div>
             <div class="tile-sub">سند دفع / صرف</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openVoucherKindForm('exchange', '💱 تصريف عملة')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">💱</div>
+            <div class="tile-icon" style="color:#0f766e;">🪙</div>
             <div class="tile-title">تصريف</div>
             <div class="tile-sub">تصريف بين الليرة والدولار</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-transfers', '🔄 تحويل لصندوق آخر')">
-            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🔄</div>
+            <div class="tile-icon" style="color:#0369a1;">💸</div>
             <div class="tile-title">تحويل</div>
             <div class="tile-sub">تحويل نقدي لصندوق آخر</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-statement', '📑 كشف الصندوق')">
-            <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">📑</div>
+            <div class="tile-icon" style="color:#115e59;">📋</div>
             <div class="tile-title">كشف</div>
             <div class="tile-sub">سجل حركات الصندوق</div>
           </button>
@@ -886,25 +895,25 @@
         <!-- Step A: Only the Warehouse Icon Cards -->
         <div id="wh-menu" class="home-grid">
           <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-inventory', '📊 موجودات المخزن والمواد')">
-            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📊</div>
+            <div class="tile-icon" style="color:#0f766e;">📦</div>
             <div class="tile-title">موجودات المخزن</div>
             <div class="tile-sub">تقرير الأرصدة والأسعار والبحث</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-mfg', '🏭 التصنيع والإنتاج')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">🏭</div>
+            <div class="tile-icon" style="color:#b45309;">⚙️</div>
             <div class="tile-title">التصنيع والإنتاج</div>
             <div class="tile-sub">إنتاج مواد تامة من مواد أولية</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-transfer', '🚚 تحويل لمستودع آخر')">
-            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🚚</div>
+            <div class="tile-icon" style="color:#0369a1;">🚛</div>
             <div class="tile-title">تحويل لمستودع آخر</div>
             <div class="tile-sub">إرسال واستلام بضاعة بين الفروع</div>
           </button>
 
           <button type="button" class="tile-btn admin-only" onclick="openWarehouseSubPanel('wh-adjust', '⚖️ التسويات والافتتاحي')">
-            <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">⚖️</div>
+            <div class="tile-icon" style="color:#15803d;">🧾</div>
             <div class="tile-title">التسويات والافتتاحي</div>
             <div class="tile-sub">تسوية مخزنية وأرصدة افتتاحية</div>
           </button>
