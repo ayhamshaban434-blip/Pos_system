@@ -699,157 +699,171 @@
            SECTION 2: CASHBOX & VOUCHERS (الصندوق)
       ========================================================== -->
       <section id="sec-cashbox" class="sec-panel hidden">
-        <div class="sub-pills">
-          <button type="button" class="sub-pill active" onclick="switchSubPill('cb-vouchers', this)">
-            <span class="pill-ico">📥📤</span>
-            <span>قبض / صرف / تصريف</span>
+        <!-- Step A: Only the 3 Cashbox Icon Cards -->
+        <div id="cb-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-vouchers', '📥📤 قبض / صرف / تصريف')">
+            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📥📤</div>
+            <div class="tile-title">قبض / صرف / تصريف</div>
+            <div class="tile-sub">سندات القبض والصرف وتصريف العملة</div>
           </button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('cb-transfers', this)">
-            <span class="pill-ico">🔄</span>
-            <span>تحويل لصندوق آخر</span>
+
+          <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-transfers', '🔄 تحويل لصندوق آخر')">
+            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🔄</div>
+            <div class="tile-title">تحويل لصندوق آخر</div>
+            <div class="tile-sub">إرسال واستلام التحويلات النقدية</div>
           </button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('cb-statement', this)">
-            <span class="pill-ico">📑</span>
-            <span>كشف الصندوق</span>
+
+          <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-statement', '📑 كشف الصندوق')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">📑</div>
+            <div class="tile-title">كشف الصندوق</div>
+            <div class="tile-sub">سجل حركات الصندوق والسندات</div>
           </button>
         </div>
 
-        <!-- Sub-panel: Receipt / Payment / Exchange -->
-        <div id="cb-vouchers" class="sub-panel">
-          <div class="card">
-            <div class="card-title"><span>سند مالي جديد (قبض / صرف / تصريف عملة)</span></div>
-            <div class="grid grid-4 mb-2">
-              <div>
-                <label>نوع السند</label>
-                <select id="vch-type" onchange="onVoucherTypeChange()">
-                  <option value="receipt">📥 أمر قبض</option>
-                  <option value="payment">📤 أمر دفع / صرف</option>
-                  <option value="exchange">💱 تصريف عملة</option>
-                </select>
-              </div>
-              <div class="admin-only">
-                <label>الفرع</label>
-                <select id="vch-branch"></select>
-              </div>
-              <div id="vch-mode-wrap">
-                <label>جهة السند</label>
-                <select id="vch-mode" onchange="onVoucherModeChange()">
-                  <option value="party">زبون أو مورد</option>
-                  <option value="account">حساب مصاريف / إيرادات / رأس مال</option>
-                </select>
-              </div>
-              <div id="vch-party-wrap">
-                <label>الزبون / المورد</label>
-                <input type="text" id="vch-party-search" placeholder="🔍 بحث بالاسم..." oninput="filterVchParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                <select id="vch-party"></select>
-              </div>
-              <div id="vch-account-wrap" class="hidden">
-                <label>الحساب</label>
-                <select id="vch-account"></select>
-              </div>
-            </div>
-
-            <div class="grid grid-4 mb-2">
-              <div>
-                <label id="vch-curr-label">العملة</label>
-                <select id="vch-currency" onchange="onVoucherCurrChange()">
-                  <option value="SYP">ليرة سورية (SYP)</option>
-                  <option value="USD">دولار أمريكي (USD)</option>
-                </select>
-              </div>
-              <div>
-                <label id="vch-amt-label">المبلغ</label>
-                <input type="number" id="vch-amount" step="any" min="0.01" oninput="recalcVoucherFx()" />
-              </div>
-              <div id="vch-fx-rate-wrap" class="hidden">
-                <label>سعر الصرف المنفّذ</label>
-                <input type="number" id="vch-custom-rate" step="any" min="1" oninput="recalcVoucherFx()" />
-              </div>
-              <div id="vch-fx-target-wrap" class="hidden">
-                <label>المبلغ المقابل (<span id="vch-target-curr-lbl">USD</span>)</label>
-                <input type="number" id="vch-target-amount" step="any" min="0.01" />
-              </div>
-            </div>
-
-            <div class="mb-2">
-              <label>البيان / ملاحظات السند</label>
-              <input type="text" id="vch-notes" placeholder="اكتب شرح السند..." />
-            </div>
-
-            <button type="button" id="btn-post-vch" class="btn-primary" style="width:100%;" onclick="submitVoucher()">✅ ترحيل السند المالي</button>
-          </div>
-        </div>
-
-        <!-- Sub-panel: Cash Transfer -->
-        <div id="cb-transfers" class="sub-panel hidden">
-          <div class="card">
-            <div class="card-title"><span>تحويل نقدي من صندوق إلى صندوق آخر</span></div>
-            <div class="grid grid-2 mb-2">
-              <div>
-                <label>من فرع (المُرسل)</label>
-                <select id="trf-cash-from"></select>
-              </div>
-              <div>
-                <label>إلى فرع (المُستلم)</label>
-                <select id="trf-cash-to"></select>
-              </div>
-            </div>
-            <div class="grid grid-2 mb-2">
-              <div>
-                <label>العملة</label>
-                <select id="trf-cash-currency">
-                  <option value="SYP">ليرة سورية (SYP)</option>
-                  <option value="USD">دولار أمريكي (USD)</option>
-                </select>
-              </div>
-              <div>
-                <label>المبلغ المحوّل</label>
-                <input type="number" id="trf-cash-amount" step="any" min="0.01" />
-              </div>
-            </div>
-            <div class="mb-2">
-              <label>ملاحظات التحويل النقدي</label>
-              <input type="text" id="trf-cash-notes" placeholder="مثال: تسليم مبيعات اليوم للإدارة..." />
-            </div>
-            <button type="button" class="btn-primary" style="width:100%;" onclick="submitCashTransfer()">🔄 إرسال التحويل النقدي</button>
+        <!-- Step B: Dedicated Sub-Panel View -->
+        <div id="cb-detail-wrap" class="hidden">
+          <div class="sub-topbar" style="background:#f8fafc;">
+            <div class="sub-title" id="cb-detail-title">القسم</div>
+            <button type="button" class="btn-outline btn-sm" onclick="backToCashboxMenu()">↩️ قوائم الصندوق</button>
           </div>
 
-          <div class="card">
-            <div class="card-title"><span>التحويلات النقدية الواردة والصادرة</span></div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>الرقم</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr>
-                </thead>
-                <tbody id="cash-transfers-body"></tbody>
-              </table>
+          <!-- Sub-panel: Receipt / Payment / Exchange -->
+          <div id="cb-vouchers" class="sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>سند مالي جديد (قبض / صرف / تصريف عملة)</span></div>
+              <div class="grid grid-4 mb-2">
+                <div>
+                  <label>نوع السند</label>
+                  <select id="vch-type" onchange="onVoucherTypeChange()">
+                    <option value="receipt">📥 أمر قبض</option>
+                    <option value="payment">📤 أمر دفع / صرف</option>
+                    <option value="exchange">💱 تصريف عملة</option>
+                  </select>
+                </div>
+                <div class="admin-only">
+                  <label>الفرع</label>
+                  <select id="vch-branch"></select>
+                </div>
+                <div id="vch-mode-wrap">
+                  <label>جهة السند</label>
+                  <select id="vch-mode" onchange="onVoucherModeChange()">
+                    <option value="party">زبون أو مورد</option>
+                    <option value="account">حساب مصاريف / إيرادات / رأس مال</option>
+                  </select>
+                </div>
+                <div id="vch-party-wrap">
+                  <label>الزبون / المورد</label>
+                  <input type="text" id="vch-party-search" placeholder="🔍 بحث بالاسم..." oninput="filterVchParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                  <select id="vch-party"></select>
+                </div>
+                <div id="vch-account-wrap" class="hidden">
+                  <label>الحساب</label>
+                  <select id="vch-account"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-4 mb-2">
+                <div>
+                  <label id="vch-curr-label">العملة</label>
+                  <select id="vch-currency" onchange="onVoucherCurrChange()">
+                    <option value="SYP">ليرة سورية (SYP)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label id="vch-amt-label">المبلغ</label>
+                  <input type="number" id="vch-amount" step="any" min="0.01" oninput="recalcVoucherFx()" />
+                </div>
+                <div id="vch-fx-rate-wrap" class="hidden">
+                  <label>سعر الصرف المنفّذ</label>
+                  <input type="number" id="vch-custom-rate" step="any" min="1" oninput="recalcVoucherFx()" />
+                </div>
+                <div id="vch-fx-target-wrap" class="hidden">
+                  <label>المبلغ المقابل (<span id="vch-target-curr-lbl">USD</span>)</label>
+                  <input type="number" id="vch-target-amount" step="any" min="0.01" />
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label>البيان / ملاحظات السند</label>
+                <input type="text" id="vch-notes" placeholder="اكتب شرح السند..." />
+              </div>
+
+              <button type="button" id="btn-post-vch" class="btn-primary" style="width:100%;" onclick="submitVoucher()">✅ ترحيل السند المالي</button>
             </div>
           </div>
-        </div>
 
-        <!-- Sub-panel: Cashbox Statement -->
-        <div id="cb-statement" class="sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>كشف حركة الصندوق والسندات</span>
-              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')">📥 تصدير Excel</button>
+          <!-- Sub-panel: Cash Transfer -->
+          <div id="cb-transfers" class="sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>تحويل نقدي من صندوق إلى صندوق آخر</span></div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>من فرع (المُرسل)</label>
+                  <select id="trf-cash-from"></select>
+                </div>
+                <div>
+                  <label>إلى فرع (المُستلم)</label>
+                  <select id="trf-cash-to"></select>
+                </div>
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>العملة</label>
+                  <select id="trf-cash-currency">
+                    <option value="SYP">ليرة سورية (SYP)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>المبلغ المحوّل</label>
+                  <input type="number" id="trf-cash-amount" step="any" min="0.01" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label>ملاحظات التحويل النقدي</label>
+                <input type="text" id="trf-cash-notes" placeholder="مثال: تسليم مبيعات اليوم للإدارة..." />
+              </div>
+              <button type="button" class="btn-primary" style="width:100%;" onclick="submitCashTransfer()">🔄 إرسال التحويل النقدي</button>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الرقم</th>
-                    <th>النوع</th>
-                    <th>الفرع</th>
-                    <th>الجهة</th>
-                    <th>المبلغ</th>
-                    <th>البيان</th>
-                    <th>الحالة</th>
-                    <th>إجراء</th>
-                  </tr>
-                </thead>
-                <tbody id="vouchers-list-body"></tbody>
-              </table>
+
+            <div class="card">
+              <div class="card-title"><span>التحويلات النقدية الواردة والصادرة</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>الرقم</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr>
+                  </thead>
+                  <tbody id="cash-transfers-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Cashbox Statement -->
+          <div id="cb-statement" class="sub-panel hidden">
+            <div class="card">
+              <div class="card-title">
+                <span>كشف حركة الصندوق والسندات</span>
+                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')">📥 تصدير Excel</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الرقم</th>
+                      <th>النوع</th>
+                      <th>الفرع</th>
+                      <th>الجهة</th>
+                      <th>المبلغ</th>
+                      <th>البيان</th>
+                      <th>الحالة</th>
+                      <th>إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vouchers-list-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -859,27 +873,42 @@
            SECTION 3: WAREHOUSE & MANUFACTURING (المخزن)
       ========================================================== -->
       <section id="sec-warehouse" class="sec-panel hidden">
-        <div class="sub-pills">
-          <button type="button" class="sub-pill active" onclick="switchSubPill('wh-inventory', this)">
-            <span class="pill-ico">📊</span>
-            <span>موجودات المخزن</span>
+        <!-- Step A: Only the Warehouse Icon Cards -->
+        <div id="wh-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-inventory', '📊 موجودات المخزن والمواد')">
+            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📊</div>
+            <div class="tile-title">موجودات المخزن</div>
+            <div class="tile-sub">تقرير الأرصدة والأسعار والبحث</div>
           </button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('wh-mfg', this)">
-            <span class="pill-ico">🏭</span>
-            <span>التصنيع والإنتاج</span>
+
+          <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-mfg', '🏭 التصنيع والإنتاج')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">🏭</div>
+            <div class="tile-title">التصنيع والإنتاج</div>
+            <div class="tile-sub">إنتاج مواد تامة من مواد أولية</div>
           </button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('wh-transfer', this)">
-            <span class="pill-ico">🚚</span>
-            <span>تحويل لمستودع آخر</span>
+
+          <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-transfer', '🚚 تحويل لمستودع آخر')">
+            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🚚</div>
+            <div class="tile-title">تحويل لمستودع آخر</div>
+            <div class="tile-sub">إرسال واستلام بضاعة بين الفروع</div>
           </button>
-          <button type="button" class="sub-pill admin-only" onclick="switchSubPill('wh-adjust', this)">
-            <span class="pill-ico">⚖️</span>
-            <span>التسويات والافتتاحي</span>
+
+          <button type="button" class="tile-btn admin-only" onclick="openWarehouseSubPanel('wh-adjust', '⚖️ التسويات والافتتاحي')">
+            <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">⚖️</div>
+            <div class="tile-title">التسويات والافتتاحي</div>
+            <div class="tile-sub">تسوية مخزنية وأرصدة افتتاحية</div>
           </button>
         </div>
 
-        <!-- Sub-panel: Inventory & Items -->
-        <div id="wh-inventory" class="sub-panel">
+        <!-- Step B: Dedicated Sub-Panel View -->
+        <div id="wh-detail-wrap" class="hidden">
+          <div class="sub-topbar" style="background:#f8fafc;">
+            <div class="sub-title" id="wh-detail-title">القسم</div>
+            <button type="button" class="btn-outline btn-sm" onclick="backToWarehouseMenu()">↩️ قوائم المخزن</button>
+          </div>
+
+          <!-- Sub-panel: Inventory & Items -->
+          <div id="wh-inventory" class="sub-panel hidden">
           <div class="card admin-only">
             <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
             <input type="hidden" id="item-edit-id" />
@@ -1181,6 +1210,7 @@
             </div>
             <button type="button" class="btn-primary" style="width:100%;" onclick="submitAdjustment()">⚖️ ترحيل التسوية المخزنية</button>
           </div>
+        </div>
         </div>
       </section>
 
@@ -1617,12 +1647,48 @@
         document.getElementById('inv-type').value = '';
         document.getElementById('inv-type-menu').classList.remove('hidden');
         document.getElementById('inv-editor-wrap').classList.add('hidden');
+      } else if (secId === 'sec-cashbox') {
+        document.getElementById('cb-menu').classList.remove('hidden');
+        document.getElementById('cb-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-warehouse') {
+        document.getElementById('wh-menu').classList.remove('hidden');
+        document.getElementById('wh-detail-wrap').classList.add('hidden');
       }
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) {
         history.pushState({ view: 'section', secId, titleText }, '', '#' + secId);
       }
+    }
+
+    function openCashboxSubPanel(panelId, titleText) {
+      document.getElementById('cb-menu').classList.add('hidden');
+      document.getElementById('cb-detail-wrap').classList.remove('hidden');
+      document.getElementById('cb-detail-title').textContent = titleText;
+      document.querySelectorAll('#sec-cashbox .sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(panelId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToCashboxMenu() {
+      document.getElementById('cb-detail-wrap').classList.add('hidden');
+      document.getElementById('cb-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWarehouseSubPanel(panelId, titleText) {
+      document.getElementById('wh-menu').classList.add('hidden');
+      document.getElementById('wh-detail-wrap').classList.remove('hidden');
+      document.getElementById('wh-detail-title').textContent = titleText;
+      document.querySelectorAll('#sec-warehouse .sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(panelId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToWarehouseMenu() {
+      document.getElementById('wh-detail-wrap').classList.add('hidden');
+      document.getElementById('wh-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openInvoiceTypeForm(type) {
@@ -1656,6 +1722,18 @@
         backToInvoiceTypeMenu();
         return;
       }
+      const cbSecOpen = !document.getElementById('sec-cashbox').classList.contains('hidden');
+      const cbDetailOpen = cbSecOpen && !document.getElementById('cb-detail-wrap').classList.contains('hidden');
+      if (cbDetailOpen) {
+        backToCashboxMenu();
+        return;
+      }
+      const whSecOpen = !document.getElementById('sec-warehouse').classList.contains('hidden');
+      const whDetailOpen = whSecOpen && !document.getElementById('wh-detail-wrap').classList.contains('hidden');
+      if (whDetailOpen) {
+        backToWarehouseMenu();
+        return;
+      }
       if (history.state && history.state.view === 'section') {
         history.back();
       } else {
@@ -1671,6 +1749,20 @@
       if (invEditorOpen) {
         backToInvoiceTypeMenu();
         history.pushState({ view: 'section', secId: 'sec-invoices', titleText: '🧾 الفواتير' }, '', '#sec-invoices');
+        return;
+      }
+      const cbSecOpen = !document.getElementById('sec-cashbox').classList.contains('hidden');
+      const cbDetailOpen = cbSecOpen && !document.getElementById('cb-detail-wrap').classList.contains('hidden');
+      if (cbDetailOpen) {
+        backToCashboxMenu();
+        history.pushState({ view: 'section', secId: 'sec-cashbox', titleText: '💰 الصندوق' }, '', '#sec-cashbox');
+        return;
+      }
+      const whSecOpen = !document.getElementById('sec-warehouse').classList.contains('hidden');
+      const whDetailOpen = whSecOpen && !document.getElementById('wh-detail-wrap').classList.contains('hidden');
+      if (whDetailOpen) {
+        backToWarehouseMenu();
+        history.pushState({ view: 'section', secId: 'sec-warehouse', titleText: '📦 المخزن' }, '', '#sec-warehouse');
         return;
       }
       const inSubScreen = !document.getElementById('sub-screen-bar').classList.contains('hidden');
