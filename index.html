@@ -2286,25 +2286,55 @@
       await refreshAllData();
     }
 
-    async function resetBranchPassword(branchId, branchName) {
-      const newPass = prompt(`تعيين كلمة مرور جديدة لحساب (${branchName}):
-(يجب أن لا تقل عن 6 أحرف)`);
-      if (!newPass) return;
-      if (newPass.trim().length < 6) {
-        toast('كلمة المرور يجب أن تتكون من 6 أحرف على الأقل', 'error');
+    function openEditBranch(branchId) {
+      const b = state.branches.find(x => x.id === branchId);
+      if (!b) return;
+      const prof = state.profiles.find(p => p.branch_id === b.id && p.role === 'branch');
+      document.getElementById('edit-branch-id').value = b.id;
+      document.getElementById('edit-branch-name').value = b.name;
+      document.getElementById('edit-branch-username').value = prof ? prof.username : '';
+      document.getElementById('edit-branch-password').value = '';
+      document.getElementById('edit-branch-card').classList.remove('hidden');
+      document.getElementById('edit-branch-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeEditBranch() {
+      document.getElementById('edit-branch-card').classList.add('hidden');
+    }
+
+    async function submitEditBranch() {
+      const branchId = Number(document.getElementById('edit-branch-id').value);
+      const branchName = document.getElementById('edit-branch-name').value.trim();
+      const username = document.getElementById('edit-branch-username').value.trim();
+      const password = document.getElementById('edit-branch-password').value.trim();
+
+      if (!branchName) {
+        toast('يرجى إدخال اسم الفرع', 'error');
         return;
       }
 
-      const { error } = await sb.rpc('rpc_admin_reset_branch_password', {
+      const btn = document.getElementById('btn-update-branch');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      const { error } = await sb.rpc('rpc_admin_update_branch', {
         p_branch_id: branchId,
-        p_new_password: newPass.trim()
+        p_branch_name: branchName,
+        p_username: username || null,
+        p_password: password || null
       });
 
+      btn.disabled = false;
+      btn.textContent = '💾 حفظ التعديلات';
+
       if (error) {
-        toast('خطأ في تغيير كلمة المرور: ' + error.message, 'error');
+        toast('تعذر حفظ التعديل: ' + error.message, 'error');
         return;
       }
-      toast(`تم تغيير كلمة مرور "${branchName}" بنجاح!`, 'success');
+
+      toast('تم تحديث بيانات الفرع وحسابه بنجاح!', 'success');
+      closeEditBranch();
+      await refreshAllData();
     }
 
     // =========================================================================
@@ -2746,21 +2776,20 @@
           <td>${p.is_active ? 'فعّال' : 'موقوف'}</td>
         </tr>`).join('');
 
-      // Branches & Password Reset
+      // Branches & Account Management
       document.getElementById('branches-list-body').innerHTML = state.branches.map(b => {
         const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
         const prof = state.profiles.find(p => p.branch_id === b.id && p.role === 'branch');
         return `
           <tr>
+            <td class="num text-xs text-muted">${b.code || '-'}</td>
             <td class="font-bold">${b.name}</td>
-            <td class="num">${prof ? prof.username : '<span class="text-muted">بدون حساب</span>'}</td>
+            <td class="num">${prof ? prof.username : '<span class="badge badge-warning">بدون حساب دخول</span>'}</td>
             <td class="num font-bold">${fmt(syp, 0)} SYP</td>
             <td class="num font-bold">$${fmt(usd, 2)} USD</td>
             <td>
-              ${prof
-                ? `<button type="button" class="btn-warning btn-sm" onclick="resetBranchPassword(${b.id}, '${b.name}')">🔑 تغيير كلمة المرور</button>`
-                : '-'}
+              <button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">✏️ تعديل / حساب</button>
             </td>
           </tr>`;
       }).join('');
