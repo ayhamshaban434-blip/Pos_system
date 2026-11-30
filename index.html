@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -30,14 +31,11 @@
       --warning-bg: #fef3c7;
       --info: #0369a1;
       --info-bg: #e0f2fe;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --shadow: 0 3px 12px rgba(15, 23, 42, 0.07);
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
 
     body {
       margin: 0;
@@ -45,10 +43,10 @@
       color: var(--text);
       font-size: 15px;
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 48px;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Utility Classes */
     .hidden { display: none !important; }
     .flex { display: flex; }
     .flex-wrap { flex-wrap: wrap; }
@@ -71,7 +69,7 @@
     button, .btn {
       cursor: pointer;
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 10px 16px;
       font-size: 14px;
       font-weight: 700;
@@ -79,9 +77,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 42px;
+      min-height: 44px;
       transition: 0.15s ease;
     }
+    button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
@@ -91,37 +90,29 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warning { background: #d97706; color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 34px; }
+    .btn-excel { background: #166534; color: #fff; }
+    .btn-excel:hover { background: #14532d; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; min-height: 36px; border-radius: 8px; }
 
     input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], input[type="date"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 14.5px;
       background: #fff;
       color: var(--text);
-      min-height: 42px;
+      min-height: 44px;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: #334155;
-    }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #334155; }
 
     /* Layout & Cards */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px;
-    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -131,11 +122,12 @@
       margin-bottom: 14px;
     }
     .card-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--secondary);
       margin: 0 0 12px 0;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -143,10 +135,7 @@
       padding-bottom: 8px;
     }
 
-    .grid {
-      display: grid;
-      gap: 12px;
-    }
+    .grid { display: grid; gap: 12px; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
     .grid-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -155,90 +144,132 @@
     .topbar {
       background: linear-gradient(135deg, #0f766e, #115e59);
       color: #fff;
-      padding: 12px 16px;
+      padding: 12px 14px;
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.14);
     }
-    .topbar-inner {
-      max-width: 1200px;
-      margin: 0 auto;
+    .topbar-inner { max-width: 1180px; margin: 0 auto; }
+    .topbar-row1 {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .brand {
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
+    .brand { font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .conn-badge {
+      display: inline-flex;
       align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.18);
+    }
+    .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+    .dot-offline { width: 8px; height: 8px; border-radius: 50%; background: #f87171; box-shadow: 0 0 6px #f87171; }
+
+    /* Cash & Rate Header Strip */
+    .hdr-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-    .status-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .pill {
-      background: rgba(255,255,255,0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
+    .hdr-stat-card {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 7px 10px;
       backdrop-filter: blur(4px);
     }
+    .hdr-stat-lbl { font-size: 11px; opacity: 0.9; font-weight: 600; }
+    .hdr-stat-val { font-size: 14.5px; font-weight: 800; margin-top: 1px; }
 
-    /* Navigation Tabs */
-    .nav-wrap {
+    /* Home Grid Dashboard (Big Icon Tiles) */
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+    @media (min-width: 768px) {
+      .home-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    .tile-btn {
       background: #fff;
-      border-bottom: 1px solid #e2e8f0;
-      position: sticky;
-      top: 56px;
-      z-index: 30;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      min-height: 126px;
+      transition: 0.15s ease;
+      color: var(--secondary);
+    }
+    .tile-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .tile-btn:active { transform: scale(0.97); background: #f8fafc; }
+    .tile-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+    }
+    .tile-title { font-size: 15.5px; font-weight: 800; color: var(--secondary); line-height: 1.3; }
+    .tile-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.3; }
+
+    /* Sub-Screen Top Back Bar */
+    .sub-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .sub-title { font-size: 16px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
+
+    /* Sub-Tabs inside a section */
+    .sub-pills {
+      display: flex;
+      gap: 6px;
       overflow-x: auto;
-      white-space: nowrap;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
       -webkit-overflow-scrolling: touch;
     }
-    .nav-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      gap: 4px;
-      padding: 8px 12px;
-    }
-    .nav-tab {
-      background: transparent;
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 13.5px;
+    .sub-pill {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: var(--secondary);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
       font-weight: 700;
-      min-height: 38px;
-      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 36px;
     }
-    .nav-tab.active {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-    .nav-divider {
-      width: 1px;
-      background: #e2e8f0;
-      margin: 4px 4px;
-      flex-shrink: 0;
+    .sub-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
     /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
     .badge-success { background: var(--success-bg); color: var(--success); }
     .badge-danger { background: var(--danger-bg); color: var(--danger); }
     .badge-warning { background: var(--warning-bg); color: var(--warning); }
@@ -246,47 +277,40 @@
     .badge-gray { background: #e2e8f0; color: #334155; }
 
     /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      min-width: 560px;
-    }
-    th, td {
-      padding: 9px 10px;
-      text-align: right;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    th {
-      background: #f8fafc;
-      font-weight: 800;
-      color: #334155;
-      white-space: nowrap;
-    }
+    .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 540px; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #f1f5f9; }
+    th { background: #f8fafc; font-weight: 800; color: #334155; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #fafafa; }
 
     /* Summary Box */
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px;
-    }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 19px; font-weight: 800; color: var(--secondary); margin-top: 2px; }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--secondary); margin-top: 2px; }
+
+    /* Offline Queue Banner */
+    .queue-banner {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
 
     /* Toast Notification */
     #toast-container {
       position: fixed;
       bottom: 18px;
-      left: 18px;
-      right: 18px;
+      left: 16px;
+      right: 16px;
       max-width: 480px;
       margin: 0 auto;
       z-index: 9999;
@@ -301,63 +325,37 @@
       color: #fff;
       font-weight: 700;
       font-size: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
       pointer-events: auto;
       animation: slideUp 0.2s ease;
     }
     .toast.success { background: #15803d; }
     .toast.error { background: #b91c1c; }
     .toast.info { background: #0f766e; }
-    @keyframes slideUp {
-      from { transform: translateY(15px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
+    @keyframes slideUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-    /* Login Card */
-    .login-box {
-      max-width: 440px;
-      margin: 32px auto;
-      padding: 24px;
-    }
-    .warn-banner {
-      background: var(--warning-bg);
-      color: var(--warning);
-      border: 1px solid #fcd34d;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
+    .login-box { max-width: 440px; margin: 28px auto; padding: 24px; }
   </style>
 </head>
 <body>
 
-  <!-- Toast Container -->
   <div id="toast-container"></div>
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="container">
     <div class="card login-box">
       <div style="text-align:center; margin-bottom:18px;">
-        <div style="width:54px;height:54px;background:var(--primary-light);color:var(--primary);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
+        <div style="width:58px;height:58px;background:var(--primary-light);color:var(--primary);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:28px;">
+          🏢
         </div>
         <h2 style="margin:0;font-size:21px;font-weight:800;">نظام المحاسبة والتصنيع</h2>
         <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة الفروع • المخزون • التصنيع • نقطة البيع</p>
       </div>
 
-      <!-- Local Protocol Warning -->
-      <div id="local-proto-warn" class="warn-banner hidden">
-        تنبيه: أنت تفتح الملف حالياً من مدير الملفات (content://)، وقد يمنع المتصفح الاتصال بالسحابة. افتحه عبر تطبيق Acode (زر التشغيل ▶) أو ارفعه على GitHub Pages.
-      </div>
-
       <form id="login-form">
         <div class="mb-2">
-          <label>البريد الإلكتروني أو اسم المستخدم</label>
-          <input type="text" id="login-email" required placeholder="ayhamshaban@gmail.com" autocomplete="username" />
+          <label>اسم المستخدم أو البريد الإلكتروني</label>
+          <input type="text" id="login-email" required placeholder="مثال: ayhamshaban@gmail.com أو branch1" autocomplete="username" />
         </div>
         <div class="mb-2">
           <label>كلمة المرور</label>
@@ -369,10 +367,10 @@
           <label for="remember-creds" style="margin:0;cursor:pointer;font-weight:600;font-size:13px;">حفظ بيانات الدخول على هذا الجهاز تلقائياً</label>
         </div>
 
-        <details id="conn-details" class="mb-2" style="background:#f8fafc;padding:10px;border-radius:9px;border:1px solid #e2e8f0;">
-          <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--primary);">إعدادات الربط السحابي (مُضمّنة وجاهزة)</summary>
+        <details id="conn-details" class="mb-2" style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--primary);">إعدادات الربط السحابي (يعمل بدون VPN تلقائياً)</summary>
           <div class="mt-2">
-            <label>Supabase Project URL</label>
+            <label>رابط الجسر السحابي (Cloudflare Worker)</label>
             <input type="url" id="sb-url" dir="ltr" />
           </div>
           <div class="mt-2">
@@ -391,62 +389,150 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="brand">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-          </svg>
-          <span>النظام المحاسبي الموحد</span>
+        <div class="topbar-row1">
+          <div class="brand">
+            <span>🏢</span>
+            <span id="hdr-user">النظام المحاسبي</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="conn-badge" id="conn-status-badge">
+              <span class="dot-online" id="conn-dot"></span>
+              <span id="conn-text">متصل</span>
+            </span>
+            <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="refreshAllData()" title="تحديث">🔄</button>
+            <button type="button" class="btn-sm" style="background:#b91c1c;color:#fff;" onclick="logoutUser()">خروج</button>
+          </div>
         </div>
-        <div class="status-pills">
-          <span class="pill" id="hdr-user">...</span>
-          <span class="pill" id="hdr-rate">سعر الصرف: ...</span>
-          <span class="pill" id="hdr-cash-syp">صندوق ل.س: 0</span>
-          <span class="pill" id="hdr-cash-usd">صندوق $: 0</span>
-          <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="refreshAllData()" title="تحديث البيانات">تحديث</button>
-          <button type="button" class="btn-sm" style="background:#b91c1c;color:#fff;" onclick="logoutUser()">خروج</button>
+
+        <!-- Cashboxes & Exchange Rate Strip -->
+        <div class="hdr-stats">
+          <div class="hdr-stat-card">
+            <div class="hdr-stat-lbl">💵 صندوق الليرة</div>
+            <div class="hdr-stat-val num" id="hdr-cash-syp">0 ل.س</div>
+          </div>
+          <div class="hdr-stat-card">
+            <div class="hdr-stat-lbl">💲 صندوق الدولار</div>
+            <div class="hdr-stat-val num" id="hdr-cash-usd">$0.00</div>
+          </div>
+          <div class="hdr-stat-card">
+            <div class="hdr-stat-lbl">💱 سعر الصرف</div>
+            <div class="hdr-stat-val num" id="hdr-rate">15,000</div>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Navigation Bar -->
-    <nav class="nav-wrap">
-      <div class="nav-inner" id="nav-tabs">
-        <!-- Daily Operations -->
-        <button class="nav-tab active" data-tab="tab-pos">نقطة البيع والفواتير</button>
-        <button class="nav-tab" data-tab="tab-mfg">التصنيع والإنتاج</button>
-        <button class="nav-tab" data-tab="tab-vouchers">السندات المالية</button>
-        <button class="nav-tab" data-tab="tab-transfers">التحويلات بالطريق</button>
-        <div class="nav-divider"></div>
-        <!-- Setup & Master Data -->
-        <button class="nav-tab admin-only" data-tab="tab-adjustments">التسويات والأرصدة الافتتاحية</button>
-        <button class="nav-tab" data-tab="tab-items">بطاقات المواد والجرد</button>
-        <button class="nav-tab" data-tab="tab-parties">الزبائن والموردون</button>
-        <button class="nav-tab admin-only" data-tab="tab-branches">الفروع والصناديق</button>
-        <button class="nav-tab admin-only" data-tab="tab-catalog">التصنيفات والوحدات والشجرة</button>
-        <button class="nav-tab" data-tab="tab-settings">الإعدادات وسعر الصرف</button>
-      </div>
-    </nav>
-
     <main class="container">
 
+      <!-- Offline Sync Queue Banner -->
+      <div id="offline-queue-banner" class="queue-banner hidden">
+        <span>⏳ لديك <strong id="queue-count">0</strong> عمليات محفوظة محلياً بانتظار الإنترنت</span>
+        <button type="button" class="btn-warning btn-sm" onclick="syncOfflineQueue()">مزامنة الآن</button>
+      </div>
+
       <!-- =========================================================
-           TAB 1: POS & INVOICES (البيع والشراء والمرتجعات)
+           HOME SCREEN (GRID OF LARGE ICON CARDS)
       ========================================================== -->
-      <section id="tab-pos" class="tab-panel">
+      <section id="home-dashboard">
+        <!-- Branch Home Grid (4 Core Tiles) -->
+        <div id="branch-home-grid" class="home-grid hidden">
+          <button type="button" class="tile-btn" onclick="openSection('sec-invoices', '🧾 الفواتير ونقطة البيع')">
+            <div class="tile-icon" style="background:#ccfbf1;color:#0f766e;">🧾</div>
+            <div class="tile-title">الفواتير</div>
+            <div class="tile-sub">فاتورة بيع • شراء • مرتجع</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', '💰 الصندوق والسندات')">
+            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">💰</div>
+            <div class="tile-title">الصندوق</div>
+            <div class="tile-sub">قبض • صرف • تحويل • تصريف</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', '📦 المخزن والتصنيع')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">📦</div>
+            <div class="tile-title">المخزن</div>
+            <div class="tile-sub">تصنيع • تحويل مستودع • جرد</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-reports', '📊 الكشوفات والتقارير')">
+            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">📊</div>
+            <div class="tile-title">الكشوفات</div>
+            <div class="tile-sub">ملخص اليوم • حسابات • فواتير</div>
+          </button>
+        </div>
+
+        <!-- Admin Home Grid (Full Control Tiles) -->
+        <div id="admin-home-grid" class="home-grid hidden">
+          <button type="button" class="tile-btn" onclick="openSection('sec-branches', '🏢 إدارة الفروع والمستخدمين')">
+            <div class="tile-icon" style="background:#ccfbf1;color:#0f766e;">🏢</div>
+            <div class="tile-title">الفروع والمستخدمون</div>
+            <div class="tile-sub">إضافة فرع وحساب • كلمات المرور</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-invoices', '🧾 الفواتير والرقابة')">
+            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🧾</div>
+            <div class="tile-title">الفواتير</div>
+            <div class="tile-sub">إنشاء ومراجعة فواتير الفروع</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', '💸 الخزينة والسندات')">
+            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">💸</div>
+            <div class="tile-title">الخزينة والسندات</div>
+            <div class="tile-sub">قبض • صرف • تحويلات الصناديق</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', '📦 المواد والجرد والتسويات')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">📦</div>
+            <div class="tile-title">المواد والمخازن</div>
+            <div class="tile-sub">بطاقات المواد • التسعير • الجرد</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-parties', '👥 الزبائن والموردون')">
+            <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">👥</div>
+            <div class="tile-title">الزبائن والموردون</div>
+            <div class="tile-sub">فتح الحسابات وكشوفات الذمم</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-reports', '📊 التقارير والأرباح و Excel')">
+            <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">📊</div>
+            <div class="tile-title">التقارير و Excel</div>
+            <div class="tile-sub">الأرباح • المبيعات • التصدير الشامل</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-settings', '⚙️ الإعدادات وسعر الصرف')">
+            <div class="tile-icon" style="background:#e2e8f0;color:#334155;">⚙️</div>
+            <div class="tile-title">الإعدادات والشجرة</div>
+            <div class="tile-sub">سعر الصرف • التصنيفات • الإقفال</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SUB-SCREEN WRAPPER (BACK TO HOME BAR)
+      ========================================================== -->
+      <div id="sub-screen-bar" class="sub-topbar hidden">
+        <div class="sub-title" id="sub-screen-title">القسم</div>
+        <button type="button" class="btn-secondary btn-sm" onclick="goHome()">🏠 الرئيسية</button>
+      </div>
+
+      <!-- =========================================================
+           SECTION 1: INVOICES & POS (الفواتير)
+      ========================================================== -->
+      <section id="sec-invoices" class="sec-panel hidden">
         <div class="card">
           <div class="card-title">
-            <span>فاتورة جديدة / نقطة البيع (POS)</span>
-            <span class="badge badge-info" id="pos-branch-badge">الفرع الحالي</span>
+            <span>فاتورة جديدة (بيع / شراء / مرتجع)</span>
+            <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
           </div>
 
           <div class="grid grid-4 mb-2">
             <div>
               <label>نوع الفاتورة</label>
               <select id="inv-type" onchange="onInvoiceTypeChange()">
-                <option value="sale">فاتورة مبيع (POS)</option>
-                <option value="sale_return">مرتجع مبيع</option>
-                <option value="purchase">فاتورة شراء (بضائع / مواد أولية وتغليف)</option>
-                <option value="purchase_return">مرتجع شراء</option>
+                <option value="sale">🛒 فاتورة مبيع (POS)</option>
+                <option value="purchase">📥 فاتورة شراء</option>
+                <option value="sale_return">↩️ مرتجع مبيع</option>
+                <option value="purchase_return">↪️ مرتجع شراء</option>
               </select>
             </div>
             <div id="inv-branch-wrap" class="admin-only">
@@ -488,7 +574,6 @@
             </div>
           </div>
 
-          <!-- Lines Table -->
           <div class="table-wrap mb-2">
             <table>
               <thead>
@@ -507,7 +592,6 @@
             </table>
           </div>
 
-          <!-- Totals & Payment -->
           <div class="grid grid-3 mb-2">
             <div class="stat-box">
               <div class="stat-label">المجموع الفرعي</div>
@@ -523,9 +607,8 @@
             </div>
           </div>
 
-          <!-- Settlement Box -->
           <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;" class="mb-2">
-            <div class="font-bold text-sm mb-2">التسديد والدفع (يدعم الدفع المختلط ليرة + دولار)</div>
+            <div class="font-bold text-sm mb-2">التسديد والدفع (ليرة + دولار)</div>
             <div class="grid grid-4">
               <div>
                 <label>المدفوع بالليرة (SYP)</label>
@@ -561,13 +644,13 @@
             </div>
           </div>
 
-          <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">ترحيل الفاتورة</button>
+          <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
         </div>
 
-        <!-- Recent Invoices -->
         <div class="card">
           <div class="card-title">
-            <span>آخر الفواتير المُرحّلة</span>
+            <span>سجل الفواتير المُرحّلة</span>
+            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('invoices')">📥 تصدير Excel</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -589,243 +672,366 @@
       </section>
 
       <!-- =========================================================
-           TAB 2: MANUFACTURING (التصنيع والإنتاج)
+           SECTION 2: CASHBOX & VOUCHERS (الصندوق)
       ========================================================== -->
-      <section id="tab-mfg" class="tab-panel hidden">
-        <div class="card" id="mfg-create-card">
-          <div class="card-title">
-            <span>سند تصنيع جديد (إنتاج مادة تامة من مواد أولية وتغليف)</span>
-            <span class="badge badge-info">صلاحية الفرع</span>
-          </div>
+      <section id="sec-cashbox" class="sec-panel hidden">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" onclick="switchSubPill('cb-vouchers', this)">📥📤 أمر قبض / صرف / تصريف</button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('cb-transfers', this)">🔄 تحويل لصندوق آخر</button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('cb-statement', this)">📑 كشف الصندوق</button>
+        </div>
 
-          <div id="mfg-admin-notice" class="hidden" style="background:var(--warning-bg);color:var(--warning);padding:10px;border-radius:8px;margin-bottom:12px;font-weight:700;">
-            ملاحظة: تنفيذ وإلغاء سندات التصنيع محصور بحسابات الفروع فقط. يمكنك هنا مراقبة وتدقيق جميع السندات.
-          </div>
-
-          <div id="mfg-form-area">
-            <div class="grid grid-3 mb-2">
+        <!-- Sub-panel: Receipt / Payment / Exchange -->
+        <div id="cb-vouchers" class="sub-panel">
+          <div class="card">
+            <div class="card-title"><span>سند مالي جديد (قبض / صرف / تصريف عملة)</span></div>
+            <div class="grid grid-4 mb-2">
               <div>
-                <label>تاريخ سند التصنيع</label>
-                <input type="date" id="mfg-date" />
+                <label>نوع السند</label>
+                <select id="vch-type" onchange="onVoucherTypeChange()">
+                  <option value="receipt">📥 أمر قبض</option>
+                  <option value="payment">📤 أمر دفع / صرف</option>
+                  <option value="exchange">💱 تصريف عملة</option>
+                </select>
               </div>
-              <div>
-                <label>المادة المُنتجة (منتج مُصنّع فقط)</label>
-                <select id="mfg-output-item" onchange="recalcMfgCost()"></select>
+              <div class="admin-only">
+                <label>الفرع</label>
+                <select id="vch-branch"></select>
               </div>
-              <div>
-                <label>الكمية المُنتجة الفعلية</label>
-                <input type="number" id="mfg-output-qty" step="any" min="0.0001" placeholder="مثال: 50" oninput="recalcMfgCost()" />
+              <div id="vch-mode-wrap">
+                <label>جهة السند</label>
+                <select id="vch-mode" onchange="onVoucherModeChange()">
+                  <option value="party">زبون أو مورد</option>
+                  <option value="account">حساب مصاريف / إيرادات / رأس مال</option>
+                </select>
+              </div>
+              <div id="vch-party-wrap">
+                <label>الزبون / المورد</label>
+                <select id="vch-party"></select>
+              </div>
+              <div id="vch-account-wrap" class="hidden">
+                <label>الحساب</label>
+                <select id="vch-account"></select>
               </div>
             </div>
 
-            <!-- Raw & Packaging Inputs Builder -->
-            <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-              <div class="font-bold text-sm mb-2">المدخلات المسحوبة (مواد أولية + مواد تغليف)</div>
-              <div class="grid grid-3 items-center">
-                <div style="grid-column: span 2;">
-                  <label>اختر مادة أولية أو مادة تغليف</label>
-                  <select id="mfg-in-item" onchange="onMfgInSelect()"></select>
-                </div>
-                <div>
-                  <label>الكمية المسحوبة <span id="mfg-in-stock-hint" class="text-xs text-muted"></span></label>
-                  <div class="flex gap-1">
-                    <input type="number" id="mfg-in-qty" step="any" min="0.0001" placeholder="الكمية" />
-                    <button type="button" class="btn-primary btn-sm" onclick="addMfgInputLine()">+ إضافة</button>
-                  </div>
-                </div>
+            <div class="grid grid-4 mb-2">
+              <div>
+                <label id="vch-curr-label">العملة</label>
+                <select id="vch-currency" onchange="onVoucherCurrChange()">
+                  <option value="SYP">ليرة سورية (SYP)</option>
+                  <option value="USD">دولار أمريكي (USD)</option>
+                </select>
               </div>
-            </div>
-
-            <div class="table-wrap mb-2">
-              <table>
-                <thead>
-                  <tr>
-                    <th>المادة المسحوبة</th>
-                    <th>المتوفر بالفرع</th>
-                    <th>الكمية المسحوبة</th>
-                    <th>تكلفة الوحدة ($)</th>
-                    <th>إجمالي التكلفة ($)</th>
-                    <th>حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="mfg-inputs-body">
-                  <tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد الأولية ومواد التغليف المستهلكة</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="grid grid-3 mb-2">
-              <div class="stat-box">
-                <div class="stat-label">إجمالي تكلفة الوجبة ($)</div>
-                <div class="stat-val num" id="mfg-total-usd">$0.00</div>
+              <div>
+                <label id="vch-amt-label">المبلغ</label>
+                <input type="number" id="vch-amount" step="any" min="0.01" oninput="recalcVoucherFx()" />
               </div>
-              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                <div class="stat-label" style="color:var(--primary-dark);">تكلفة الوحدة المُنتجة ($)</div>
-                <div class="stat-val num" style="color:var(--primary-dark);" id="mfg-unit-usd">$0.00</div>
+              <div id="vch-fx-rate-wrap" class="hidden">
+                <label>سعر الصرف المنفّذ</label>
+                <input type="number" id="vch-custom-rate" step="any" min="1" oninput="recalcVoucherFx()" />
               </div>
-              <div class="stat-box">
-                <div class="stat-label">تكلفة الوحدة بالليرة (SYP)</div>
-                <div class="stat-val num" id="mfg-unit-syp">0</div>
+              <div id="vch-fx-target-wrap" class="hidden">
+                <label>المبلغ المقابل (<span id="vch-target-curr-lbl">USD</span>)</label>
+                <input type="number" id="vch-target-amount" step="any" min="0.01" />
               </div>
             </div>
 
             <div class="mb-2">
-              <label>ملاحظات وجبة التصنيع</label>
-              <input type="text" id="mfg-notes" placeholder="رقم الوجبة أو ملاحظات الإنتاج (اختياري)" />
+              <label>البيان / ملاحظات السند</label>
+              <input type="text" id="vch-notes" placeholder="اكتب شرح السند..." />
             </div>
 
-            <button type="button" id="btn-post-mfg" class="btn-primary" style="width:100%;" onclick="submitManufacturing()">ترحيل سند التصنيع</button>
+            <button type="button" id="btn-post-vch" class="btn-primary" style="width:100%;" onclick="submitVoucher()">✅ ترحيل السند المالي</button>
           </div>
         </div>
 
-        <!-- Manufacturing Orders Log -->
-        <div class="card">
-          <div class="card-title">
-            <span>سجل سندات التصنيع</span>
+        <!-- Sub-panel: Cash Transfer -->
+        <div id="cb-transfers" class="sub-panel hidden">
+          <div class="card">
+            <div class="card-title"><span>تحويل نقدي من صندوق إلى صندوق آخر</span></div>
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>من فرع (المُرسل)</label>
+                <select id="trf-cash-from"></select>
+              </div>
+              <div>
+                <label>إلى فرع (المُستلم)</label>
+                <select id="trf-cash-to"></select>
+              </div>
+            </div>
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>العملة</label>
+                <select id="trf-cash-currency">
+                  <option value="SYP">ليرة سورية (SYP)</option>
+                  <option value="USD">دولار أمريكي (USD)</option>
+                </select>
+              </div>
+              <div>
+                <label>المبلغ المحوّل</label>
+                <input type="number" id="trf-cash-amount" step="any" min="0.01" />
+              </div>
+            </div>
+            <div class="mb-2">
+              <label>ملاحظات التحويل النقدي</label>
+              <input type="text" id="trf-cash-notes" placeholder="مثال: تسليم مبيعات اليوم للإدارة..." />
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;" onclick="submitCashTransfer()">🔄 إرسال التحويل النقدي</button>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>رقم السند</th>
-                  <th>التاريخ</th>
-                  <th>الفرع</th>
-                  <th>المنتج التام</th>
-                  <th>الكمية</th>
-                  <th>تكلفة الوحدة ($)</th>
-                  <th>الإجمالي ($)</th>
-                  <th>الحالة</th>
-                  <th>إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="mfg-orders-body"></tbody>
-            </table>
+
+          <div class="card">
+            <div class="card-title"><span>التحويلات النقدية الواردة والصادرة</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>الرقم</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr>
+                </thead>
+                <tbody id="cash-transfers-body"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- =========================================================
-           TAB 3: VOUCHERS (السندات المالية والتصريف)
-      ========================================================== -->
-      <section id="tab-vouchers" class="tab-panel hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>سند مالي جديد (قبض / صرف / تصريف عملة)</span>
-          </div>
-
-          <div class="grid grid-4 mb-2">
-            <div>
-              <label>نوع السند</label>
-              <select id="vch-type" onchange="onVoucherTypeChange()">
-                <option value="receipt">سند قبض</option>
-                <option value="payment">سند صرف</option>
-                <option value="exchange">تصريف عملة (بين الصندوقين)</option>
-              </select>
+        <!-- Sub-panel: Cashbox Statement -->
+        <div id="cb-statement" class="sub-panel hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>كشف حركة الصندوق والسندات</span>
+              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')">📥 تصدير Excel</button>
             </div>
-            <div class="admin-only">
-              <label>الفرع</label>
-              <select id="vch-branch"></select>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>النوع</th>
+                    <th>الفرع</th>
+                    <th>الجهة</th>
+                    <th>المبلغ</th>
+                    <th>البيان</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="vouchers-list-body"></tbody>
+              </table>
             </div>
-            <div id="vch-mode-wrap">
-              <label>جهة السند</label>
-              <select id="vch-mode" onchange="onVoucherModeChange()">
-                <option value="party">زبون أو مورد</option>
-                <option value="account">حساب من الشجرة (1–4)</option>
-              </select>
-            </div>
-            <div id="vch-party-wrap">
-              <label>الزبون / المورد</label>
-              <select id="vch-party"></select>
-            </div>
-            <div id="vch-account-wrap" class="hidden">
-              <label>الحساب (أصول / رأس مال / مصاريف / إيرادات)</label>
-              <select id="vch-account"></select>
-            </div>
-          </div>
-
-          <div class="grid grid-4 mb-2">
-            <div>
-              <label id="vch-curr-label">العملة</label>
-              <select id="vch-currency" onchange="onVoucherCurrChange()">
-                <option value="SYP">ليرة سورية (SYP)</option>
-                <option value="USD">دولار أمريكي (USD)</option>
-              </select>
-            </div>
-            <div>
-              <label id="vch-amt-label">المبلغ</label>
-              <input type="number" id="vch-amount" step="any" min="0.01" oninput="recalcVoucherFx()" />
-            </div>
-            <div id="vch-fx-rate-wrap" class="hidden">
-              <label>سعر الصرف المنفّذ</label>
-              <input type="number" id="vch-custom-rate" step="any" min="1" oninput="recalcVoucherFx()" />
-            </div>
-            <div id="vch-fx-target-wrap" class="hidden">
-              <label>المبلغ المقابل (<span id="vch-target-curr-lbl">USD</span>)</label>
-              <input type="number" id="vch-target-amount" step="any" min="0.01" />
-            </div>
-          </div>
-
-          <div class="mb-2">
-            <label>البيان / ملاحظات السند</label>
-            <input type="text" id="vch-notes" placeholder="اكتب شرح السند (مثال: فاتورة كهرباء، دفعة من حساب...)" />
-          </div>
-
-          <button type="button" id="btn-post-vch" class="btn-primary" style="width:100%;" onclick="submitVoucher()">ترحيل السند المالي</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>سجل السندات المالية</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>الرقم</th>
-                  <th>النوع</th>
-                  <th>الفرع</th>
-                  <th>الجهة</th>
-                  <th>المبلغ</th>
-                  <th>البيان</th>
-                  <th>الحالة</th>
-                  <th>إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="vouchers-list-body"></tbody>
-            </table>
           </div>
         </div>
       </section>
 
       <!-- =========================================================
-           TAB 4: TRANSFERS (التحويلات بالطريق)
+           SECTION 3: WAREHOUSE & MANUFACTURING (المخزن)
       ========================================================== -->
-      <section id="tab-transfers" class="tab-panel hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>إرسال تحويل جديد (بضاعة أو نقدية بين الفروع)</span>
+      <section id="sec-warehouse" class="sec-panel hidden">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" onclick="switchSubPill('wh-inventory', this)">📊 موجودات المخزن والمواد</button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('wh-mfg', this)">🏭 التصنيع والإنتاج</button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('wh-transfer', this)">🚚 تحويل لمستودع آخر</button>
+          <button type="button" class="sub-pill admin-only" onclick="switchSubPill('wh-adjust', this)">⚖️ التسويات والأرصدة الافتتاحية</button>
+        </div>
+
+        <!-- Sub-panel: Inventory & Items -->
+        <div id="wh-inventory" class="sub-panel">
+          <div class="card admin-only">
+            <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
+            <input type="hidden" id="item-edit-id" />
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>اسم المادة</label>
+                <input type="text" id="item-name" placeholder="اسم المادة..." />
+              </div>
+              <div>
+                <label>نوع المادة</label>
+                <select id="item-type" onchange="onItemTypeFormChange()">
+                  <option value="commercial">مادة تجارية (بيع وشراء)</option>
+                  <option value="raw">مادة أولية / تغليف (شراء وتصنيع)</option>
+                  <option value="manufactured">منتج مُصنّع (إنتاج وبيع)</option>
+                </select>
+              </div>
+              <div>
+                <label>التصنيف</label>
+                <select id="item-category"></select>
+              </div>
+            </div>
+            <div class="grid grid-4 mb-2">
+              <div>
+                <label>وحدة القياس</label>
+                <select id="item-unit"></select>
+              </div>
+              <div>
+                <label>سعر المبيع ($ USD)</label>
+                <input type="number" id="item-sale-price" step="any" min="0" value="0" />
+              </div>
+              <div>
+                <label>تقبل الكسور؟</label>
+                <select id="item-decimals">
+                  <option value="false">لا (قطع صحيحة)</option>
+                  <option value="true">نعم (أوزان وكسور)</option>
+                </select>
+              </div>
+              <div>
+                <label>الحالة</label>
+                <select id="item-active">
+                  <option value="true">فعّالة</option>
+                  <option value="false">موقوفة</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" class="btn-primary" onclick="saveItem()">💾 حفظ بطاقة المادة</button>
+              <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء</button>
+            </div>
           </div>
 
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>من فرع (المُرسل)</label>
-              <select id="trf-from-branch"></select>
+          <div class="card">
+            <div class="card-title">
+              <span>تقرير موجودات المخزن والأسعار</span>
+              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')">📥 تصدير الجرد Excel</button>
             </div>
-            <div>
-              <label>إلى فرع (المُستلم)</label>
-              <select id="trf-to-branch"></select>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المادة</th>
+                    <th>النوع</th>
+                    <th>التصنيف</th>
+                    <th class="admin-only">المتوسط المرجّح ($)</th>
+                    <th>سعر البيع ($)</th>
+                    <th>سعر البيع (ل.س)</th>
+                    <th>الرصيد المتوفر</th>
+                    <th class="admin-only">تعديل</th>
+                  </tr>
+                </thead>
+                <tbody id="items-list-body"></tbody>
+              </table>
             </div>
-            <div>
-              <label>نوع التحويل</label>
-              <select id="trf-type" onchange="onTransferTypeChange()">
-                <option value="stock">تحويل بضاعة (مخزون)</option>
-                <option value="cash">تحويل نقدي (صناديق)</option>
-              </select>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Manufacturing -->
+        <div id="wh-mfg" class="sub-panel hidden">
+          <div class="card">
+            <div class="card-title"><span>سند تصنيع جديد (إنتاج مادة تامة من مواد أولية)</span></div>
+            <div id="mfg-admin-notice" class="hidden" style="background:var(--warning-bg);color:var(--warning);padding:10px;border-radius:8px;margin-bottom:12px;font-weight:700;">
+              تنفيذ سندات التصنيع يتم من حسابات الفروع. يمكنك هنا مراجعة وتدقيق كافة السندات وتصديرها.
+            </div>
+            <div id="mfg-form-area">
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>تاريخ التصنيع</label>
+                  <input type="date" id="mfg-date" />
+                </div>
+                <div>
+                  <label>المنتج المُصنّع</label>
+                  <select id="mfg-output-item" onchange="recalcMfgCost()"></select>
+                </div>
+                <div>
+                  <label>الكمية المُنتجة</label>
+                  <input type="number" id="mfg-output-qty" step="any" min="0.0001" placeholder="50" oninput="recalcMfgCost()" />
+                </div>
+              </div>
+
+              <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
+                <div class="font-bold text-sm mb-2">المواد الأولية ومواد التغليف المسحوبة</div>
+                <div class="grid grid-3 items-center">
+                  <div style="grid-column: span 2;">
+                    <label>اختر مادة أولية / تغليف</label>
+                    <select id="mfg-in-item" onchange="onMfgInSelect()"></select>
+                  </div>
+                  <div>
+                    <label>الكمية <span id="mfg-in-stock-hint" class="text-xs text-muted"></span></label>
+                    <div class="flex gap-1">
+                      <input type="number" id="mfg-in-qty" step="any" min="0.0001" placeholder="الكمية" />
+                      <button type="button" class="btn-primary btn-sm" onclick="addMfgInputLine()">+ إضافة</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap mb-2">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المادة المسحوبة</th>
+                      <th>المتوفر</th>
+                      <th>الكمية المسحوبة</th>
+                      <th>التكلفة ($)</th>
+                      <th>الإجمالي ($)</th>
+                      <th>حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mfg-inputs-body">
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد الأولية المستهلكة</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid grid-3 mb-2">
+                <div class="stat-box">
+                  <div class="stat-label">إجمالي تكلفة الوجبة ($)</div>
+                  <div class="stat-val num" id="mfg-total-usd">$0.00</div>
+                </div>
+                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                  <div class="stat-label" style="color:var(--primary-dark);">تكلفة الوحدة ($)</div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="mfg-unit-usd">$0.00</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">تكلفة الوحدة (ل.س)</div>
+                  <div class="stat-val num" id="mfg-unit-syp">0</div>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label>ملاحظات التصنيع</label>
+                <input type="text" id="mfg-notes" placeholder="رقم الوجبة أو ملاحظات..." />
+              </div>
+
+              <button type="button" id="btn-post-mfg" class="btn-primary" style="width:100%;" onclick="submitManufacturing()">🏭 ترحيل سند التصنيع</button>
             </div>
           </div>
 
-          <!-- Stock Transfer Builder -->
-          <div id="trf-stock-area">
+          <div class="card">
+            <div class="card-title">
+              <span>سجل سندات التصنيع</span>
+              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('mfg')">📥 تصدير Excel</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>التاريخ</th>
+                    <th>الفرع</th>
+                    <th>المنتج التام</th>
+                    <th>الكمية</th>
+                    <th>تكلفة الوحدة ($)</th>
+                    <th>الإجمالي ($)</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="mfg-orders-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Warehouse Stock Transfer -->
+        <div id="wh-transfer" class="sub-panel hidden">
+          <div class="card">
+            <div class="card-title"><span>تحويل بضاعة إلى مستودع فرع آخر</span></div>
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>من مستودع (المُرسل)</label>
+                <select id="trf-stock-from"></select>
+              </div>
+              <div>
+                <label>إلى مستودع (المُستلم)</label>
+                <select id="trf-stock-to"></select>
+              </div>
+            </div>
             <div class="grid grid-3 items-center mb-2" style="background:#f8fafc;padding:10px;border-radius:9px;border:1px solid #e2e8f0;">
               <div style="grid-column: span 2;">
                 <label>اختر المادة</label>
@@ -841,200 +1047,131 @@
             </div>
             <div class="table-wrap mb-2">
               <table>
-                <thead>
-                  <tr><th>المادة</th><th>الكمية</th><th>حذف</th></tr>
-                </thead>
+                <thead><tr><th>المادة</th><th>الكمية</th><th>حذف</th></tr></thead>
                 <tbody id="trf-lines-body">
                   <tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
                 </tbody>
               </table>
             </div>
+            <div class="mb-2">
+              <label>ملاحظات الإرسالية</label>
+              <input type="text" id="trf-stock-notes" placeholder="ملاحظات..." />
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;" onclick="submitStockTransfer()">🚚 إرسال البضاعة</button>
           </div>
 
-          <!-- Cash Transfer Builder -->
-          <div id="trf-cash-area" class="hidden grid grid-2 mb-2">
+          <div class="card">
+            <div class="card-title"><span>تحويلات البضاعة بالطريق والمستلمة</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>الرقم</th><th>من</th><th>إلى</th><th>الأصناف</th><th>الحالة</th><th>إجراء</th></tr>
+                </thead>
+                <tbody id="stock-transfers-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Admin Stock Adjustments -->
+        <div id="wh-adjust" class="sub-panel hidden">
+          <div class="card">
+            <div class="card-title"><span>تسوية مخزنية / رصيد افتتاحي لبضاعة (للمحاسب الرئيسي)</span></div>
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>الفرع</label>
+                <select id="adj-branch"></select>
+              </div>
+              <div>
+                <label>المادة</label>
+                <select id="adj-item"></select>
+              </div>
+              <div>
+                <label>نوع الحركة</label>
+                <select id="adj-type">
+                  <option value="in">إدخال / زيادة مخزنية (+)</option>
+                  <option value="out">إخراج / عجز مخزني (-)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>الكمية</label>
+                <input type="number" id="adj-qty" step="any" min="0.0001" />
+              </div>
+              <div>
+                <label>تكلفة الوحدة ($ USD)</label>
+                <input type="number" id="adj-cost" step="any" min="0" />
+              </div>
+              <div>
+                <label>الحساب المقابل</label>
+                <select id="adj-impact">
+                  <option value="capital">رأس المال (رصيد افتتاحي أول المدة)</option>
+                  <option value="expense">مصاريف / فروقات جرد</option>
+                  <option value="revenue">إيرادات / زيادات جرد</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label>السبب / البيان (إلزامي)</label>
+              <input type="text" id="adj-reason" placeholder="مثال: رصيد افتتاحي 2026..." />
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;" onclick="submitAdjustment()">⚖️ ترحيل التسوية المخزنية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: BRANCHES & PASSWORDS (إدارة الفروع للمحاسب فقط)
+      ========================================================== -->
+      <section id="sec-branches" class="sec-panel hidden">
+        <div class="card">
+          <div class="card-title"><span>➕ إضافة فرع جديد مع حساب دخول وصناديق تلقائية</span></div>
+          <div class="grid grid-3 mb-2">
             <div>
-              <label>العملة</label>
-              <select id="trf-currency">
-                <option value="SYP">ليرة سورية (SYP)</option>
-                <option value="USD">دولار أمريكي (USD)</option>
-              </select>
+              <label>اسم الفرع الجديد</label>
+              <input type="text" id="branch-name" placeholder="مثال: فرع الدبلان / فرع الوعر" />
             </div>
             <div>
-              <label>المبلغ المحوّل</label>
-              <input type="number" id="trf-amount" step="any" min="0.01" />
+              <label>اسم المستخدم للدخول (بدون مسافات)</label>
+              <input type="text" id="branch-username" dir="ltr" placeholder="مثال: branch2" />
+            </div>
+            <div>
+              <label>كلمة المرور (6 أحرف على الأقل)</label>
+              <input type="text" id="branch-password" dir="ltr" placeholder="مثال: 123456" />
             </div>
           </div>
-
-          <div class="mb-2">
-            <label>ملاحظات التحويل</label>
-            <input type="text" id="trf-notes" placeholder="ملاحظات الإرسالية..." />
-          </div>
-
-          <button type="button" id="btn-send-trf" class="btn-primary" style="width:100%;" onclick="submitTransfer()">إرسال التحويل (يصبح بالطريق)</button>
+          <button type="button" id="btn-create-branch" class="btn-primary" style="width:100%;" onclick="saveBranchWithUser()">🏢 إنشاء الفرع وحساب الدخول معاً</button>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>التحويلات الواردة والصادرة</span>
+            <span>الفروع وأرصدة الصناديق وإدارة كلمات المرور</span>
+            <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('branches')">📥 تصدير Excel</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>الرقم</th>
-                  <th>النوع</th>
-                  <th>من</th>
-                  <th>إلى</th>
-                  <th>التفاصيل / المبلغ</th>
-                  <th>الحالة</th>
-                  <th>إجراء الاستلام</th>
+                  <th>الفرع</th>
+                  <th>اسم المستخدم</th>
+                  <th>صندوق الليرة (SYP)</th>
+                  <th>صندوق الدولار (USD)</th>
+                  <th>إدارة كلمة المرور</th>
                 </tr>
               </thead>
-              <tbody id="transfers-list-body"></tbody>
+              <tbody id="branches-list-body"></tbody>
             </table>
           </div>
         </div>
       </section>
 
       <!-- =========================================================
-           TAB 5: STOCK ADJUSTMENTS (التسويات والأرصدة الافتتاحية)
+           SECTION 5: PARTIES (الزبائن والموردون)
       ========================================================== -->
-      <section id="tab-adjustments" class="tab-panel hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>تسوية مخزنية / رصيد افتتاحي لبضاعة (للمحاسب الرئيسي)</span>
-          </div>
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>الفرع</label>
-              <select id="adj-branch"></select>
-            </div>
-            <div>
-              <label>المادة</label>
-              <select id="adj-item"></select>
-            </div>
-            <div>
-              <label>نوع الحركة</label>
-              <select id="adj-type">
-                <option value="in">إدخال / زيادة مخزنية (+)</option>
-                <option value="out">إخراج / عجز مخزني (-)</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>الكمية</label>
-              <input type="number" id="adj-qty" step="any" min="0.0001" />
-            </div>
-            <div>
-              <label>تكلفة الوحدة ($ USD)</label>
-              <input type="number" id="adj-cost" step="any" min="0" />
-            </div>
-            <div>
-              <label>الحساب المقابل (الأثر المحاسبي)</label>
-              <select id="adj-impact">
-                <option value="capital">رأس المال (رصيد افتتاحي أول المدة)</option>
-                <option value="expense">مصاريف / فروقات جرد</option>
-                <option value="revenue">إيرادات / زيادات جرد</option>
-              </select>
-            </div>
-          </div>
-          <div class="mb-2">
-            <label>السبب / البيان (إلزامي)</label>
-            <input type="text" id="adj-reason" placeholder="مثال: رصيد افتتاحي 2026 أو تسوية جرد فعلي..." />
-          </div>
-          <button type="button" class="btn-primary" style="width:100%;" onclick="submitAdjustment()">ترحيل التسوية المخزنية</button>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           TAB 6: ITEMS & STOCK (بطاقات المواد والجرد)
-      ========================================================== -->
-      <section id="tab-items" class="tab-panel hidden">
+      <section id="sec-parties" class="sec-panel hidden">
         <div class="card admin-only">
-          <div class="card-title">
-            <span>إضافة / تعديل بطاقة مادة</span>
-          </div>
-          <input type="hidden" id="item-edit-id" />
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>اسم المادة</label>
-              <input type="text" id="item-name" placeholder="مثال: علبة تغليف 500غ / منتج جاهز..." />
-            </div>
-            <div>
-              <label>نوع المادة (يحدد ظهورها بالشاشات)</label>
-              <select id="item-type" onchange="onItemTypeFormChange()">
-                <option value="commercial">مادة تجارية (جاهزة للبيع والشراء)</option>
-                <option value="raw">مادة أولية / تغليف (شراء وتصنيع فقط)</option>
-                <option value="manufactured">منتج مُصنّع (إنتاج ومبيعات فقط)</option>
-              </select>
-            </div>
-            <div>
-              <label>التصنيف</label>
-              <select id="item-category"></select>
-            </div>
-          </div>
-          <div class="grid grid-4 mb-2">
-            <div>
-              <label>وحدة القياس</label>
-              <select id="item-unit"></select>
-            </div>
-            <div>
-              <label>سعر المبيع ($ USD)</label>
-              <input type="number" id="item-sale-price" step="any" min="0" value="0" />
-            </div>
-            <div>
-              <label>تقبل الكسور العشرية؟</label>
-              <select id="item-decimals">
-                <option value="false">لا (قطع صحيحة)</option>
-                <option value="true">نعم (أوزان وكسور)</option>
-              </select>
-            </div>
-            <div>
-              <label>الحالة</label>
-              <select id="item-active">
-                <option value="true">فعّالة</option>
-                <option value="false">موقوفة</option>
-              </select>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" class="btn-primary" onclick="saveItem()">حفظ بطاقة المادة</button>
-            <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء التعديل</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>دليل المواد والأرصدة المتوفرة</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>المادة</th>
-                  <th>النوع</th>
-                  <th>التصنيف</th>
-                  <th>المتوسط المرجّح ($)</th>
-                  <th>سعر البيع ($)</th>
-                  <th>سعر البيع (ل.س)</th>
-                  <th>الرصيد الحالي</th>
-                  <th class="admin-only">تعديل</th>
-                </tr>
-              </thead>
-              <tbody id="items-list-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           TAB 7: PARTIES (الزبائن والموردون)
-      ========================================================== -->
-      <section id="tab-parties" class="tab-panel hidden">
-        <div class="card admin-only">
-          <div class="card-title"><span>إضافة زبون أو مورد</span></div>
+          <div class="card-title"><span>➕ إضافة زبون أو مورد جديد</span></div>
           <div class="grid grid-4 mb-2">
             <div>
               <label>النوع</label>
@@ -1055,15 +1192,18 @@
               </select>
             </div>
             <div>
-              <label>الفرع (اختياري - فارغ = مشترك)</label>
+              <label>الفرع (اختياري)</label>
               <select id="party-branch"></select>
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="saveParty()">حفظ البطاقة</button>
+          <button type="button" class="btn-primary" onclick="saveParty()">💾 حفظ البطاقة</button>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>دليل الزبائن والموردين</span></div>
+          <div class="card-title">
+            <span>دليل الزبائن والموردين</span>
+            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')">📥 تصدير Excel</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1076,37 +1216,87 @@
       </section>
 
       <!-- =========================================================
-           TAB 8: BRANCHES & CASHBOXES (الفروع والصناديق)
+           SECTION 6: REPORTS & EXCEL EXPORT (الكشوفات والتقارير)
       ========================================================== -->
-      <section id="tab-branches" class="tab-panel hidden">
+      <section id="sec-reports" class="sec-panel hidden">
+        <!-- Daily Summary Card -->
         <div class="card">
-          <div class="card-title"><span>إضافة فرع جديد (يُنشأ له صندوق ل.س وصندوق $ تلقائياً)</span></div>
-          <div class="flex gap-2">
-            <input type="text" id="branch-name" placeholder="اسم الفرع الجديد..." />
-            <button type="button" class="btn-primary" onclick="saveBranch()">إضافة فرع</button>
+          <div class="card-title">
+            <span>📅 ملخص الحركة اليومية (<span id="rep-today-date"></span>)</span>
+            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportFullWorkbookExcel()">📥 نسخة احتياطية شاملة Excel (كافة الجداول)</button>
+          </div>
+          <div class="grid grid-4">
+            <div class="stat-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+              <div class="stat-label" style="color:#166534;">مبيعات اليوم (ل.س)</div>
+              <div class="stat-val num" style="color:#166534;" id="rep-sales-syp">0</div>
+            </div>
+            <div class="stat-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+              <div class="stat-label" style="color:#166534;">مبيعات اليوم ($)</div>
+              <div class="stat-val num" style="color:#166534;" id="rep-sales-usd">$0.00</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">مشتريات اليوم (ل.س)</div>
+              <div class="stat-val num" id="rep-purch-syp">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">مشتريات اليوم ($)</div>
+              <div class="stat-val num" id="rep-purch-usd">$0.00</div>
+            </div>
           </div>
         </div>
 
+        <!-- Party Statement Lookup -->
         <div class="card">
-          <div class="card-title"><span>الفروع وأرصدة الصناديق الحالية</span></div>
+          <div class="card-title">
+            <span>👤 كشف حساب زبون أو مورد</span>
+            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('party_statement')">📥 تصدير الكشف Excel</button>
+          </div>
+          <div class="mb-2">
+            <label>اختر الزبون أو المورد لعرض حركاته</label>
+            <select id="rep-party-select" onchange="renderPartyStatement()"></select>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>الفرع</th><th>صندوق الليرة (SYP)</th><th>صندوق الدولار (USD)</th></tr>
+                <tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>المبلغ</th><th>العملة</th></tr>
               </thead>
-              <tbody id="branches-list-body"></tbody>
+              <tbody id="rep-party-body">
+                <tr><td colspan="5" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
       </section>
 
       <!-- =========================================================
-           TAB 9: CATALOG & ACCOUNTS (التصنيفات والوحدات والشجرة)
+           SECTION 7: SETTINGS & CATALOG (الإعدادات والشجرة)
       ========================================================== -->
-      <section id="tab-catalog" class="tab-panel hidden">
-        <div class="grid grid-2">
+      <section id="sec-settings" class="sec-panel hidden">
+        <div class="card">
+          <div class="card-title"><span>💱 سعر الصرف وإعدادات النظام</span></div>
+          <div class="grid grid-3 mb-2">
+            <div>
+              <label>سعر صرف الدولار المعتمد (SYP)</label>
+              <div class="flex gap-1">
+                <input type="number" id="set-rate" step="any" min="1" />
+                <button type="button" class="btn-primary admin-only" onclick="updateRate()">اعتماد</button>
+              </div>
+            </div>
+            <div>
+              <label>خطوة تقريب الليرة</label>
+              <input type="number" id="set-rounding" step="1" min="1" />
+            </div>
+            <div>
+              <label>تاريخ الإقفال المحاسبي</label>
+              <input type="date" id="set-lock-date" />
+            </div>
+          </div>
+          <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ التقريب وتاريخ الإقفال</button>
+        </div>
+
+        <div class="grid grid-2 admin-only">
           <div class="card">
-            <div class="card-title"><span>التصنيفات (أنشئ تصنيف: مواد أولية، ومواد تغليف)</span></div>
+            <div class="card-title"><span>التصنيفات</span></div>
             <div class="flex gap-2 mb-2">
               <input type="text" id="cat-name" placeholder="اسم التصنيف..." />
               <button type="button" class="btn-primary" onclick="saveCategory()">إضافة</button>
@@ -1124,7 +1314,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card admin-only">
           <div class="card-title"><span>دليل الحسابات المبسّط (المجموعات 1 – 4)</span></div>
           <div class="grid grid-4 mb-2">
             <div>
@@ -1142,7 +1332,7 @@
             </div>
             <div>
               <label>اسم الحساب</label>
-              <input type="text" id="acc-name" placeholder="مثال: كهرباء وماء / رواتب..." />
+              <input type="text" id="acc-name" placeholder="مثال: كهرباء وماء..." />
             </div>
             <div style="display:flex;align-items:flex-end;">
               <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()">إضافة حساب</button>
@@ -1150,39 +1340,10 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>الرمز</th><th>اسم الحساب</th><th>المجموعة</th></tr>
-              </thead>
+              <thead><tr><th>الرمز</th><th>اسم الحساب</th><th>المجموعة</th></tr></thead>
               <tbody id="accounts-list-body"></tbody>
             </table>
           </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           TAB 10: SETTINGS (الإعدادات وسعر الصرف)
-      ========================================================== -->
-      <section id="tab-settings" class="tab-panel hidden">
-        <div class="card">
-          <div class="card-title"><span>إعدادات النظام وسعر الصرف والإقفال</span></div>
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>سعر صرف الدولار المعتمد (SYP)</label>
-              <div class="flex gap-1">
-                <input type="number" id="set-rate" step="any" min="1" />
-                <button type="button" class="btn-primary admin-only" onclick="updateRate()">اعتماد السعر</button>
-              </div>
-            </div>
-            <div>
-              <label>خطوة تقريب الليرة (مثال: 100 أو 500)</label>
-              <input type="number" id="set-rounding" step="1" min="1" />
-            </div>
-            <div>
-              <label>تاريخ الإقفال المحاسبي (يمنع التعديل قبله)</label>
-              <input type="date" id="set-lock-date" />
-            </div>
-          </div>
-          <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">حفظ التقريب وتاريخ الإقفال</button>
         </div>
       </section>
 
@@ -1191,21 +1352,19 @@
 
   <script>
     // =========================================================================
-    // EMBEDDED CLOUD CONFIG (مُضمّن تلقائياً لعدم الحاجة لإدخاله يدوياً)
+    // EMBEDDED CLOUDFLARE BRIDGE URL (VPN-FREE PERMANENT CONNECTIVITY)
     // =========================================================================
-    const DEFAULT_SB_URL = 'https://njcokdxowdlhgsljsou.supabase.co';
+    const DEFAULT_SB_URL = 'https://raspy-sun-efc5.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_l_6mDu94FDxnwPOPk3cl9g_vKvNHFUD';
     const DEFAULT_EMAIL  = 'ayhamshaban@gmail.com';
 
-    // =========================================================================
-    // STATE & INITIALIZATION
-    // =========================================================================
     let sb = null;
     let currentUser = null;
     let userProfile = null;
     let state = {
       settings: { exchange_rate: 15000, rounding_step: 100, lock_date: null },
       branches: [],
+      profiles: [],
       cashboxes: [],
       categories: [],
       units: [],
@@ -1222,16 +1381,12 @@
     let invLines = [];
     let mfgInputs = [];
     let trfLines = [];
+    let currentPartyStatementRows = [];
 
-    const fmt = (n, dec = 2) => {
-      const val = Number(n || 0);
-      return val.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
-    };
-
+    const fmt = (n, dec = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
     const roundSyp = (amount) => {
       const step = Number(state.settings?.rounding_step || 1);
-      if (step <= 1) return Math.round(amount);
-      return Math.round(amount / step) * step;
+      return step <= 1 ? Math.round(amount) : Math.round(amount / step) * step;
     };
 
     function toast(msg, type = 'info') {
@@ -1243,22 +1398,154 @@
       setTimeout(() => el.remove(), 4200);
     }
 
+    // =========================================================================
+    // CONNECTION STATUS & OFFLINE SYNC QUEUE
+    // =========================================================================
+    function updateConnBadge(isOnline) {
+      const dot = document.getElementById('conn-dot');
+      const txt = document.getElementById('conn-text');
+      if (!dot || !txt) return;
+      if (isOnline) {
+        dot.className = 'dot-online';
+        txt.textContent = 'متصل';
+      } else {
+        dot.className = 'dot-offline';
+        txt.textContent = 'غير متصل';
+      }
+    }
+
+    window.addEventListener('online', () => { updateConnBadge(true); syncOfflineQueue(); });
+    window.addEventListener('offline', () => updateConnBadge(false));
+
+    function getOfflineQueue() {
+      try { return JSON.parse(localStorage.getItem('pos_offline_queue') || '[]'); }
+      catch { return []; }
+    }
+
+    function enqueueOfflineAction(rpcName, payload, label) {
+      const q = getOfflineQueue();
+      q.push({ id: Date.now(), rpcName, payload, label, time: new Date().toISOString() });
+      localStorage.setItem('pos_offline_queue', JSON.stringify(q));
+      renderQueueBanner();
+    }
+
+    function renderQueueBanner() {
+      const q = getOfflineQueue();
+      const banner = document.getElementById('offline-queue-banner');
+      if (!banner) return;
+      if (q.length > 0) {
+        document.getElementById('queue-count').textContent = q.length;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function syncOfflineQueue() {
+      const q = getOfflineQueue();
+      if (!q.length || !sb || !navigator.onLine) return;
+      const remaining = [];
+      let syncedCount = 0;
+
+      for (const item of q) {
+        const { error } = await sb.rpc(item.rpcName, item.payload);
+        if (error) {
+          remaining.push(item);
+        } else {
+          syncedCount++;
+        }
+      }
+
+      localStorage.setItem('pos_offline_queue', JSON.stringify(remaining));
+      renderQueueBanner();
+      if (syncedCount > 0) {
+        toast(`تمت مزامنة ${syncedCount} عمليات محفوظة مع السحابة بنجاح!`, 'success');
+        await refreshAllData();
+      }
+    }
+
+    // Auto-save Invoice Draft in localStorage
+    function saveInvoiceDraft() {
+      const draft = {
+        invType: document.getElementById('inv-type')?.value || 'sale',
+        currency: document.getElementById('inv-currency')?.value || 'SYP',
+        partyId: document.getElementById('inv-party')?.value || '',
+        discount: document.getElementById('inv-discount')?.value || 0,
+        notes: document.getElementById('inv-notes')?.value || '',
+        lines: invLines
+      };
+      localStorage.setItem('pos_invoice_draft', JSON.stringify(draft));
+    }
+
+    function restoreInvoiceDraft() {
+      try {
+        const raw = localStorage.getItem('pos_invoice_draft');
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.lines && d.lines.length > 0) {
+          document.getElementById('inv-type').value = d.invType || 'sale';
+          onInvoiceTypeChange();
+          document.getElementById('inv-currency').value = d.currency || 'SYP';
+          if (d.partyId) document.getElementById('inv-party').value = d.partyId;
+          document.getElementById('inv-discount').value = d.discount || 0;
+          document.getElementById('inv-notes').value = d.notes || '';
+          invLines = d.lines;
+          renderInvoiceLines();
+          toast('تم استرجاع مسودة الفاتورة غير المرحّلة تلقائياً', 'info');
+        }
+      } catch {}
+    }
+
+    function clearInvoiceDraft() {
+      localStorage.removeItem('pos_invoice_draft');
+    }
+
+    // =========================================================================
+    // NAVIGATION (HOME GRID <-> SUB-SCREENS)
+    // =========================================================================
+    function openSection(secId, titleText) {
+      document.getElementById('home-dashboard').classList.add('hidden');
+      document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('sub-screen-bar').classList.remove('hidden');
+      document.getElementById('sub-screen-title').textContent = titleText;
+      document.getElementById(secId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('sub-screen-bar').classList.add('hidden');
+      document.getElementById('home-dashboard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubPill(panelId, btn) {
+      const parent = btn.closest('.sec-panel');
+      parent.querySelectorAll('.sub-pill').forEach(b => b.classList.remove('active'));
+      parent.querySelectorAll('.sub-panel').forEach(p => p.classList.add('hidden'));
+      btn.classList.add('active');
+      document.getElementById(panelId).classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // AUTHENTICATION & BOOT
+    // =========================================================================
     function initSupabaseClient() {
-      const url = (localStorage.getItem('sb_url') || DEFAULT_SB_URL).trim();
+      let url = (localStorage.getItem('sb_url') || DEFAULT_SB_URL).trim();
+      if (url.includes('supabase.co')) {
+        url = DEFAULT_SB_URL;
+        localStorage.setItem('sb_url', url);
+      }
       const key = (localStorage.getItem('sb_key') || DEFAULT_SB_KEY).trim();
       document.getElementById('sb-url').value = url;
       document.getElementById('sb-key').value = key;
 
-      // Load saved device credentials if present
       const savedEmail = localStorage.getItem('saved_login_email') || DEFAULT_EMAIL;
       const savedPass = localStorage.getItem('saved_login_pass') || '';
       document.getElementById('login-email').value = savedEmail;
       if (savedPass) document.getElementById('login-password').value = savedPass;
 
-      if (window.location.protocol === 'content:' || window.location.protocol === 'file:') {
-        document.getElementById('local-proto-warn').classList.remove('hidden');
-      }
-
+      updateConnBadge(navigator.onLine);
       if (url && key && window.supabase) {
         sb = window.supabase.createClient(url, key);
         return true;
@@ -1266,17 +1553,6 @@
       return false;
     }
 
-    // Tab Navigation
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-
-    // Login Handler
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const url = (document.getElementById('sb-url').value.trim() || DEFAULT_SB_URL).replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
@@ -1287,8 +1563,7 @@
       sb = window.supabase.createClient(url, key);
 
       const rawEmail = document.getElementById('login-email').value.trim();
-      let email = rawEmail;
-      if (!email.includes('@')) email = `${email}@company.local`;
+      let email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
       const password = document.getElementById('login-password').value;
 
       const btn = document.getElementById('login-btn');
@@ -1304,7 +1579,6 @@
         return;
       }
 
-      // Save credentials locally on this device if requested
       if (document.getElementById('remember-creds').checked) {
         localStorage.setItem('saved_login_email', rawEmail);
         localStorage.setItem('saved_login_pass', password);
@@ -1337,11 +1611,12 @@
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
 
-      // Apply Role UI restrictions
       const isAdmin = userProfile.role === 'admin';
+      document.getElementById('admin-home-grid').classList.toggle('hidden', !isAdmin);
+      document.getElementById('branch-home-grid').classList.toggle('hidden', isAdmin);
+
       document.querySelectorAll('.admin-only').forEach(el => {
-        if (!isAdmin) el.classList.add('hidden');
-        else el.classList.remove('hidden');
+        el.classList.toggle('hidden', !isAdmin);
       });
 
       if (isAdmin) {
@@ -1353,18 +1628,19 @@
       }
 
       document.getElementById('mfg-date').value = new Date().toISOString().slice(0, 10);
+      renderQueueBanner();
       await refreshAllData();
+      restoreInvoiceDraft();
+      await syncOfflineQueue();
     }
 
     // =========================================================================
-    // LOAD ALL MASTER & OPERATIONAL DATA
+    // LOAD DATA
     // =========================================================================
     async function refreshAllData() {
       try {
-        const [
-          resSet, resBr, resCb, resCat, resUnit, resItems, resStock,
-          resParties, resAcc, resInv, resMfg, resVch, resTrf
-        ] = await Promise.all([
+        const isAdmin = userProfile.role === 'admin';
+        const queries = [
           sb.from('settings').select('*').eq('id', 1).single(),
           sb.from('branches').select('*').order('id'),
           sb.from('cashboxes').select('*').order('id'),
@@ -1374,11 +1650,17 @@
           sb.from('branch_stock').select('*'),
           sb.from('parties').select('*').order('name'),
           sb.from('account_types').select('*').order('code'),
-          sb.from('invoices').select('*').order('id', { ascending: false }).limit(25),
-          sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(25),
-          sb.from('vouchers').select('*').order('id', { ascending: false }).limit(25),
-          sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(25)
-        ]);
+          sb.from('invoices').select('*').order('id', { ascending: false }).limit(60),
+          sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(40),
+          sb.from('vouchers').select('*').order('id', { ascending: false }).limit(60),
+          sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40),
+          isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] })
+        ];
+
+        const [
+          resSet, resBr, resCb, resCat, resUnit, resItems, resStock,
+          resParties, resAcc, resInv, resMfg, resVch, resTrf, resProf
+        ] = await Promise.all(queries);
 
         if (resSet.data) state.settings = resSet.data;
         state.branches = resBr.data || [];
@@ -1393,15 +1675,18 @@
         state.mfgOrders = resMfg.data || [];
         state.vouchers = resVch.data || [];
         state.transfers = resTrf.data || [];
+        state.profiles = resProf.data || [];
 
+        updateConnBadge(true);
         renderHeaderAndSelectors();
         renderAllTables();
+        renderDailySummary();
         onInvoiceTypeChange();
         recalcMfgCost();
         onVoucherTypeChange();
-        onTransferTypeChange();
       } catch (err) {
-        toast('خطأ في تحميل البيانات: ' + err.message, 'error');
+        updateConnBadge(false);
+        toast('تعذر تحديث البيانات من السحابة (وضع عدم الاتصال)', 'error');
       }
     }
 
@@ -1411,79 +1696,70 @@
       return el && el.value ? Number(el.value) : (state.branches[0]?.id || null);
     }
 
-    function getBranchName(id) {
-      return state.branches.find(b => b.id === id)?.name || `#${id}`;
-    }
-
-    function getItemName(id) {
-      return state.items.find(i => i.id === id)?.name || `#${id}`;
-    }
-
+    function getBranchName(id) { return state.branches.find(b => b.id === id)?.name || `#${id}`; }
+    function getItemName(id) { return state.items.find(i => i.id === id)?.name || `#${id}`; }
     function getStockQty(branchId, itemId) {
-      const rec = state.branchStock.find(s => s.branch_id === branchId && s.item_id === itemId);
-      return Number(rec?.qty || 0);
+      return Number(state.branchStock.find(s => s.branch_id === branchId && s.item_id === itemId)?.qty || 0);
     }
 
     function renderHeaderAndSelectors() {
       const isAdmin = userProfile.role === 'admin';
-      const brName = isAdmin ? 'المحاسب الرئيسي (كافة الفروع)' : `فرع: ${getBranchName(userProfile.branch_id)}`;
-      document.getElementById('hdr-user').textContent = `${userProfile.username || 'مستخدم'} (${brName})`;
-      document.getElementById('hdr-rate').textContent = `الصرف: ${fmt(state.settings.exchange_rate, 0)} ل.س`;
+      document.getElementById('hdr-user').textContent = isAdmin
+        ? `المحاسب الرئيسي`
+        : `${getBranchName(userProfile.branch_id)}`;
 
-      // Cashboxes for active branch or total
       const targetBr = isAdmin ? null : userProfile.branch_id;
       const cbs = targetBr ? state.cashboxes.filter(c => c.branch_id === targetBr) : state.cashboxes;
       const sumSyp = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
       const sumUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
-      document.getElementById('hdr-cash-syp').textContent = `صندوق ل.س: ${fmt(sumSyp, 0)}`;
-      document.getElementById('hdr-cash-usd').textContent = `صندوق $: ${fmt(sumUsd, 2)}`;
 
-      // Populate Branch dropdowns
+      document.getElementById('hdr-cash-syp').textContent = `${fmt(sumSyp, 0)} ل.س`;
+      document.getElementById('hdr-cash-usd').textContent = `$${fmt(sumUsd, 2)}`;
+      document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
+
       const brOpts = state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-      ['inv-branch', 'vch-branch', 'adj-branch', 'trf-to-branch'].forEach(id => {
+      ['inv-branch', 'vch-branch', 'adj-branch', 'trf-cash-to', 'trf-stock-to'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = brOpts;
       });
+
       const partyBr = document.getElementById('party-branch');
       if (partyBr) partyBr.innerHTML = `<option value="">مشترك لكل الفروع</option>` + brOpts;
 
-      const trfFrom = document.getElementById('trf-from-branch');
-      if (trfFrom) {
+      ['trf-cash-from', 'trf-stock-from'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
         if (isAdmin) {
-          trfFrom.innerHTML = brOpts;
-          trfFrom.disabled = false;
+          el.innerHTML = brOpts;
+          el.disabled = false;
         } else {
-          trfFrom.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`;
-          trfFrom.disabled = true;
+          el.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`;
+          el.disabled = true;
         }
-      }
+      });
 
-      // Categories & Units
       document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+      document.getElementById('vch-account').innerHTML = state.accounts.filter(a => a.is_active).map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
 
-      // Accounts for Vouchers
-      document.getElementById('vch-account').innerHTML = state.accounts
-        .filter(a => a.is_active)
-        .map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
-
-      // Items for Stock Adjustments & Transfers
       const allActiveItems = state.items.filter(i => i.is_active);
       document.getElementById('adj-item').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
       document.getElementById('trf-item-select').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 
-      // Manufacturing Output (manufactured only) & Inputs (raw only)
       const mfgOut = allActiveItems.filter(i => i.item_type === 'manufactured');
       const mfgIn = allActiveItems.filter(i => i.item_type === 'raw');
       document.getElementById('mfg-output-item').innerHTML = mfgOut.length
         ? mfgOut.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
-        : `<option value="">لا توجد منتجات مصنّعة معرّفة</option>`;
+        : `<option value="">لا توجد منتجات مصنّعة</option>`;
       document.getElementById('mfg-in-item').innerHTML = mfgIn.length
-        ? mfgIn.map(i => `<option value="${i.id}">${i.name} (التكلفة: $${fmt(i.avg_cost_usd, 3)})</option>`).join('')
-        : `<option value="">لا توجد مواد أولية أو تغليف معرّفة</option>`;
+        ? mfgIn.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+        : `<option value="">لا توجد مواد أولية</option>`;
       onMfgInSelect();
 
-      // Settings values
+      document.getElementById('rep-party-select').innerHTML =
+        `<option value="">-- اختر حساباً --</option>` +
+        state.parties.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'})</option>`).join('');
+
       document.getElementById('set-rate').value = state.settings.exchange_rate || 15000;
       document.getElementById('set-rounding').value = state.settings.rounding_step || 100;
       document.getElementById('set-lock-date').value = state.settings.lock_date || '';
@@ -1491,7 +1767,7 @@
     }
 
     // =========================================================================
-    // 1. INVOICES & POS LOGIC
+    // 1. INVOICES & POS
     // =========================================================================
     function onInvoiceTypeChange() {
       const type = document.getElementById('inv-type').value;
@@ -1499,42 +1775,30 @@
       const isReturn = type.endsWith('return');
 
       document.getElementById('inv-return-reason-wrap').classList.toggle('hidden', !isReturn);
-      document.getElementById('inv-party-label').textContent = isSale
-        ? 'الزبون (اختياري للنقدي / إلزامي للآجل)'
-        : 'المورد (اختياري للنقدي / إلزامي للآجل)';
+      document.getElementById('inv-party-label').textContent = isSale ? 'الزبون (اختياري للنقدي)' : 'المورد (اختياري للنقدي)';
 
-      // Filter Parties
       const targetPartyType = isSale ? 'customer' : 'supplier';
       const validParties = state.parties.filter(p => p.is_active && p.party_type === targetPartyType);
       document.getElementById('inv-party').innerHTML =
-        `<option value="">-- عميل / مورد نقدي مباشر --</option>` +
+        `<option value="">-- نقدي مباشر --</option>` +
         validParties.map(p => `<option value="${p.id}">${p.name} (${p.currency})</option>`).join('');
 
-      // Default Currency
-      if (isSale) {
-        document.getElementById('inv-currency').value = 'SYP';
-      }
+      if (isSale) document.getElementById('inv-currency').value = 'SYP';
 
-      // Filter Items based on item_type!
       const validItems = state.items.filter(i => {
         if (!i.is_active) return false;
-        if (isSale) return i.item_type !== 'raw'; // commercial & manufactured only
-        return i.item_type !== 'manufactured';    // commercial & raw only
+        return isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured';
       });
 
       document.getElementById('inv-item-select').innerHTML = validItems.length
         ? validItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
-        : `<option value="">لا توجد مواد مطابقة لهذا النوع</option>`;
+        : `<option value="">لا توجد مواد مطابقة</option>`;
 
-      invLines = [];
-      renderInvoiceLines();
       onInvItemSelect();
       onInvoiceCurrencyChange();
     }
 
-    function onInvoiceBranchChange() {
-      onInvItemSelect();
-    }
+    function onInvoiceBranchChange() { onInvItemSelect(); }
 
     function onInvoiceCurrencyChange() {
       const curr = document.getElementById('inv-currency').value;
@@ -1558,12 +1822,7 @@
         return;
       }
 
-      const qty = getStockQty(brId, itemId);
-      document.getElementById('inv-item-stock-hint').textContent = `(المتوفر: ${fmt(qty, 3)})`;
-
-      const typeMap = { commercial: 'مادة تجارية', raw: 'مادة أولية / تغليف', manufactured: 'منتج مُصنّع' };
-      document.getElementById('inv-item-type-hint').textContent = `تصنيف البطاقة: ${typeMap[item.item_type] || item.item_type}`;
-
+      document.getElementById('inv-item-stock-hint').textContent = `(المتوفر: ${fmt(getStockQty(brId, itemId), 3)})`;
       if (type.startsWith('sale')) {
         const usd = Number(item.sale_price_usd || 0);
         document.getElementById('inv-item-price').value = curr === 'SYP' ? roundSyp(usd * rate) : usd;
@@ -1585,31 +1844,23 @@
       }
 
       const existing = invLines.find(l => l.item_id === itemId && l.unit_price === unitPrice);
-      if (existing) {
-        existing.qty += qty;
-      } else {
-        invLines.push({
-          item_id: itemId,
-          name: item.name,
-          item_type: item.item_type,
-          qty,
-          free_qty: 0,
-          unit_price: unitPrice
-        });
-      }
+      if (existing) existing.qty += qty;
+      else invLines.push({ item_id: itemId, name: item.name, item_type: item.item_type, qty, free_qty: 0, unit_price: unitPrice });
 
       document.getElementById('inv-item-qty').value = '';
       renderInvoiceLines();
+      saveInvoiceDraft();
     }
 
     function removeInvoiceLine(idx) {
       invLines.splice(idx, 1);
       renderInvoiceLines();
+      saveInvoiceDraft();
     }
 
     function renderInvoiceLines() {
       const tbody = document.getElementById('inv-lines-body');
-      const typeMap = { commercial: 'تجارية', raw: 'أولية/تغليف', manufactured: 'مُصنّع' };
+      const typeMap = { commercial: 'تجارية', raw: 'أولية', manufactured: 'مُصنّع' };
       if (!invLines.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
       } else {
@@ -1642,24 +1893,19 @@
 
       if (curr === 'SYP') {
         const totalPaidInSyp = paidSyp + (paidUsd * usdRate);
-        const change = Math.max(0, totalPaidInSyp - net);
-        const rem = Math.max(0, net - totalPaidInSyp);
-        document.getElementById('inv-change-syp').value = Math.round(change);
-        document.getElementById('inv-credit-rem').textContent = `${fmt(rem, 0)} SYP`;
+        document.getElementById('inv-change-syp').value = Math.round(Math.max(0, totalPaidInSyp - net));
+        document.getElementById('inv-credit-rem').textContent = `${fmt(Math.max(0, net - totalPaidInSyp), 0)} SYP`;
       } else {
         const totalPaidInUsd = paidUsd + (paidSyp / usdRate);
-        const rem = Math.max(0, net - totalPaidInUsd);
         document.getElementById('inv-change-syp').value = 0;
-        document.getElementById('inv-credit-rem').textContent = `${fmt(rem, 2)} USD`;
+        document.getElementById('inv-credit-rem').textContent = `${fmt(Math.max(0, net - totalPaidInUsd), 2)} USD`;
       }
     }
 
     function fillExactCash() {
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const discount = Number(document.getElementById('inv-discount').value || 0);
-      const net = Math.max(0, subtotal - discount);
-
+      const net = Math.max(0, subtotal - Number(document.getElementById('inv-discount').value || 0));
       if (curr === 'SYP') {
         document.getElementById('inv-paid-syp').value = net;
         document.getElementById('inv-paid-usd').value = 0;
@@ -1671,112 +1917,206 @@
     }
 
     async function submitInvoice() {
-      if (!invLines.length) {
-        toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error');
-        return;
-      }
-      const brId = getActiveBranchId('inv-branch');
+      if (!invLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
       const invType = document.getElementById('inv-type').value;
-      const partyVal = document.getElementById('inv-party').value;
-      const partyId = partyVal ? Number(partyVal) : null;
-      const curr = document.getElementById('inv-currency').value;
-      const discount = Number(document.getElementById('inv-discount').value || 0);
-      const paidSyp = Number(document.getElementById('inv-paid-syp').value || 0);
-      const paidUsd = Number(document.getElementById('inv-paid-usd').value || 0);
-      const paidUsdRate = Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate);
-      const changeSyp = Number(document.getElementById('inv-change-syp').value || 0);
       const returnReason = document.getElementById('inv-return-reason').value.trim() || null;
-      const notes = document.getElementById('inv-notes').value.trim() || null;
+      if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
 
-      if (invType.endsWith('return') && !returnReason) {
-        toast('يرجى كتابة سبب المرتجع', 'error');
-        return;
-      }
+      const payload = {
+        p_branch_id: getActiveBranchId('inv-branch'),
+        p_invoice_type: invType,
+        p_party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
+        p_currency: document.getElementById('inv-currency').value,
+        p_discount_amount: Number(document.getElementById('inv-discount').value || 0),
+        p_paid_syp: Number(document.getElementById('inv-paid-syp').value || 0),
+        p_paid_usd: Number(document.getElementById('inv-paid-usd').value || 0),
+        p_paid_usd_rate: Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate),
+        p_change_syp: Number(document.getElementById('inv-change-syp').value || 0),
+        p_return_reason: returnReason,
+        p_notes: document.getElementById('inv-notes').value.trim() || null,
+        p_items: invLines.map(l => ({ item_id: l.item_id, qty: l.qty, free_qty: 0, unit_price: l.unit_price }))
+      };
 
       const btn = document.getElementById('btn-post-invoice');
       btn.disabled = true;
       btn.textContent = 'جاري الترحيل...';
 
-      const { data, error } = await sb.rpc('rpc_post_invoice', {
-        p_branch_id: brId,
-        p_invoice_type: invType,
-        p_party_id: partyId,
-        p_currency: curr,
-        p_discount_amount: discount,
-        p_paid_syp: paidSyp,
-        p_paid_usd: paidUsd,
-        p_paid_usd_rate: paidUsdRate,
-        p_change_syp: changeSyp,
-        p_return_reason: returnReason,
-        p_notes: notes,
-        p_items: invLines.map(l => ({
-          item_id: l.item_id,
-          qty: l.qty,
-          free_qty: l.free_qty || 0,
-          unit_price: l.unit_price
-        }))
-      });
-
-      btn.disabled = false;
-      btn.textContent = 'ترحيل الفاتورة';
-
-      if (error) {
-        toast('خطأ في ترحيل الفاتورة: ' + error.message, 'error');
-        return;
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        const { error } = await sb.rpc('rpc_post_invoice', payload);
+        if (error) {
+          if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) throw new Error('offline');
+          btn.disabled = false;
+          btn.textContent = '✅ ترحيل الفاتورة';
+          toast('خطأ في الترحيل: ' + error.message, 'error');
+          return;
+        }
+        toast('تم ترحيل الفاتورة بنجاح!', 'success');
+      } catch (netErr) {
+        enqueueOfflineAction('rpc_post_invoice', payload, 'فاتورة');
+        toast('الإنترنت مقطوع: حُفظت الفاتورة في طابور المزامنة التلقائية ⏳', 'info');
       }
 
-      toast('تم ترحيل الفاتورة بنجاح!', 'success');
+      btn.disabled = false;
+      btn.textContent = '✅ ترحيل الفاتورة';
       invLines = [];
+      clearInvoiceDraft();
       document.getElementById('inv-discount').value = 0;
       document.getElementById('inv-paid-syp').value = 0;
       document.getElementById('inv-paid-usd').value = 0;
       document.getElementById('inv-notes').value = '';
       document.getElementById('inv-return-reason').value = '';
       renderInvoiceLines();
+      if (navigator.onLine) await refreshAllData();
+    }
+
+    // =========================================================================
+    // 2. VOUCHERS & CASH TRANSFERS
+    // =========================================================================
+    function onVoucherTypeChange() {
+      const vType = document.getElementById('vch-type').value;
+      const isFx = vType === 'exchange';
+      document.getElementById('vch-mode-wrap').classList.toggle('hidden', isFx);
+      document.getElementById('vch-party-wrap').classList.toggle('hidden', isFx);
+      document.getElementById('vch-account-wrap').classList.add('hidden');
+      document.getElementById('vch-fx-rate-wrap').classList.toggle('hidden', !isFx);
+      document.getElementById('vch-fx-target-wrap').classList.toggle('hidden', !isFx);
+      document.getElementById('vch-curr-label').textContent = isFx ? 'العملة الخارجة' : 'العملة';
+      document.getElementById('vch-amt-label').textContent = isFx ? 'المبلغ الخارج' : 'المبلغ';
+
+      if (isFx) {
+        document.getElementById('vch-custom-rate').value = state.settings.exchange_rate || 15000;
+        onVoucherCurrChange();
+      } else {
+        onVoucherModeChange();
+      }
+    }
+
+    function onVoucherModeChange() {
+      const mode = document.getElementById('vch-mode').value;
+      document.getElementById('vch-party-wrap').classList.toggle('hidden', mode !== 'party');
+      document.getElementById('vch-account-wrap').classList.toggle('hidden', mode !== 'account');
+      document.getElementById('vch-party').innerHTML = state.parties.filter(p => p.is_active)
+        .map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+    }
+
+    function onVoucherCurrChange() {
+      const curr = document.getElementById('vch-currency').value;
+      document.getElementById('vch-target-curr-lbl').textContent = curr === 'SYP' ? 'USD' : 'SYP';
+      recalcVoucherFx();
+    }
+
+    function recalcVoucherFx() {
+      if (document.getElementById('vch-type').value !== 'exchange') return;
+      const curr = document.getElementById('vch-currency').value;
+      const amt = Number(document.getElementById('vch-amount').value || 0);
+      const rate = Number(document.getElementById('vch-custom-rate').value || state.settings.exchange_rate || 1);
+      document.getElementById('vch-target-amount').value = curr === 'SYP' ? (amt / rate).toFixed(2) : Math.round(amt * rate);
+    }
+
+    async function submitVoucher() {
+      const vType = document.getElementById('vch-type').value;
+      const isFx = vType === 'exchange';
+      const mode = isFx ? 'fx' : document.getElementById('vch-mode').value;
+      const amt = Number(document.getElementById('vch-amount').value);
+      if (!amt || amt <= 0) { toast('يرجى إدخال مبلغ صحيح', 'error'); return; }
+
+      const payload = {
+        p_branch_id: getActiveBranchId('vch-branch'),
+        p_voucher_type: vType,
+        p_settlement_mode: mode,
+        p_party_id: (!isFx && mode === 'party') ? Number(document.getElementById('vch-party').value) : null,
+        p_account_id: (!isFx && mode === 'account') ? Number(document.getElementById('vch-account').value) : null,
+        p_currency: document.getElementById('vch-currency').value,
+        p_amount: amt,
+        p_target_currency: isFx ? (document.getElementById('vch-currency').value === 'SYP' ? 'USD' : 'SYP') : null,
+        p_target_amount: isFx ? Number(document.getElementById('vch-target-amount').value) : null,
+        p_custom_rate: isFx ? Number(document.getElementById('vch-custom-rate').value) : null,
+        p_impact_target: null,
+        p_notes: document.getElementById('vch-notes').value.trim() || null
+      };
+
+      const btn = document.getElementById('btn-post-vch');
+      btn.disabled = true;
+
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        const { error } = await sb.rpc('rpc_post_voucher', payload);
+        if (error) {
+          if (error.message.includes('Failed to fetch')) throw new Error('offline');
+          btn.disabled = false;
+          toast('خطأ في السند: ' + error.message, 'error');
+          return;
+        }
+        toast('تم ترحيل السند المالي بنجاح', 'success');
+      } catch {
+        enqueueOfflineAction('rpc_post_voucher', payload, 'سند مالي');
+        toast('الإنترنت مقطوع: حُفظ السند للمزامنة التلقائية ⏳', 'info');
+      }
+
+      btn.disabled = false;
+      document.getElementById('vch-amount').value = '';
+      document.getElementById('vch-notes').value = '';
+      if (navigator.onLine) await refreshAllData();
+    }
+
+    async function cancelVoucher(id, docNo) {
+      const reason = prompt(`إلغاء السند المالي رقم #${docNo}.
+اكتب سبب الإلغاء:`);
+      if (!reason || !reason.trim()) return;
+      const { error } = await sb.rpc('rpc_cancel_voucher', { p_voucher_id: id, p_reason: reason.trim() });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم إلغاء السند بنجاح', 'success');
+      await refreshAllData();
+    }
+
+    async function submitCashTransfer() {
+      const fromBr = Number(document.getElementById('trf-cash-from').value);
+      const toBr = Number(document.getElementById('trf-cash-to').value);
+      const curr = document.getElementById('trf-cash-currency').value;
+      const amt = Number(document.getElementById('trf-cash-amount').value);
+      const notes = document.getElementById('trf-cash-notes').value.trim() || null;
+
+      if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس الصندوق', 'error'); return; }
+      if (!amt || amt <= 0) { toast('أدخل مبلغاً صحيحاً', 'error'); return; }
+
+      const { error } = await sb.rpc('rpc_send_transfer', {
+        p_from_branch_id: fromBr,
+        p_to_branch_id: toBr,
+        p_transfer_type: 'cash',
+        p_currency: curr,
+        p_amount: amt,
+        p_notes: notes,
+        p_items: []
+      });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم إرسال التحويل النقدي وهو بانتظار الاستلام', 'success');
+      document.getElementById('trf-cash-amount').value = '';
+      document.getElementById('trf-cash-notes').value = '';
       await refreshAllData();
     }
 
     // =========================================================================
-    // 2. MANUFACTURING LOGIC (التصنيع والإنتاج + الإلغاء العكسي)
+    // 3. WAREHOUSE, MANUFACTURING & STOCK TRANSFERS
     // =========================================================================
     function onMfgInSelect() {
       const itemId = Number(document.getElementById('mfg-in-item').value);
       const brId = userProfile?.branch_id;
-      if (!itemId || !brId) {
-        document.getElementById('mfg-in-stock-hint').textContent = '';
-        return;
-      }
-      const avail = getStockQty(brId, itemId);
-      document.getElementById('mfg-in-stock-hint').textContent = `(المتوفر: ${fmt(avail, 3)})`;
+      document.getElementById('mfg-in-stock-hint').textContent = (itemId && brId)
+        ? `(المتوفر: ${fmt(getStockQty(brId, itemId), 3)})` : '';
     }
 
     function addMfgInputLine() {
       const itemId = Number(document.getElementById('mfg-in-item').value);
       const qty = Number(document.getElementById('mfg-in-qty').value);
       const item = state.items.find(i => i.id === itemId);
+      if (!item || qty <= 0) { toast('اختر مادة أولية وكمية صحيحة', 'error'); return; }
 
-      if (!item || qty <= 0) {
-        toast('اختر مادة أولية أو تغليف وأدخل كمية صحيحة', 'error');
-        return;
-      }
+      const ex = mfgInputs.find(x => x.item_id === itemId);
+      if (ex) ex.qty += qty;
+      else mfgInputs.push({ item_id: itemId, name: item.name, qty, unit_cost_usd: Number(item.avg_cost_usd || 0) });
 
-      const existing = mfgInputs.find(x => x.item_id === itemId);
-      if (existing) {
-        existing.qty += qty;
-      } else {
-        mfgInputs.push({
-          item_id: itemId,
-          name: item.name,
-          qty,
-          unit_cost_usd: Number(item.avg_cost_usd || 0)
-        });
-      }
       document.getElementById('mfg-in-qty').value = '';
-      renderMfgInputs();
-    }
-
-    function removeMfgInputLine(idx) {
-      mfgInputs.splice(idx, 1);
       renderMfgInputs();
     }
 
@@ -1784,22 +2124,18 @@
       const tbody = document.getElementById('mfg-inputs-body');
       const brId = userProfile?.branch_id;
       if (!mfgInputs.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد الأولية ومواد التغليف المستهلكة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد الأولية المستهلكة</td></tr>`;
       } else {
-        tbody.innerHTML = mfgInputs.map((l, idx) => {
-          const avail = getStockQty(brId, l.item_id);
-          const insufficient = l.qty > avail;
-          return `
-            <tr>
-              <td class="font-bold">${l.name}</td>
-              <td class="num ${insufficient ? 'badge-danger' : ''}">${fmt(avail, 3)}</td>
-              <td class="num font-bold">${fmt(l.qty, 3)}</td>
-              <td class="num">$${fmt(l.unit_cost_usd, 4)}</td>
-              <td class="num font-bold">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
-              <td><button type="button" class="btn-danger btn-sm" onclick="removeMfgInputLine(${idx})">حذف</button></td>
-            </tr>
-          `;
-        }).join('');
+        tbody.innerHTML = mfgInputs.map((l, idx) => `
+          <tr>
+            <td class="font-bold">${l.name}</td>
+            <td class="num">${fmt(getStockQty(brId, l.item_id), 3)}</td>
+            <td class="num font-bold">${fmt(l.qty, 3)}</td>
+            <td class="num">$${fmt(l.unit_cost_usd, 4)}</td>
+            <td class="num font-bold">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
+            <td><button type="button" class="btn-danger btn-sm" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button></td>
+          </tr>
+        `).join('');
       }
       recalcMfgCost();
     }
@@ -1819,38 +2155,21 @@
       const docDate = document.getElementById('mfg-date').value;
       const outputItemId = Number(document.getElementById('mfg-output-item').value);
       const outputQty = Number(document.getElementById('mfg-output-qty').value);
-      const notes = document.getElementById('mfg-notes').value.trim() || null;
-
-      if (!docDate || !outputItemId || outputQty <= 0) {
-        toast('يرجى تحديد التاريخ والمادة المُنتجة والكمية المُنتجة', 'error');
+      if (!docDate || !outputItemId || outputQty <= 0 || !mfgInputs.length) {
+        toast('أكمل بيانات المنتج والمواد الأولية قبل الترحيل', 'error');
         return;
       }
-      if (!mfgInputs.length) {
-        toast('أضف مادة أولية أو تغليف واحدة على الأقل', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('btn-post-mfg');
-      btn.disabled = true;
-      btn.textContent = 'جاري تنفيذ التصنيع...';
 
       const { data, error } = await sb.rpc('rpc_post_manufacturing', {
         p_doc_date: docDate,
         p_output_item_id: outputItemId,
         p_output_qty: outputQty,
         p_inputs: mfgInputs.map(l => ({ item_id: l.item_id, qty: l.qty })),
-        p_notes: notes
+        p_notes: document.getElementById('mfg-notes').value.trim() || null
       });
+      if (error) { toast('فشل التصنيع: ' + error.message, 'error'); return; }
 
-      btn.disabled = false;
-      btn.textContent = 'ترحيل سند التصنيع';
-
-      if (error) {
-        toast('فشل التصنيع: ' + error.message, 'error');
-        return;
-      }
-
-      toast(`تم ترحيل سند التصنيع رقم #${data.doc_no} بنجاح!`, 'success');
+      toast(`تم ترحيل سند التصنيع #${data.doc_no} بنجاح!`, 'success');
       mfgInputs = [];
       document.getElementById('mfg-output-qty').value = '';
       document.getElementById('mfg-notes').value = '';
@@ -1859,153 +2178,20 @@
     }
 
     async function voidManufacturingOrder(orderId, docNo) {
-      const reason = prompt(`إلغاء سند التصنيع رقم #${docNo} بقيد عكسي.\nاكتب سبب الإلغاء (إلزامي):`);
+      const reason = prompt(`إلغاء سند التصنيع #${docNo}.
+اكتب سبب الإلغاء:`);
       if (!reason || !reason.trim()) return;
-
-      const { error } = await sb.rpc('rpc_void_manufacturing', {
-        p_order_id: orderId,
-        p_reason: reason.trim()
-      });
-
-      if (error) {
-        toast('تعذر الإلغاء العكسي: ' + error.message, 'error');
-        return;
-      }
-      toast(`تم إلغاء سند التصنيع #${docNo} وعكس أرصدته بنجاح`, 'success');
+      const { error } = await sb.rpc('rpc_void_manufacturing', { p_order_id: orderId, p_reason: reason.trim() });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast(`تم إلغاء السند #${docNo} عكسياً`, 'success');
       await refreshAllData();
-    }
-
-    // =========================================================================
-    // 3. VOUCHERS LOGIC (السندات المالية والتصريف)
-    // =========================================================================
-    function onVoucherTypeChange() {
-      const vType = document.getElementById('vch-type').value;
-      const isFx = vType === 'exchange';
-      document.getElementById('vch-mode-wrap').classList.toggle('hidden', isFx);
-      document.getElementById('vch-party-wrap').classList.toggle('hidden', isFx);
-      document.getElementById('vch-account-wrap').classList.add('hidden');
-      document.getElementById('vch-fx-rate-wrap').classList.toggle('hidden', !isFx);
-      document.getElementById('vch-fx-target-wrap').classList.toggle('hidden', !isFx);
-
-      document.getElementById('vch-curr-label').textContent = isFx ? 'العملة المُسلّمة (الخارجة)' : 'العملة';
-      document.getElementById('vch-amt-label').textContent = isFx ? 'المبلغ الخارج' : 'المبلغ';
-
-      if (isFx) {
-        document.getElementById('vch-custom-rate').value = state.settings.exchange_rate || 15000;
-        onVoucherCurrChange();
-      } else {
-        onVoucherModeChange();
-      }
-    }
-
-    function onVoucherModeChange() {
-      const mode = document.getElementById('vch-mode').value;
-      document.getElementById('vch-party-wrap').classList.toggle('hidden', mode !== 'party');
-      document.getElementById('vch-account-wrap').classList.toggle('hidden', mode !== 'account');
-
-      const validParties = state.parties.filter(p => p.is_active);
-      document.getElementById('vch-party').innerHTML = validParties
-        .map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`)
-        .join('');
-    }
-
-    function onVoucherCurrChange() {
-      const curr = document.getElementById('vch-currency').value;
-      const target = curr === 'SYP' ? 'USD' : 'SYP';
-      document.getElementById('vch-target-curr-lbl').textContent = target;
-      recalcVoucherFx();
-    }
-
-    function recalcVoucherFx() {
-      if (document.getElementById('vch-type').value !== 'exchange') return;
-      const curr = document.getElementById('vch-currency').value;
-      const amt = Number(document.getElementById('vch-amount').value || 0);
-      const rate = Number(document.getElementById('vch-custom-rate').value || state.settings.exchange_rate || 1);
-      if (curr === 'SYP') {
-        document.getElementById('vch-target-amount').value = (amt / rate).toFixed(2);
-      } else {
-        document.getElementById('vch-target-amount').value = Math.round(amt * rate);
-      }
-    }
-
-    async function submitVoucher() {
-      const brId = getActiveBranchId('vch-branch');
-      const vType = document.getElementById('vch-type').value;
-      const isFx = vType === 'exchange';
-      const mode = isFx ? 'fx' : document.getElementById('vch-mode').value;
-      const partyId = (!isFx && mode === 'party') ? Number(document.getElementById('vch-party').value) : null;
-      const accountId = (!isFx && mode === 'account') ? Number(document.getElementById('vch-account').value) : null;
-      const curr = document.getElementById('vch-currency').value;
-      const amt = Number(document.getElementById('vch-amount').value);
-      const targetCurr = isFx ? (curr === 'SYP' ? 'USD' : 'SYP') : null;
-      const targetAmt = isFx ? Number(document.getElementById('vch-target-amount').value) : null;
-      const customRate = isFx ? Number(document.getElementById('vch-custom-rate').value) : null;
-      const notes = document.getElementById('vch-notes').value.trim() || null;
-
-      if (!amt || amt <= 0) {
-        toast('يرجى إدخال مبلغ صحيح', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('btn-post-vch');
-      btn.disabled = true;
-
-      const { error } = await sb.rpc('rpc_post_voucher', {
-        p_branch_id: brId,
-        p_voucher_type: vType,
-        p_settlement_mode: mode,
-        p_party_id: partyId,
-        p_account_id: accountId,
-        p_currency: curr,
-        p_amount: amt,
-        p_target_currency: targetCurr,
-        p_target_amount: targetAmt,
-        p_custom_rate: customRate,
-        p_impact_target: null,
-        p_notes: notes
-      });
-
-      btn.disabled = false;
-      if (error) {
-        toast('خطأ في ترحيل السند: ' + error.message, 'error');
-        return;
-      }
-
-      toast('تم ترحيل السند المالي بنجاح', 'success');
-      document.getElementById('vch-amount').value = '';
-      document.getElementById('vch-notes').value = '';
-      await refreshAllData();
-    }
-
-    async function cancelVoucher(id, docNo) {
-      const reason = prompt(`إلغاء السند المالي رقم #${docNo}.\nاكتب سبب الإلغاء:`);
-      if (!reason || !reason.trim()) return;
-      const { error } = await sb.rpc('rpc_cancel_voucher', { p_voucher_id: id, p_reason: reason.trim() });
-      if (error) {
-        toast('خطأ في إلغاء السند: ' + error.message, 'error');
-        return;
-      }
-      toast('تم إلغاء السند المالي بنجاح', 'success');
-      await refreshAllData();
-    }
-
-    // =========================================================================
-    // 4. TRANSFERS LOGIC (التحويلات بالطريق)
-    // =========================================================================
-    function onTransferTypeChange() {
-      const t = document.getElementById('trf-type').value;
-      document.getElementById('trf-stock-area').classList.toggle('hidden', t !== 'stock');
-      document.getElementById('trf-cash-area').classList.toggle('hidden', t !== 'cash');
     }
 
     function addTransferLine() {
       const itemId = Number(document.getElementById('trf-item-select').value);
       const qty = Number(document.getElementById('trf-item-qty').value);
       const item = state.items.find(i => i.id === itemId);
-      if (!item || qty <= 0) {
-        toast('اختر مادة وكمية صحيحة', 'error');
-        return;
-      }
+      if (!item || qty <= 0) { toast('اختر مادة وكمية صحيحة', 'error'); return; }
       const ex = trfLines.find(x => x.item_id === itemId);
       if (ex) ex.qty += qty;
       else trfLines.push({ item_id: itemId, name: item.name, qty });
@@ -2015,59 +2201,36 @@
 
     function renderTransferLines() {
       const tbody = document.getElementById('trf-lines-body');
-      if (!trfLines.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = trfLines.map((l, i) => `
-        <tr>
-          <td class="font-bold">${l.name}</td>
-          <td class="num">${fmt(l.qty, 3)}</td>
-          <td><button type="button" class="btn-danger btn-sm" onclick="trfLines.splice(${i},1);renderTransferLines()">حذف</button></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = trfLines.length
+        ? trfLines.map((l, i) => `
+          <tr>
+            <td class="font-bold">${l.name}</td>
+            <td class="num">${fmt(l.qty, 3)}</td>
+            <td><button type="button" class="btn-danger btn-sm" onclick="trfLines.splice(${i},1);renderTransferLines()">حذف</button></td>
+          </tr>`).join('')
+        : `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
     }
 
-    async function submitTransfer() {
-      const fromBr = Number(document.getElementById('trf-from-branch').value);
-      const toBr = Number(document.getElementById('trf-to-branch').value);
-      const tType = document.getElementById('trf-type').value;
-      const notes = document.getElementById('trf-notes').value.trim() || null;
-
-      if (fromBr === toBr) {
-        toast('لا يمكن التحويل إلى نفس الفرع', 'error');
-        return;
-      }
-
-      let curr = null, amt = 0, itemsPayload = [];
-      if (tType === 'stock') {
-        if (!trfLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
-        itemsPayload = trfLines.map(l => ({ item_id: l.item_id, qty: l.qty }));
-      } else {
-        curr = document.getElementById('trf-currency').value;
-        amt = Number(document.getElementById('trf-amount').value);
-        if (!amt || amt <= 0) { toast('أدخل مبلغاً صحيحاً للتحويل', 'error'); return; }
-      }
+    async function submitStockTransfer() {
+      const fromBr = Number(document.getElementById('trf-stock-from').value);
+      const toBr = Number(document.getElementById('trf-stock-to').value);
+      if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس المستودع', 'error'); return; }
+      if (!trfLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
 
       const { error } = await sb.rpc('rpc_send_transfer', {
         p_from_branch_id: fromBr,
         p_to_branch_id: toBr,
-        p_transfer_type: tType,
-        p_currency: curr,
-        p_amount: amt,
-        p_notes: notes,
-        p_items: itemsPayload
+        p_transfer_type: 'stock',
+        p_currency: null,
+        p_amount: 0,
+        p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
+        p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty }))
       });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
 
-      if (error) {
-        toast('فشل إرسال التحويل: ' + error.message, 'error');
-        return;
-      }
-
-      toast('تم إرسال التحويل وهو الآن بانتظار استلام الفرع المقابل', 'success');
+      toast('تم إرسال البضاعة وهي بانتظار استلام المستودع المقابل', 'success');
       trfLines = [];
-      document.getElementById('trf-amount').value = '';
-      document.getElementById('trf-notes').value = '';
+      document.getElementById('trf-stock-notes').value = '';
       renderTransferLines();
       await refreshAllData();
     }
@@ -2079,50 +2242,89 @@
         if (!reason || !reason.trim()) return;
         reason = reason.trim();
       }
-      const { error } = await sb.rpc('rpc_resolve_transfer', {
-        p_transfer_id: id,
-        p_action: action,
-        p_reject_reason: reason
-      });
-      if (error) {
-        toast('خطأ في معالجة التحويل: ' + error.message, 'error');
-        return;
-      }
-      toast(action === 'accept' ? 'تم استلام التحويل وإضافته للأرصدة بنجاح' : 'تم رفض التحويل وإعادته للمرسل', 'success');
+      const { error } = await sb.rpc('rpc_resolve_transfer', { p_transfer_id: id, p_action: action, p_reject_reason: reason });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast(action === 'accept' ? 'تم استلام التحويل بنجاح' : 'تم رفض التحويل وإعادته للمرسل', 'success');
       await refreshAllData();
     }
 
     // =========================================================================
-    // 5. ADMIN SETUP & ADJUSTMENTS
+    // 4. ADMIN BRANCH CREATION & PASSWORD RESET
     // =========================================================================
-    async function submitAdjustment() {
-      const brId = Number(document.getElementById('adj-branch').value);
-      const itemId = Number(document.getElementById('adj-item').value);
-      const adjType = document.getElementById('adj-type').value;
-      const qty = Number(document.getElementById('adj-qty').value);
-      const costUsd = Number(document.getElementById('adj-cost').value || 0);
-      const impact = document.getElementById('adj-impact').value;
-      const reason = document.getElementById('adj-reason').value.trim();
+    async function saveBranchWithUser() {
+      const branchName = document.getElementById('branch-name').value.trim();
+      const username = document.getElementById('branch-username').value.trim();
+      const password = document.getElementById('branch-password').value.trim();
 
-      if (!qty || qty <= 0 || !reason) {
-        toast('يرجى إدخال الكمية وسبب التسوية', 'error');
+      if (!branchName || !username || password.length < 6) {
+        toast('يرجى إدخال اسم الفرع واسم المستخدم وكلمة مرور من 6 أحرف على الأقل', 'error');
         return;
       }
 
-      const { error } = await sb.rpc('rpc_post_stock_adjustment', {
-        p_branch_id: brId,
-        p_item_id: itemId,
-        p_adj_type: adjType,
-        p_qty: qty,
-        p_cost_usd: costUsd,
-        p_impact_target: impact,
-        p_reason: reason
+      const btn = document.getElementById('btn-create-branch');
+      btn.disabled = true;
+      btn.textContent = 'جاري إنشاء الفرع وحساب الدخول...';
+
+      const { error } = await sb.rpc('rpc_create_branch_with_user', {
+        p_branch_name: branchName,
+        p_username: username,
+        p_password: password
+      });
+
+      btn.disabled = false;
+      btn.textContent = '🏢 إنشاء الفرع وحساب الدخول معاً';
+
+      if (error) {
+        toast('تعذر إنشاء الفرع: ' + error.message, 'error');
+        return;
+      }
+
+      toast(`تم إنشاء "${branchName}" وحساب الدخول (${username}) بنجاح!`, 'success');
+      document.getElementById('branch-name').value = '';
+      document.getElementById('branch-username').value = '';
+      document.getElementById('branch-password').value = '';
+      await refreshAllData();
+    }
+
+    async function resetBranchPassword(branchId, branchName) {
+      const newPass = prompt(`تعيين كلمة مرور جديدة لحساب (${branchName}):
+(يجب أن لا تقل عن 6 أحرف)`);
+      if (!newPass) return;
+      if (newPass.trim().length < 6) {
+        toast('كلمة المرور يجب أن تتكون من 6 أحرف على الأقل', 'error');
+        return;
+      }
+
+      const { error } = await sb.rpc('rpc_admin_reset_branch_password', {
+        p_branch_id: branchId,
+        p_new_password: newPass.trim()
       });
 
       if (error) {
-        toast('خطأ في التسوية: ' + error.message, 'error');
+        toast('خطأ في تغيير كلمة المرور: ' + error.message, 'error');
         return;
       }
+      toast(`تم تغيير كلمة مرور "${branchName}" بنجاح!`, 'success');
+    }
+
+    // =========================================================================
+    // 5. OTHER ADMIN SETUP & REPORTS
+    // =========================================================================
+    async function submitAdjustment() {
+      const qty = Number(document.getElementById('adj-qty').value);
+      const reason = document.getElementById('adj-reason').value.trim();
+      if (!qty || qty <= 0 || !reason) { toast('يرجى إدخال الكمية وسبب التسوية', 'error'); return; }
+
+      const { error } = await sb.rpc('rpc_post_stock_adjustment', {
+        p_branch_id: Number(document.getElementById('adj-branch').value),
+        p_item_id: Number(document.getElementById('adj-item').value),
+        p_adj_type: document.getElementById('adj-type').value,
+        p_qty: qty,
+        p_cost_usd: Number(document.getElementById('adj-cost').value || 0),
+        p_impact_target: document.getElementById('adj-impact').value,
+        p_reason: reason
+      });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم ترحيل التسوية المخزنية بنجاح', 'success');
       document.getElementById('adj-qty').value = '';
       document.getElementById('adj-reason').value = '';
@@ -2130,14 +2332,10 @@
     }
 
     function onItemTypeFormChange() {
-      const t = document.getElementById('item-type').value;
+      const isRaw = document.getElementById('item-type').value === 'raw';
       const priceInp = document.getElementById('item-sale-price');
-      if (t === 'raw') {
-        priceInp.value = 0;
-        priceInp.disabled = true;
-      } else {
-        priceInp.disabled = false;
-      }
+      if (isRaw) priceInp.value = 0;
+      priceInp.disabled = isRaw;
     }
 
     async function saveItem() {
@@ -2151,22 +2349,12 @@
         allow_decimals: document.getElementById('item-decimals').value === 'true',
         is_active: document.getElementById('item-active').value === 'true'
       };
-
-      if (!payload.name || !payload.category_id || !payload.unit_id) {
-        toast('يرجى إدخال اسم المادة والتصنيف والوحدة', 'error');
-        return;
-      }
-
-      const q = editId
-        ? sb.from('items').update(payload).eq('id', Number(editId))
-        : sb.from('items').insert(payload);
-
-      const { error } = await q;
-      if (error) {
-        toast('خطأ في حفظ المادة: ' + error.message, 'error');
-        return;
-      }
-      toast('تم حفظ بطاقة المادة بنجاح', 'success');
+      if (!payload.name) { toast('أدخل اسم المادة', 'error'); return; }
+      const { error } = editId
+        ? await sb.from('items').update(payload).eq('id', Number(editId))
+        : await sb.from('items').insert(payload);
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم حفظ بطاقة المادة', 'success');
       resetItemForm();
       await refreshAllData();
     }
@@ -2191,34 +2379,25 @@
       document.getElementById('item-name').value = '';
       document.getElementById('item-type').value = 'commercial';
       document.getElementById('item-sale-price').value = 0;
-      document.getElementById('item-decimals').value = 'false';
-      document.getElementById('item-active').value = 'true';
       onItemTypeFormChange();
     }
 
     function onPartyTypeChange() {
       const pt = document.getElementById('party-type').value;
       const curr = document.getElementById('party-currency');
-      if (pt === 'customer') {
-        curr.value = 'SYP';
-        curr.disabled = true;
-      } else {
-        curr.disabled = false;
-      }
+      curr.value = pt === 'customer' ? 'SYP' : curr.value;
+      curr.disabled = pt === 'customer';
     }
 
     async function saveParty() {
       const pt = document.getElementById('party-type').value;
       const name = document.getElementById('party-name').value.trim();
-      const curr = pt === 'customer' ? 'SYP' : document.getElementById('party-currency').value;
-      const brVal = document.getElementById('party-branch').value;
       if (!name) { toast('أدخل الاسم', 'error'); return; }
-
       const { error } = await sb.from('parties').insert({
         party_type: pt,
         name,
-        currency: curr,
-        branch_id: brVal ? Number(brVal) : null
+        currency: pt === 'customer' ? 'SYP' : document.getElementById('party-currency').value,
+        branch_id: document.getElementById('party-branch').value ? Number(document.getElementById('party-branch').value) : null
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تمت الإضافة بنجاح', 'success');
@@ -2226,55 +2405,35 @@
       await refreshAllData();
     }
 
-    async function saveBranch() {
-      const name = document.getElementById('branch-name').value.trim();
-      if (!name) return;
-      const { error } = await sb.from('branches').insert({ name });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم إنشاء الفرع وصناديقه بنجاح', 'success');
-      document.getElementById('branch-name').value = '';
-      await refreshAllData();
-    }
-
     async function saveCategory() {
       const name = document.getElementById('cat-name').value.trim();
       if (!name) return;
       const { error } = await sb.from('categories').insert({ name });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تمت إضافة التصنيف', 'success');
-      document.getElementById('cat-name').value = '';
-      await refreshAllData();
+      if (!error) { document.getElementById('cat-name').value = ''; await refreshAllData(); }
     }
 
     async function saveUnit() {
       const name = document.getElementById('unit-name').value.trim();
       if (!name) return;
       const { error } = await sb.from('units').insert({ name });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تمت إضافة الوحدة', 'success');
-      document.getElementById('unit-name').value = '';
-      await refreshAllData();
+      if (!error) { document.getElementById('unit-name').value = ''; await refreshAllData(); }
     }
 
     async function saveAccount() {
       const group_no = Number(document.getElementById('acc-group').value);
       const code = document.getElementById('acc-code').value.trim();
       const name = document.getElementById('acc-name').value.trim();
-      if (!code || !name) { toast('أدخل رمز الحساب واسمه', 'error'); return; }
+      if (!code || !name) return;
       const { error } = await sb.from('account_types').insert({ group_no, code, name });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تمت إضافة الحساب بنجاح', 'success');
-      document.getElementById('acc-code').value = '';
-      document.getElementById('acc-name').value = '';
-      await refreshAllData();
+      if (!error) { document.getElementById('acc-code').value = ''; document.getElementById('acc-name').value = ''; await refreshAllData(); }
     }
 
     async function updateRate() {
       const r = Number(document.getElementById('set-rate').value);
-      if (!r || r <= 0) { toast('أدخل سعر صرف صحيح', 'error'); return; }
+      if (!r || r <= 0) return;
       const { error } = await sb.rpc('rpc_update_exchange_rate', { p_new_rate: r });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم اعتماد سعر الصرف الجديد وتحديث الأسعار', 'success');
+      toast('تم اعتماد سعر الصرف الجديد', 'success');
       await refreshAllData();
     }
 
@@ -2282,9 +2441,189 @@
       const rounding_step = Number(document.getElementById('set-rounding').value || 100);
       const lock_date = document.getElementById('set-lock-date').value || null;
       const { error } = await sb.from('settings').update({ rounding_step, lock_date }).eq('id', 1);
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ الإعدادات بنجاح', 'success');
-      await refreshAllData();
+      if (!error) { toast('تم حفظ الإعدادات', 'success'); await refreshAllData(); }
+    }
+
+    function renderDailySummary() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('rep-today-date').textContent = today;
+      const isAdmin = userProfile.role === 'admin';
+      const todayInvs = state.invoices.filter(i =>
+        (i.created_at || '').startsWith(today) && (isAdmin || i.branch_id === userProfile.branch_id)
+      );
+
+      const salesSyp = todayInvs.filter(i => i.invoice_type === 'sale' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
+      const salesUsd = todayInvs.filter(i => i.invoice_type === 'sale' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
+      const purchSyp = todayInvs.filter(i => i.invoice_type === 'purchase' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
+      const purchUsd = todayInvs.filter(i => i.invoice_type === 'purchase' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
+
+      document.getElementById('rep-sales-syp').textContent = `${fmt(salesSyp, 0)} ل.س`;
+      document.getElementById('rep-sales-usd').textContent = `$${fmt(salesUsd, 2)}`;
+      document.getElementById('rep-purch-syp').textContent = `${fmt(purchSyp, 0)} ل.س`;
+      document.getElementById('rep-purch-usd').textContent = `$${fmt(purchUsd, 2)}`;
+    }
+
+    function renderPartyStatement() {
+      const partyId = Number(document.getElementById('rep-party-select').value);
+      const tbody = document.getElementById('rep-party-body');
+      currentPartyStatementRows = [];
+      if (!partyId) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>`;
+        return;
+      }
+
+      const invRows = state.invoices.filter(i => i.party_id === partyId).map(i => ({
+        date: (i.created_at || '').slice(0, 10),
+        ref: `فاتورة #${i.doc_no || i.id}`,
+        desc: i.invoice_type === 'sale' ? 'فاتورة مبيع' : (i.invoice_type === 'purchase' ? 'فاتورة شراء' : 'مرتجع'),
+        amount: Number(i.net_total || 0),
+        currency: i.currency
+      }));
+
+      const vchRows = state.vouchers.filter(v => v.party_id === partyId && v.status === 'posted').map(v => ({
+        date: (v.created_at || '').slice(0, 10),
+        ref: `سند #${v.doc_no || v.id}`,
+        desc: v.voucher_type === 'receipt' ? 'سند قبض' : 'سند صرف',
+        amount: Number(v.amount || 0),
+        currency: v.currency
+      }));
+
+      currentPartyStatementRows = [...invRows, ...vchRows].sort((a, b) => b.date.localeCompare(a.date));
+      tbody.innerHTML = currentPartyStatementRows.map(r => `
+        <tr>
+          <td class="text-xs">${r.date}</td>
+          <td class="font-bold">${r.ref}</td>
+          <td>${r.desc}</td>
+          <td class="num font-bold">${fmt(r.amount, r.currency === 'SYP' ? 0 : 2)}</td>
+          <td>${r.currency}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذا الحساب</td></tr>`;
+    }
+
+    // =========================================================================
+    // 6. EXCEL EXPORT (.XLSX) FOR ACCOUNTANT
+    // =========================================================================
+    function downloadSheet(rows, sheetName, fileName) {
+      if (!window.XLSX) { toast('مكتبة Excel غير محمّلة', 'error'); return; }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      XLSX.writeFile(wb, `${fileName}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      toast('تم تصدير ملف Excel بنجاح', 'success');
+    }
+
+    function exportTableExcel(kind) {
+      const rate = Number(state.settings.exchange_rate || 1);
+      if (kind === 'invoices') {
+        const rows = state.invoices.map(i => ({
+          'رقم الفاتورة': i.doc_no || i.id,
+          'النوع': i.invoice_type,
+          'الفرع': getBranchName(i.branch_id),
+          'الصافي': i.net_total,
+          'العملة': i.currency,
+          'التاريخ': (i.created_at || '').slice(0, 10)
+        }));
+        downloadSheet(rows, 'الفواتير', 'سجل_الفواتير');
+      } else if (kind === 'vouchers') {
+        const rows = state.vouchers.map(v => ({
+          'رقم السند': v.doc_no || v.id,
+          'النوع': v.voucher_type,
+          'الفرع': getBranchName(v.branch_id),
+          'المبلغ': v.amount,
+          'العملة': v.currency,
+          'البيان': v.notes || '',
+          'الحالة': v.status
+        }));
+        downloadSheet(rows, 'السندات', 'سجل_الصندوق_والسندات');
+      } else if (kind === 'inventory') {
+        const rows = state.items.map(it => {
+          const obj = {
+            'المادة': it.name,
+            'النوع': it.item_type,
+            'التكلفة ($)': it.avg_cost_usd,
+            'سعر المبيع ($)': it.sale_price_usd,
+            'سعر المبيع (ل.س)': roundSyp(Number(it.sale_price_usd || 0) * rate)
+          };
+          state.branches.forEach(b => { obj[`رصيد ${b.name}`] = getStockQty(b.id, it.id); });
+          return obj;
+        });
+        downloadSheet(rows, 'الجرد', 'تقرير_موجودات_المخازن');
+      } else if (kind === 'mfg') {
+        const rows = state.mfgOrders.map(o => ({
+          'رقم السند': o.doc_no,
+          'التاريخ': o.doc_date,
+          'الفرع': getBranchName(o.branch_id),
+          'المنتج': getItemName(o.output_item_id),
+          'الكمية': o.output_qty,
+          'تكلفة الوحدة ($)': o.unit_cost_usd,
+          'الإجمالي ($)': o.total_cost_usd,
+          'الحالة': o.status
+        }));
+        downloadSheet(rows, 'التصنيع', 'سجل_التصنيع');
+      } else if (kind === 'branches') {
+        const rows = state.branches.map(b => ({
+          'الفرع': b.name,
+          'صندوق الليرة (SYP)': state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0,
+          'صندوق الدولار (USD)': state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0
+        }));
+        downloadSheet(rows, 'الفروع', 'أرصدة_الفروع_والصناديق');
+      } else if (kind === 'parties') {
+        const rows = state.parties.map(p => ({
+          'الاسم': p.name,
+          'النوع': p.party_type === 'customer' ? 'زبون' : 'مورد',
+          'العملة': p.currency,
+          'الفرع': p.branch_id ? getBranchName(p.branch_id) : 'مشترك'
+        }));
+        downloadSheet(rows, 'الحسابات', 'دليل_الزبائن_والموردين');
+      } else if (kind === 'party_statement') {
+        if (!currentPartyStatementRows.length) { toast('اختر حساباً يحتوي على حركات أولاً', 'error'); return; }
+        downloadSheet(currentPartyStatementRows, 'كشف_حساب', 'كشف_حساب_تفصيلي');
+      }
+    }
+
+    function exportFullWorkbookExcel() {
+      if (!window.XLSX) return;
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+
+      const branchesRows = state.branches.map(b => ({
+        'الفرع': b.name,
+        'صندوق الليرة': state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0,
+        'صندوق الدولار': state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(branchesRows), 'الفروع_والصناديق');
+
+      const itemsRows = state.items.map(it => ({
+        'المادة': it.name,
+        'النوع': it.item_type,
+        'المتوسط المرجح ($)': it.avg_cost_usd,
+        'سعر البيع ($)': it.sale_price_usd
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(itemsRows), 'المواد');
+
+      const invRows = state.invoices.map(i => ({
+        'الرقم': i.doc_no || i.id,
+        'النوع': i.invoice_type,
+        'الفرع': getBranchName(i.branch_id),
+        'الصافي': i.net_total,
+        'العملة': i.currency,
+        'التاريخ': (i.created_at || '').slice(0, 10)
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows), 'الفواتير');
+
+      const vchRows = state.vouchers.map(v => ({
+        'الرقم': v.doc_no || v.id,
+        'النوع': v.voucher_type,
+        'الفرع': getBranchName(v.branch_id),
+        'المبلغ': v.amount,
+        'العملة': v.currency,
+        'البيان': v.notes || ''
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vchRows), 'السندات');
+
+      XLSX.writeFile(wb, `نسخة_احتياطية_شاملة_${new Date().toISOString().slice(0,10)}.xlsx`);
+      toast('تم تصدير النسخة الاحتياطية الشاملة بنجاح!', 'success');
     }
 
     // =========================================================================
@@ -2294,7 +2633,6 @@
       const isAdmin = userProfile.role === 'admin';
       const rate = Number(state.settings.exchange_rate || 1);
 
-      // 1. Invoices Table
       const invTypeLabels = {
         sale: '<span class="badge badge-success">مبيع</span>',
         sale_return: '<span class="badge badge-warning">مرتجع مبيع</span>',
@@ -2302,7 +2640,7 @@
         purchase_return: '<span class="badge badge-danger">مرتجع شراء</span>'
       };
       document.getElementById('invoices-list-body').innerHTML = state.invoices.map(inv => {
-        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
+        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
         return `
           <tr>
             <td class="num font-bold">#${inv.doc_no || inv.id}</td>
@@ -2312,16 +2650,11 @@
             <td class="num font-bold">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)}</td>
             <td>${inv.currency}</td>
             <td class="text-xs text-muted">${(inv.created_at || '').slice(0, 10)}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد فواتير مسجلة</td></tr>`;
+          </tr>`;
+      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
 
-      // 2. Manufacturing Orders Table
       document.getElementById('mfg-orders-body').innerHTML = state.mfgOrders.map(o => {
         const canVoid = !isAdmin && o.status === 'posted' && o.branch_id === userProfile.branch_id;
-        const statusBadge = o.status === 'posted'
-          ? `<span class="badge badge-success">مُرحّل</span>`
-          : `<span class="badge badge-danger" title="${o.void_reason || ''}">ملغى عكسياً</span>`;
         return `
           <tr>
             <td class="num font-bold">#${o.doc_no}</td>
@@ -2331,17 +2664,11 @@
             <td class="num">${fmt(o.output_qty, 3)}</td>
             <td class="num">$${fmt(o.unit_cost_usd, 4)}</td>
             <td class="num font-bold">$${fmt(o.total_cost_usd, 4)}</td>
-            <td>${statusBadge}</td>
-            <td>
-              ${canVoid
-                ? `<button type="button" class="btn-danger btn-sm" onclick="voidManufacturingOrder(${o.id}, ${o.doc_no})">إلغاء عكسي</button>`
-                : (o.void_reason ? `<span class="text-xs text-muted">${o.void_reason}</span>` : '-')}
-            </td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع بعد</td></tr>`;
+            <td>${o.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
+            <td>${canVoid ? `<button type="button" class="btn-danger btn-sm" onclick="voidManufacturingOrder(${o.id}, ${o.doc_no})">إلغاء عكسي</button>` : '-'}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
 
-      // 3. Vouchers Table
       const vchLabels = {
         receipt: '<span class="badge badge-success">قبض</span>',
         payment: '<span class="badge badge-danger">صرف</span>',
@@ -2349,10 +2676,9 @@
       };
       document.getElementById('vouchers-list-body').innerHTML = state.vouchers.map(v => {
         let targetName = '-';
-        if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `طرف #${v.party_id}`;
-        else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `حساب #${v.account_id}`;
+        if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `#${v.party_id}`;
+        else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `#${v.account_id}`;
         else if (v.voucher_type === 'exchange') targetName = `تصريف (${fmt(v.target_amount, 2)})`;
-
         return `
           <tr>
             <td class="num font-bold">#${v.doc_no || v.id}</td>
@@ -2362,50 +2688,35 @@
             <td class="num font-bold">${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)} ${v.currency}</td>
             <td class="text-xs">${v.notes || '-'}</td>
             <td>${v.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
-            <td>
-              ${v.status === 'posted'
-                ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${v.id}, ${v.doc_no || v.id})">إلغاء</button>`
-                : `<span class="text-xs text-muted">${v.cancel_reason || ''}</span>`}
-            </td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد سندات مالية</td></tr>`;
+            <td>${v.status === 'posted' ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${v.id}, ${v.doc_no || v.id})">إلغاء</button>` : '-'}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد سندات</td></tr>`;
 
-      // 4. Transfers Table
-      document.getElementById('transfers-list-body').innerHTML = state.transfers.map(t => {
+      // Split Cash Transfers & Stock Transfers
+      const renderTrfRows = (list, isCash) => list.map(t => {
         const isPending = t.status === 'pending' || t.status === 'in_transit';
         const canResolve = isPending && (isAdmin || t.to_branch_id === userProfile.branch_id);
-        const detail = t.transfer_type === 'cash'
-          ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 2)} ${t.currency}`
-          : `${(t.transfer_items || []).length} أصناف بضاعة`;
-        const stBadge = isPending
-          ? '<span class="badge badge-warning">بالطريق</span>'
-          : (t.status === 'accepted' ? '<span class="badge badge-success">مُستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
+        const detail = isCash ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 2)} ${t.currency}` : `${(t.transfer_items || []).length} أصناف`;
+        const stBadge = isPending ? '<span class="badge badge-warning">بالطريق</span>' : (t.status === 'accepted' ? '<span class="badge badge-success">مُستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
         return `
           <tr>
             <td class="num font-bold">#${t.doc_no || t.id}</td>
-            <td>${t.transfer_type === 'cash' ? 'نقدي' : 'بضاعة'}</td>
             <td>${getBranchName(t.from_branch_id)}</td>
             <td>${getBranchName(t.to_branch_id)}</td>
             <td class="font-bold">${detail}</td>
             <td>${stBadge}</td>
-            <td>
-              ${canResolve
-                ? `<div class="flex gap-1">
-                     <button type="button" class="btn-success btn-sm" onclick="resolveTransfer(${t.id}, 'accept')">استلام</button>
-                     <button type="button" class="btn-danger btn-sm" onclick="resolveTransfer(${t.id}, 'reject')">رفض</button>
-                   </div>`
-                : (t.reject_reason || '-')}
-            </td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
+            <td>${canResolve ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="resolveTransfer(${t.id}, 'accept')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="resolveTransfer(${t.id}, 'reject')">رفض</button></div>` : '-'}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
-      // 5. Items & Stock Table
+      document.getElementById('cash-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'cash'), true);
+      document.getElementById('stock-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'stock'), false);
+
+      // Items & Inventory
       const typeBadges = {
         commercial: '<span class="badge badge-info">تجارية</span>',
-        raw: '<span class="badge badge-warning">أولية / تغليف</span>',
-        manufactured: '<span class="badge badge-success">منتج مُصنّع</span>'
+        raw: '<span class="badge badge-warning">أولية</span>',
+        manufactured: '<span class="badge badge-success">مُصنّع</span>'
       };
       document.getElementById('items-list-body').innerHTML = state.items.map(it => {
         const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
@@ -2413,22 +2724,19 @@
         const stockText = isAdmin
           ? state.branches.map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ')
           : fmt(getStockQty(userProfile.branch_id, it.id), 3);
-
         return `
           <tr>
             <td class="font-bold">${it.name}</td>
             <td>${typeBadges[it.item_type] || it.item_type}</td>
             <td>${cat}</td>
-            <td class="num">$${fmt(it.avg_cost_usd, 4)}</td>
+            <td class="num admin-only">$${fmt(it.avg_cost_usd, 4)}</td>
             <td class="num">$${fmt(it.sale_price_usd, 2)}</td>
             <td class="num font-bold">${fmt(sypPrice, 0)}</td>
             <td class="text-xs font-bold">${stockText}</td>
             <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
 
-      // 6. Parties Table
       document.getElementById('parties-list-body').innerHTML = state.parties.map(p => `
         <tr>
           <td class="font-bold">${p.name}</td>
@@ -2436,46 +2744,39 @@
           <td>${p.currency}</td>
           <td>${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</td>
           <td>${p.is_active ? 'فعّال' : 'موقوف'}</td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
 
-      // 7. Branches & Cashboxes Table
+      // Branches & Password Reset
       document.getElementById('branches-list-body').innerHTML = state.branches.map(b => {
         const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
+        const prof = state.profiles.find(p => p.branch_id === b.id && p.role === 'branch');
         return `
           <tr>
             <td class="font-bold">${b.name}</td>
+            <td class="num">${prof ? prof.username : '<span class="text-muted">بدون حساب</span>'}</td>
             <td class="num font-bold">${fmt(syp, 0)} SYP</td>
             <td class="num font-bold">$${fmt(usd, 2)} USD</td>
-          </tr>
-        `;
+            <td>
+              ${prof
+                ? `<button type="button" class="btn-warning btn-sm" onclick="resetBranchPassword(${b.id}, '${b.name}')">🔑 تغيير كلمة المرور</button>`
+                : '-'}
+            </td>
+          </tr>`;
       }).join('');
 
-      // 8. Categories, Units, Accounts
       document.getElementById('cat-list').innerHTML = state.categories.map(c => `<span class="badge badge-gray">${c.name}</span>`).join('');
       document.getElementById('unit-list').innerHTML = state.units.map(u => `<span class="badge badge-gray">${u.name}</span>`).join('');
-
-      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال والمسحوبات', 3: '3 - المصاريف التشغيلية', 4: '4 - الإيرادات التشغيلية' };
+      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات' };
       document.getElementById('accounts-list-body').innerHTML = state.accounts.map(a => `
-        <tr>
-          <td class="num font-bold">${a.code}</td>
-          <td class="font-bold">${a.name}</td>
-          <td>${grpNames[a.group_no] || a.group_no}</td>
-        </tr>
-      `).join('');
+        <tr><td class="num font-bold">${a.code}</td><td class="font-bold">${a.name}</td><td>${grpNames[a.group_no] || a.group_no}</td></tr>`).join('');
     }
 
-    // =========================================================================
-    // AUTO-START ON PAGE LOAD
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       onPartyTypeChange();
       if (initSupabaseClient()) {
         const { data } = await sb.auth.getSession();
-        if (data?.session?.user) {
-          await bootApp(data.session.user);
-        }
+        if (data?.session?.user) await bootApp(data.session.user);
       }
     });
   </script>
