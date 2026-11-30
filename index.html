@@ -515,176 +515,182 @@
            SECTION 1: INVOICES & POS (الفواتير)
       ========================================================== -->
       <section id="sec-invoices" class="sec-panel hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>فاتورة جديدة (بيع / شراء / مرتجع)</span>
-            <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
-          </div>
+        <input type="hidden" id="inv-type" value="" />
 
-          <!-- Quick Invoice Type Icon Selector -->
-          <div class="grid grid-4 mb-2" id="inv-type-pills" style="gap:8px;">
-            <button type="button" id="pill-inv-sale" class="btn-primary btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('sale')">
-              <span style="font-size:18px;line-height:1.1;">🛒</span>
-              <span>فاتورة بيع</span>
-            </button>
-            <button type="button" id="pill-inv-purchase" class="btn-outline btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('purchase')">
-              <span style="font-size:18px;line-height:1.1;">📥</span>
-              <span>فاتورة شراء</span>
-            </button>
-            <button type="button" id="pill-inv-sale_return" class="btn-outline btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('sale_return')">
-              <span style="font-size:18px;line-height:1.1;">↩️</span>
-              <span>مرتجع بيع</span>
-            </button>
-            <button type="button" id="pill-inv-purchase_return" class="btn-outline btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('purchase_return')">
-              <span style="font-size:18px;line-height:1.1;">↪️</span>
-              <span>مرتجع شراء</span>
-            </button>
-          </div>
+        <!-- Step A: Only the 4 Invoice Type Icon Cards -->
+        <div id="inv-type-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('sale')">
+            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">🛒</div>
+            <div class="tile-title">فاتورة بيع</div>
+            <div class="tile-sub">نقطة بيع للزبائن</div>
+          </button>
 
-          <div class="grid grid-4 mb-2">
-            <div>
-              <label>نوع الفاتورة</label>
-              <select id="inv-type" onchange="onInvoiceTypeChange()">
-                <option value="sale">🛒 فاتورة مبيع (POS)</option>
-                <option value="purchase">📥 فاتورة شراء</option>
-                <option value="sale_return">↩️ مرتجع مبيع</option>
-                <option value="purchase_return">↪️ مرتجع شراء</option>
-              </select>
-            </div>
-            <div id="inv-branch-wrap" class="admin-only">
-              <label>الفرع</label>
-              <select id="inv-branch" onchange="onInvoiceBranchChange()"></select>
-            </div>
-            <div>
-              <label>عملة الفاتورة</label>
-              <select id="inv-currency" onchange="onInvoiceCurrencyChange()">
-                <option value="SYP">ليرة سورية (SYP)</option>
-                <option value="USD">دولار أمريكي (USD)</option>
-              </select>
-            </div>
-            <div>
-              <label id="inv-party-label">الزبون (اختياري للنقدي)</label>
-              <input type="text" id="inv-party-search" placeholder="🔍 بحث سريع..." oninput="filterInvParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-              <select id="inv-party"></select>
-            </div>
-          </div>
+          <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('purchase')">
+            <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">📥</div>
+            <div class="tile-title">فاتورة شراء</div>
+            <div class="tile-sub">إدخال مشتريات ومواد</div>
+          </button>
 
-          <!-- Add Item Bar -->
-          <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-            <div class="grid grid-4 items-center">
-              <div style="grid-column: span 2;">
-                <label>اختر المادة</label>
-                <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                <select id="inv-item-select" onchange="onInvItemSelect()"></select>
-              </div>
-              <div>
-                <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
-                <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="1" />
-              </div>
-              <div>
-                <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
-                <input type="number" id="inv-item-price" step="any" min="0" />
-              </div>
-            </div>
-            <div class="flex justify-between items-center mt-2">
-              <span class="text-xs text-muted" id="inv-item-type-hint"></span>
-              <button type="button" class="btn-primary btn-sm" onclick="addInvoiceLine()">+ إضافة للفاتورة</button>
-            </div>
-          </div>
+          <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('sale_return')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">↩️</div>
+            <div class="tile-title">مرتجع بيع</div>
+            <div class="tile-sub">إرجاع بضاعة من زبون</div>
+          </button>
 
-          <div class="table-wrap mb-2">
-            <table>
-              <thead>
-                <tr>
-                  <th>المادة</th>
-                  <th>النوع</th>
-                  <th>الكمية</th>
-                  <th>سعر الوحدة</th>
-                  <th>الإجمالي</th>
-                  <th>حذف</th>
-                </tr>
-              </thead>
-              <tbody id="inv-lines-body">
-                <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="grid grid-3 mb-2">
-            <div class="stat-box">
-              <div class="stat-label">المجموع الفرعي</div>
-              <div class="stat-val num" id="inv-subtotal">0</div>
-            </div>
-            <div>
-              <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
-              <input type="number" id="inv-discount" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
-            </div>
-            <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-              <div class="stat-label" style="color:var(--primary-dark);">الصافي المطلوب</div>
-              <div class="stat-val num" style="color:var(--primary-dark);" id="inv-net-total">0</div>
-            </div>
-          </div>
-
-          <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;" class="mb-2">
-            <div class="font-bold text-sm mb-2">التسديد والدفع (ليرة + دولار)</div>
-            <div class="grid grid-4">
-              <div>
-                <label>المدفوع بالليرة (SYP)</label>
-                <input type="number" id="inv-paid-syp" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
-              </div>
-              <div>
-                <label>المدفوع بالدولار (USD)</label>
-                <input type="number" id="inv-paid-usd" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
-              </div>
-              <div>
-                <label>سعر صرف الدولار المدفوع</label>
-                <input type="number" id="inv-paid-usd-rate" min="1" step="any" oninput="recalcInvoiceTotals()" />
-              </div>
-              <div>
-                <label>الباقي المرجع للزبون (SYP)</label>
-                <input type="number" id="inv-change-syp" value="0" min="0" step="any" readonly style="background:#eef2ff;font-weight:700;" />
-              </div>
-            </div>
-            <div class="flex justify-between items-center mt-2 text-sm">
-              <span>المتبقي ذمة (آجل): <strong class="num" id="inv-credit-rem">0</strong></span>
-              <button type="button" class="btn-outline btn-sm" onclick="fillExactCash()">تسديد كامل نقداً</button>
-            </div>
-          </div>
-
-          <div class="grid grid-2 mb-2">
-            <div id="inv-return-reason-wrap" class="hidden">
-              <label>سبب المرتجع (إلزامي)</label>
-              <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." />
-            </div>
-            <div>
-              <label>ملاحظات الفاتورة</label>
-              <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" />
-            </div>
-          </div>
-
-          <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
+          <button type="button" class="tile-btn" onclick="openInvoiceTypeForm('purchase_return')">
+            <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">↪️</div>
+            <div class="tile-title">مرتجع شراء</div>
+            <div class="tile-sub">إرجاع بضاعة لمورد</div>
+          </button>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>سجل الفواتير المُرحّلة</span>
-            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('invoices')">📥 تصدير Excel</button>
+        <!-- Step B: Dedicated Single-Type Invoice Form (shown only after picking an icon) -->
+        <div id="inv-editor-wrap" class="hidden">
+          <div class="card">
+            <div class="card-title">
+              <span id="inv-active-form-title">فاتورة</span>
+              <div class="flex items-center gap-2">
+                <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
+                <button type="button" class="btn-outline btn-sm" onclick="backToInvoiceTypeMenu()">↩️ تغيير النوع</button>
+              </div>
+            </div>
+
+            <div class="grid grid-3 mb-2">
+              <div id="inv-branch-wrap" class="admin-only">
+                <label>الفرع</label>
+                <select id="inv-branch" onchange="onInvoiceBranchChange()"></select>
+              </div>
+              <div>
+                <label>عملة الفاتورة</label>
+                <select id="inv-currency" onchange="onInvoiceCurrencyChange()">
+                  <option value="SYP">ليرة سورية (SYP)</option>
+                  <option value="USD">دولار أمريكي (USD)</option>
+                </select>
+              </div>
+              <div>
+                <label id="inv-party-label">الزبون (اختياري للنقدي)</label>
+                <input type="text" id="inv-party-search" placeholder="🔍 بحث سريع..." oninput="filterInvParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                <select id="inv-party"></select>
+              </div>
+            </div>
+
+            <!-- Add Item Bar -->
+            <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
+              <div class="grid grid-4 items-center">
+                <div style="grid-column: span 2;">
+                  <label>اختر المادة</label>
+                  <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                  <select id="inv-item-select" onchange="onInvItemSelect()"></select>
+                </div>
+                <div>
+                  <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
+                  <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="1" />
+                </div>
+                <div>
+                  <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
+                  <input type="number" id="inv-item-price" step="any" min="0" />
+                </div>
+              </div>
+              <div class="flex justify-between items-center mt-2">
+                <span class="text-xs text-muted" id="inv-item-type-hint"></span>
+                <button type="button" class="btn-primary btn-sm" onclick="addInvoiceLine()">+ إضافة للفاتورة</button>
+              </div>
+            </div>
+
+            <div class="table-wrap mb-2">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المادة</th>
+                    <th>النوع</th>
+                    <th>الكمية</th>
+                    <th>سعر الوحدة</th>
+                    <th>الإجمالي</th>
+                    <th>حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-lines-body">
+                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-3 mb-2">
+              <div class="stat-box">
+                <div class="stat-label">المجموع الفرعي</div>
+                <div class="stat-val num" id="inv-subtotal">0</div>
+              </div>
+              <div>
+                <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
+                <input type="number" id="inv-discount" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
+              </div>
+              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                <div class="stat-label" style="color:var(--primary-dark);">الصافي المطلوب</div>
+                <div class="stat-val num" style="color:var(--primary-dark);" id="inv-net-total">0</div>
+              </div>
+            </div>
+
+            <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;" class="mb-2">
+              <div class="font-bold text-sm mb-2">التسديد والدفع (ليرة + دولار)</div>
+              <div class="grid grid-4">
+                <div>
+                  <label>المدفوع بالليرة (SYP)</label>
+                  <input type="number" id="inv-paid-syp" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
+                </div>
+                <div>
+                  <label>المدفوع بالدولار (USD)</label>
+                  <input type="number" id="inv-paid-usd" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
+                </div>
+                <div>
+                  <label>سعر صرف الدولار المدفوع</label>
+                  <input type="number" id="inv-paid-usd-rate" min="1" step="any" oninput="recalcInvoiceTotals()" />
+                </div>
+                <div>
+                  <label>الباقي المرجع للزبون (SYP)</label>
+                  <input type="number" id="inv-change-syp" value="0" min="0" step="any" readonly style="background:#eef2ff;font-weight:700;" />
+                </div>
+              </div>
+              <div class="flex justify-between items-center mt-2 text-sm">
+                <span>المتبقي ذمة (آجل): <strong class="num" id="inv-credit-rem">0</strong></span>
+                <button type="button" class="btn-outline btn-sm" onclick="fillExactCash()">تسديد كامل نقداً</button>
+              </div>
+            </div>
+
+            <div class="grid grid-2 mb-2">
+              <div id="inv-return-reason-wrap" class="hidden">
+                <label>سبب المرتجع (إلزامي)</label>
+                <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." />
+              </div>
+              <div>
+                <label>ملاحظات الفاتورة</label>
+                <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" />
+              </div>
+            </div>
+
+            <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>الرقم</th>
-                  <th>النوع</th>
-                  <th>الفرع</th>
-                  <th>الطرف</th>
-                  <th>الصافي</th>
-                  <th>العملة</th>
-                  <th>التاريخ</th>
-                </tr>
-              </thead>
-              <tbody id="invoices-list-body"></tbody>
-            </table>
+
+          <div class="card">
+            <div class="card-title">
+              <span id="inv-history-title">سجل الفواتير المُرحّلة</span>
+              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('invoices')">📥 تصدير Excel</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>النوع</th>
+                    <th>الفرع</th>
+                    <th>الطرف</th>
+                    <th>الصافي</th>
+                    <th>العملة</th>
+                    <th>التاريخ</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-list-body"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -1572,8 +1578,11 @@
         if (!raw) return;
         const d = JSON.parse(raw);
         if (d.lines && d.lines.length > 0) {
-          document.getElementById('inv-type').value = d.invType || 'sale';
-          onInvoiceTypeChange();
+          const t = d.invType || 'sale';
+          document.getElementById('inv-type').value = t;
+          document.getElementById('inv-type-menu').classList.add('hidden');
+          document.getElementById('inv-editor-wrap').classList.remove('hidden');
+          if (document.getElementById('inv-type').value) onInvoiceTypeChange();
           document.getElementById('inv-currency').value = d.currency || 'SYP';
           if (d.partyId) document.getElementById('inv-party').value = d.partyId;
           document.getElementById('inv-discount').value = d.discount || 0;
@@ -1604,6 +1613,11 @@
       document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('sub-screen-bar').classList.remove('hidden');
       document.getElementById('sub-screen-title').textContent = titleText;
+      if (secId === 'sec-invoices') {
+        document.getElementById('inv-type').value = '';
+        document.getElementById('inv-type-menu').classList.remove('hidden');
+        document.getElementById('inv-editor-wrap').classList.add('hidden');
+      }
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) {
@@ -1611,7 +1625,37 @@
       }
     }
 
+    function openInvoiceTypeForm(type) {
+      const titles = {
+        sale: '🛒 فاتورة بيع',
+        purchase: '📥 فاتورة شراء',
+        sale_return: '↩️ مرتجع بيع',
+        purchase_return: '↪️ مرتجع شراء'
+      };
+      document.getElementById('inv-type').value = type;
+      document.getElementById('inv-active-form-title').textContent = titles[type] || 'فاتورة';
+      document.getElementById('inv-history-title').textContent = `سجل ${titles[type] || 'الفواتير'} المُرحّلة`;
+      document.getElementById('inv-type-menu').classList.add('hidden');
+      document.getElementById('inv-editor-wrap').classList.remove('hidden');
+      onInvoiceTypeChange();
+      renderAllTables();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToInvoiceTypeMenu() {
+      document.getElementById('inv-type').value = '';
+      document.getElementById('inv-editor-wrap').classList.add('hidden');
+      document.getElementById('inv-type-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function goHome() {
+      const invSecOpen = !document.getElementById('sec-invoices').classList.contains('hidden');
+      const invEditorOpen = invSecOpen && !document.getElementById('inv-editor-wrap').classList.contains('hidden');
+      if (invEditorOpen) {
+        backToInvoiceTypeMenu();
+        return;
+      }
       if (history.state && history.state.view === 'section') {
         history.back();
       } else {
@@ -1622,6 +1666,13 @@
     window.addEventListener('popstate', (e) => {
       const appVisible = !document.getElementById('app-screen').classList.contains('hidden');
       if (!appVisible) return;
+      const invSecOpen = !document.getElementById('sec-invoices').classList.contains('hidden');
+      const invEditorOpen = invSecOpen && !document.getElementById('inv-editor-wrap').classList.contains('hidden');
+      if (invEditorOpen) {
+        backToInvoiceTypeMenu();
+        history.pushState({ view: 'section', secId: 'sec-invoices', titleText: '🧾 الفواتير' }, '', '#sec-invoices');
+        return;
+      }
       const inSubScreen = !document.getElementById('sub-screen-bar').classList.contains('hidden');
       if (inSubScreen) {
         renderHomeUI();
@@ -1785,7 +1836,7 @@
         renderHeaderAndSelectors();
         renderAllTables();
         renderDailySummary();
-        onInvoiceTypeChange();
+        if (document.getElementById('inv-type').value) onInvoiceTypeChange();
         recalcMfgCost();
         onVoucherTypeChange();
       } catch (err) {
@@ -2910,7 +2961,9 @@
         purchase: '<span class="badge badge-info">شراء</span>',
         purchase_return: '<span class="badge badge-danger">مرتجع شراء</span>'
       };
-      document.getElementById('invoices-list-body').innerHTML = state.invoices.map(inv => {
+      const activeInvType = document.getElementById('inv-type')?.value || '';
+      const filteredInvs = activeInvType ? state.invoices.filter(x => x.invoice_type === activeInvType) : state.invoices;
+      document.getElementById('invoices-list-body').innerHTML = filteredInvs.map(inv => {
         const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
         return `
           <tr>
