@@ -355,7 +355,7 @@
       <form id="login-form">
         <div class="mb-2">
           <label>اسم المستخدم أو البريد الإلكتروني</label>
-          <input type="text" id="login-email" required placeholder="مثال: ayhamshaban@gmail.com أو branch1" autocomplete="username" />
+          <input type="text" id="login-email" required placeholder="أدخل اسم المستخدم..." autocomplete="username" />
         </div>
         <div class="mb-2">
           <label>كلمة المرور</label>
@@ -366,18 +366,6 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;cursor:pointer;" />
           <label for="remember-creds" style="margin:0;cursor:pointer;font-weight:600;font-size:13px;">حفظ بيانات الدخول على هذا الجهاز تلقائياً</label>
         </div>
-
-        <details id="conn-details" class="mb-2" style="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;">
-          <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--primary);">إعدادات الربط السحابي (يعمل بدون VPN تلقائياً)</summary>
-          <div class="mt-2">
-            <label>رابط الجسر السحابي (Cloudflare Worker)</label>
-            <input type="url" id="sb-url" dir="ltr" />
-          </div>
-          <div class="mt-2">
-            <label>Supabase Anon Public Key</label>
-            <input type="text" id="sb-key" dir="ltr" />
-          </div>
-        </details>
 
         <button type="submit" id="login-btn" class="btn-primary" style="width:100%;margin-top:8px;">تسجيل الدخول</button>
       </form>
@@ -548,6 +536,7 @@
             </div>
             <div>
               <label id="inv-party-label">الزبون (اختياري للنقدي)</label>
+              <input type="text" id="inv-party-search" placeholder="🔍 بحث سريع..." oninput="filterInvParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
               <select id="inv-party"></select>
             </div>
           </div>
@@ -557,6 +546,7 @@
             <div class="grid grid-4 items-center">
               <div style="grid-column: span 2;">
                 <label>اختر المادة</label>
+                <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
                 <select id="inv-item-select" onchange="onInvItemSelect()"></select>
               </div>
               <div>
@@ -707,6 +697,7 @@
               </div>
               <div id="vch-party-wrap">
                 <label>الزبون / المورد</label>
+                <input type="text" id="vch-party-search" placeholder="🔍 بحث بالاسم..." oninput="filterVchParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
                 <select id="vch-party"></select>
               </div>
               <div id="vch-account-wrap" class="hidden">
@@ -861,9 +852,22 @@
                 <select id="item-unit"></select>
               </div>
               <div>
+                <label>عملة تسعير المبيع</label>
+                <select id="item-price-curr" onchange="onItemPriceCurrChange()">
+                  <option value="USD">دولار (يتغير تلقائياً مع الصرف)</option>
+                  <option value="SYP">ليرة سورية (سعر ثابت يدوياً)</option>
+                </select>
+              </div>
+              <div id="item-price-usd-wrap">
                 <label>سعر المبيع ($ USD)</label>
                 <input type="number" id="item-sale-price" step="any" min="0" value="0" />
               </div>
+              <div id="item-price-syp-wrap" class="hidden">
+                <label>سعر المبيع الثابت (ل.س SYP)</label>
+                <input type="number" id="item-sale-price-syp" step="any" min="0" value="0" />
+              </div>
+            </div>
+            <div class="grid grid-2 mb-2">
               <div>
                 <label>تقبل الكسور؟</label>
                 <select id="item-decimals">
@@ -890,6 +894,9 @@
               <span>تقرير موجودات المخزن والأسعار</span>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')">📥 تصدير الجرد Excel</button>
             </div>
+            <div class="mb-2">
+              <input type="text" id="items-table-search" placeholder="🔍 ابحث عن مادة بالاسم أو التصنيف..." oninput="renderItemsTable()" />
+            </div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -898,6 +905,7 @@
                     <th>النوع</th>
                     <th>التصنيف</th>
                     <th class="admin-only">المتوسط المرجّح ($)</th>
+                    <th>التسعير</th>
                     <th>سعر البيع ($)</th>
                     <th>سعر البيع (ل.س)</th>
                     <th>الرصيد المتوفر</th>
@@ -1229,6 +1237,14 @@
             <span>دليل الزبائن والموردين</span>
             <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')">📥 تصدير Excel</button>
           </div>
+          <div class="grid grid-2 mb-2">
+            <input type="text" id="parties-table-search" placeholder="🔍 ابحث عن زبون أو مورد بالاسم..." oninput="renderPartiesTable()" />
+            <select id="parties-table-filter" onchange="renderPartiesTable()">
+              <option value="all">عرض الجميع (زبائن وموردون)</option>
+              <option value="customer">الزبائن فقط</option>
+              <option value="supplier">الموردون فقط</option>
+            </select>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1380,8 +1396,7 @@
     // EMBEDDED CLOUDFLARE BRIDGE URL (VPN-FREE PERMANENT CONNECTIVITY)
     // =========================================================================
     const DEFAULT_SB_URL = 'https://raspy-sun-efc5.ayhamshaban434.workers.dev';
-    const DEFAULT_SB_KEY = 'sb_publishable_l_6mDu94FDxnwPOPk3cl9g_vKvNHFUD';
-    const DEFAULT_EMAIL  = 'ayhamshaban@gmail.com';
+    const DEFAULT_SB_KEY = 'sb_publishable_l_6mDu94FDxnwPOPk3cI9g_vKvNHFUD';
 
     let sb = null;
     let currentUser = null;
@@ -1580,23 +1595,17 @@
     // AUTHENTICATION & BOOT
     // =========================================================================
     function initSupabaseClient() {
-      let url = (localStorage.getItem('sb_url') || DEFAULT_SB_URL).trim();
-      if (url.includes('supabase.co')) {
-        url = DEFAULT_SB_URL;
-        localStorage.setItem('sb_url', url);
-      }
-      const key = (localStorage.getItem('sb_key') || DEFAULT_SB_KEY).trim();
-      document.getElementById('sb-url').value = url;
-      document.getElementById('sb-key').value = key;
+      localStorage.setItem('sb_url', DEFAULT_SB_URL);
+      localStorage.setItem('sb_key', DEFAULT_SB_KEY);
 
-      const savedEmail = localStorage.getItem('saved_login_email') || DEFAULT_EMAIL;
+      const savedEmail = localStorage.getItem('saved_login_email') || '';
       const savedPass = localStorage.getItem('saved_login_pass') || '';
       document.getElementById('login-email').value = savedEmail;
       if (savedPass) document.getElementById('login-password').value = savedPass;
 
       updateConnBadge(navigator.onLine);
-      if (url && key && window.supabase) {
-        sb = window.supabase.createClient(url, key);
+      if (window.supabase) {
+        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
         return true;
       }
       return false;
@@ -1604,12 +1613,7 @@
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const url = (document.getElementById('sb-url').value.trim() || DEFAULT_SB_URL).replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-      const key = document.getElementById('sb-key').value.trim() || DEFAULT_SB_KEY;
-
-      localStorage.setItem('sb_url', url);
-      localStorage.setItem('sb_key', key);
-      sb = window.supabase.createClient(url, key);
+      sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
 
       const rawEmail = document.getElementById('login-email').value.trim();
       let email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
@@ -1820,6 +1824,34 @@
     // =========================================================================
     // 1. INVOICES & POS
     // =========================================================================
+    function filterInvParties() {
+      const type = document.getElementById('inv-type').value;
+      const isSale = type.startsWith('sale');
+      const targetPartyType = isSale ? 'customer' : 'supplier';
+      const q = (document.getElementById('inv-party-search')?.value || '').trim().toLowerCase();
+      const validParties = state.parties.filter(p =>
+        p.is_active && p.party_type === targetPartyType && (!q || p.name.toLowerCase().includes(q))
+      );
+      document.getElementById('inv-party').innerHTML =
+        `<option value="">-- نقدي مباشر --</option>` +
+        validParties.map(p => `<option value="${p.id}">${p.name} (${p.currency})</option>`).join('');
+    }
+
+    function filterInvItems() {
+      const type = document.getElementById('inv-type').value;
+      const isSale = type.startsWith('sale');
+      const q = (document.getElementById('inv-item-search')?.value || '').trim().toLowerCase();
+      const validItems = state.items.filter(i => {
+        if (!i.is_active) return false;
+        const typeOk = isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured';
+        return typeOk && (!q || i.name.toLowerCase().includes(q));
+      });
+      document.getElementById('inv-item-select').innerHTML = validItems.length
+        ? validItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+        : `<option value="">لا توجد مواد مطابقة</option>`;
+      onInvItemSelect();
+    }
+
     function onInvoiceTypeChange() {
       const type = document.getElementById('inv-type').value;
       const isSale = type.startsWith('sale');
@@ -1828,24 +1860,9 @@
       document.getElementById('inv-return-reason-wrap').classList.toggle('hidden', !isReturn);
       document.getElementById('inv-party-label').textContent = isSale ? 'الزبون (اختياري للنقدي)' : 'المورد (اختياري للنقدي)';
 
-      const targetPartyType = isSale ? 'customer' : 'supplier';
-      const validParties = state.parties.filter(p => p.is_active && p.party_type === targetPartyType);
-      document.getElementById('inv-party').innerHTML =
-        `<option value="">-- نقدي مباشر --</option>` +
-        validParties.map(p => `<option value="${p.id}">${p.name} (${p.currency})</option>`).join('');
-
       if (isSale) document.getElementById('inv-currency').value = 'SYP';
-
-      const validItems = state.items.filter(i => {
-        if (!i.is_active) return false;
-        return isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured';
-      });
-
-      document.getElementById('inv-item-select').innerHTML = validItems.length
-        ? validItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
-        : `<option value="">لا توجد مواد مطابقة</option>`;
-
-      onInvItemSelect();
+      filterInvParties();
+      filterInvItems();
       onInvoiceCurrencyChange();
     }
 
@@ -1857,6 +1874,20 @@
       document.querySelectorAll('.inv-curr-lbl').forEach(el => el.textContent = curr);
       onInvItemSelect();
       recalcInvoiceTotals();
+    }
+
+    function getItemEffectivePrices(item) {
+      const rate = Number(state.settings.exchange_rate || 1);
+      if (!item || item.item_type === 'raw') return { usd: 0, syp: 0 };
+      if (item.price_currency === 'SYP') {
+        const syp = Number(item.sale_price_syp || 0);
+        const usd = rate > 0 ? Number((syp / rate).toFixed(4)) : 0;
+        return { usd, syp };
+      } else {
+        const usd = Number(item.sale_price_usd || 0);
+        const syp = roundSyp(usd * rate);
+        return { usd, syp };
+      }
     }
 
     function onInvItemSelect() {
@@ -1875,8 +1906,8 @@
 
       document.getElementById('inv-item-stock-hint').textContent = `(المتوفر: ${fmt(getStockQty(brId, itemId), 3)})`;
       if (type.startsWith('sale')) {
-        const usd = Number(item.sale_price_usd || 0);
-        document.getElementById('inv-item-price').value = curr === 'SYP' ? roundSyp(usd * rate) : usd;
+        const prices = getItemEffectivePrices(item);
+        document.getElementById('inv-item-price').value = curr === 'SYP' ? prices.syp : prices.usd;
       } else {
         const costUsd = Number(item.avg_cost_usd || 0);
         document.getElementById('inv-item-price').value = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
@@ -2043,12 +2074,18 @@
       }
     }
 
+    function filterVchParties() {
+      const q = (document.getElementById('vch-party-search')?.value || '').trim().toLowerCase();
+      document.getElementById('vch-party').innerHTML = state.parties
+        .filter(p => p.is_active && (!q || p.name.toLowerCase().includes(q)))
+        .map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+    }
+
     function onVoucherModeChange() {
       const mode = document.getElementById('vch-mode').value;
       document.getElementById('vch-party-wrap').classList.toggle('hidden', mode !== 'party');
       document.getElementById('vch-account-wrap').classList.toggle('hidden', mode !== 'account');
-      document.getElementById('vch-party').innerHTML = state.parties.filter(p => p.is_active)
-        .map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+      filterVchParties();
     }
 
     function onVoucherCurrChange() {
@@ -2412,21 +2449,42 @@
       await refreshAllData();
     }
 
+    function onItemPriceCurrChange() {
+      const pCurr = document.getElementById('item-price-curr').value;
+      document.getElementById('item-price-usd-wrap').classList.toggle('hidden', pCurr !== 'USD');
+      document.getElementById('item-price-syp-wrap').classList.toggle('hidden', pCurr !== 'SYP');
+    }
+
     function onItemTypeFormChange() {
       const isRaw = document.getElementById('item-type').value === 'raw';
-      const priceInp = document.getElementById('item-sale-price');
-      if (isRaw) priceInp.value = 0;
-      priceInp.disabled = isRaw;
+      const priceUsd = document.getElementById('item-sale-price');
+      const priceSyp = document.getElementById('item-sale-price-syp');
+      const priceCurr = document.getElementById('item-price-curr');
+      if (isRaw) {
+        priceUsd.value = 0;
+        priceSyp.value = 0;
+      }
+      priceUsd.disabled = isRaw;
+      priceSyp.disabled = isRaw;
+      priceCurr.disabled = isRaw;
     }
 
     async function saveItem() {
       const editId = document.getElementById('item-edit-id').value;
+      const isRaw = document.getElementById('item-type').value === 'raw';
+      const pCurr = document.getElementById('item-price-curr').value;
+      const rate = Number(state.settings.exchange_rate || 1);
+      const inputUsd = Number(document.getElementById('item-sale-price').value || 0);
+      const inputSyp = Number(document.getElementById('item-sale-price-syp').value || 0);
+
       const payload = {
         name: document.getElementById('item-name').value.trim(),
         item_type: document.getElementById('item-type').value,
         category_id: Number(document.getElementById('item-category').value),
         unit_id: Number(document.getElementById('item-unit').value),
-        sale_price_usd: document.getElementById('item-type').value === 'raw' ? 0 : Number(document.getElementById('item-sale-price').value || 0),
+        price_currency: isRaw ? 'USD' : pCurr,
+        sale_price_usd: isRaw ? 0 : (pCurr === 'USD' ? inputUsd : (rate > 0 ? Number((inputSyp / rate).toFixed(4)) : 0)),
+        sale_price_syp: isRaw ? 0 : (pCurr === 'SYP' ? inputSyp : 0),
         allow_decimals: document.getElementById('item-decimals').value === 'true',
         is_active: document.getElementById('item-active').value === 'true'
       };
@@ -2448,9 +2506,12 @@
       document.getElementById('item-type').value = item.item_type || 'commercial';
       document.getElementById('item-category').value = item.category_id;
       document.getElementById('item-unit').value = item.unit_id;
-      document.getElementById('item-sale-price').value = item.sale_price_usd;
+      document.getElementById('item-price-curr').value = item.price_currency || 'USD';
+      document.getElementById('item-sale-price').value = item.sale_price_usd || 0;
+      document.getElementById('item-sale-price-syp').value = item.sale_price_syp || 0;
       document.getElementById('item-decimals').value = String(item.allow_decimals);
       document.getElementById('item-active').value = String(item.is_active);
+      onItemPriceCurrChange();
       onItemTypeFormChange();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2459,7 +2520,10 @@
       document.getElementById('item-edit-id').value = '';
       document.getElementById('item-name').value = '';
       document.getElementById('item-type').value = 'commercial';
+      document.getElementById('item-price-curr').value = 'USD';
       document.getElementById('item-sale-price').value = 0;
+      document.getElementById('item-sale-price-syp').value = 0;
+      onItemPriceCurrChange();
       onItemTypeFormChange();
     }
 
@@ -2619,12 +2683,14 @@
         downloadSheet(rows, 'السندات', 'سجل_الصندوق_والسندات');
       } else if (kind === 'inventory') {
         const rows = state.items.map(it => {
+          const prices = getItemEffectivePrices(it);
           const obj = {
             'المادة': it.name,
             'النوع': it.item_type,
+            'نظام التسعير': it.price_currency === 'SYP' ? 'ليرة ثابتة' : 'دولار متغير',
             'التكلفة ($)': it.avg_cost_usd,
-            'سعر المبيع ($)': it.sale_price_usd,
-            'سعر المبيع (ل.س)': roundSyp(Number(it.sale_price_usd || 0) * rate)
+            'سعر المبيع ($)': prices.usd,
+            'سعر المبيع (ل.س)': prices.syp
           };
           state.branches.forEach(b => { obj[`رصيد ${b.name}`] = getStockQty(b.id, it.id); });
           return obj;
@@ -2710,6 +2776,61 @@
     // =========================================================================
     // RENDER ALL TABLES
     // =========================================================================
+    function renderItemsTable() {
+      const isAdmin = userProfile?.role === 'admin';
+      const q = (document.getElementById('items-table-search')?.value || '').trim().toLowerCase();
+      const typeBadges = {
+        commercial: '<span class="badge badge-info">تجارية</span>',
+        raw: '<span class="badge badge-warning">أولية</span>',
+        manufactured: '<span class="badge badge-success">مُصنّع</span>'
+      };
+      const filtered = state.items.filter(it => {
+        const cat = state.categories.find(c => c.id === it.category_id)?.name || '';
+        return !q || it.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+      });
+      document.getElementById('items-list-body').innerHTML = filtered.map(it => {
+        const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
+        const prices = getItemEffectivePrices(it);
+        const currBadge = it.item_type === 'raw'
+          ? '<span class="badge badge-gray">-</span>'
+          : (it.price_currency === 'SYP'
+              ? '<span class="badge badge-warning">ل.س ثابت</span>'
+              : '<span class="badge badge-info">$ متغير</span>');
+        const stockText = isAdmin
+          ? state.branches.map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ')
+          : fmt(getStockQty(userProfile.branch_id, it.id), 3);
+        return `
+          <tr>
+            <td class="font-bold">${it.name}</td>
+            <td>${typeBadges[it.item_type] || it.item_type}</td>
+            <td>${cat}</td>
+            <td class="num admin-only">$${fmt(it.avg_cost_usd, 4)}</td>
+            <td>${currBadge}</td>
+            <td class="num">$${fmt(prices.usd, 2)}</td>
+            <td class="num font-bold">${fmt(prices.syp, 0)}</td>
+            <td class="text-xs font-bold">${stockText}</td>
+            <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة للبحث</td></tr>`;
+    }
+
+    function renderPartiesTable() {
+      const q = (document.getElementById('parties-table-search')?.value || '').trim().toLowerCase();
+      const fType = document.getElementById('parties-table-filter')?.value || 'all';
+      const filtered = state.parties.filter(p => {
+        const typeOk = fType === 'all' || p.party_type === fType;
+        return typeOk && (!q || p.name.toLowerCase().includes(q));
+      });
+      document.getElementById('parties-list-body').innerHTML = filtered.map(p => `
+        <tr>
+          <td class="font-bold">${p.name}</td>
+          <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
+          <td>${p.currency}</td>
+          <td>${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</td>
+          <td>${p.is_active ? 'فعّال' : 'موقوف'}</td>
+        </tr>`).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
+    }
+
     function renderAllTables() {
       const isAdmin = userProfile.role === 'admin';
       const rate = Number(state.settings.exchange_rate || 1);
@@ -2793,39 +2914,8 @@
       document.getElementById('cash-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'cash'), true);
       document.getElementById('stock-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'stock'), false);
 
-      // Items & Inventory
-      const typeBadges = {
-        commercial: '<span class="badge badge-info">تجارية</span>',
-        raw: '<span class="badge badge-warning">أولية</span>',
-        manufactured: '<span class="badge badge-success">مُصنّع</span>'
-      };
-      document.getElementById('items-list-body').innerHTML = state.items.map(it => {
-        const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
-        const sypPrice = it.item_type === 'raw' ? 0 : roundSyp(Number(it.sale_price_usd || 0) * rate);
-        const stockText = isAdmin
-          ? state.branches.map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ')
-          : fmt(getStockQty(userProfile.branch_id, it.id), 3);
-        return `
-          <tr>
-            <td class="font-bold">${it.name}</td>
-            <td>${typeBadges[it.item_type] || it.item_type}</td>
-            <td>${cat}</td>
-            <td class="num admin-only">$${fmt(it.avg_cost_usd, 4)}</td>
-            <td class="num">$${fmt(it.sale_price_usd, 2)}</td>
-            <td class="num font-bold">${fmt(sypPrice, 0)}</td>
-            <td class="text-xs font-bold">${stockText}</td>
-            <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
-          </tr>`;
-      }).join('');
-
-      document.getElementById('parties-list-body').innerHTML = state.parties.map(p => `
-        <tr>
-          <td class="font-bold">${p.name}</td>
-          <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
-          <td>${p.currency}</td>
-          <td>${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</td>
-          <td>${p.is_active ? 'فعّال' : 'موقوف'}</td>
-        </tr>`).join('');
+      renderItemsTable();
+      renderPartiesTable();
 
       // Branches & Account Management
       document.getElementById('branches-list-body').innerHTML = state.branches.map(b => {
