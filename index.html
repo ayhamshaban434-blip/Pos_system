@@ -242,30 +242,38 @@
     }
     .sub-title { font-size: 16px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
 
-    /* Sub-Tabs inside a section */
+    /* Sub-Tabs inside a section (Icon Cards Grid) */
     .sub-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .sub-pill {
       background: #fff;
       border: 1.5px solid #cbd5e1;
       color: var(--secondary);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      min-height: 36px;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      min-height: 62px;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+      line-height: 1.25;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .sub-pill .pill-ico {
+      font-size: 19px;
+      line-height: 1.1;
+      display: block;
     }
     .sub-pill.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
     }
 
     /* Badges */
@@ -513,6 +521,26 @@
             <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
           </div>
 
+          <!-- Quick Invoice Type Icon Selector -->
+          <div class="grid grid-4 mb-2" id="inv-type-pills" style="gap:8px;">
+            <button type="button" id="pill-inv-sale" class="btn-primary btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('sale')">
+              <span style="font-size:18px;line-height:1.1;">🛒</span>
+              <span>فاتورة بيع</span>
+            </button>
+            <button type="button" id="pill-inv-purchase" class="btn-outline btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('purchase')">
+              <span style="font-size:18px;line-height:1.1;">📥</span>
+              <span>فاتورة شراء</span>
+            </button>
+            <button type="button" id="pill-inv-sale_return" class="btn-outline btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('sale_return')">
+              <span style="font-size:18px;line-height:1.1;">↩️</span>
+              <span>مرتجع بيع</span>
+            </button>
+            <button type="button" id="pill-inv-purchase_return" class="btn-outline btn-sm" style="flex-direction:column;padding:10px 6px;min-height:62px;" onclick="selectInvoiceTypePill('purchase_return')">
+              <span style="font-size:18px;line-height:1.1;">↪️</span>
+              <span>مرتجع شراء</span>
+            </button>
+          </div>
+
           <div class="grid grid-4 mb-2">
             <div>
               <label>نوع الفاتورة</label>
@@ -666,9 +694,18 @@
       ========================================================== -->
       <section id="sec-cashbox" class="sec-panel hidden">
         <div class="sub-pills">
-          <button type="button" class="sub-pill active" onclick="switchSubPill('cb-vouchers', this)">📥📤 أمر قبض / صرف / تصريف</button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('cb-transfers', this)">🔄 تحويل لصندوق آخر</button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('cb-statement', this)">📑 كشف الصندوق</button>
+          <button type="button" class="sub-pill active" onclick="switchSubPill('cb-vouchers', this)">
+            <span class="pill-ico">📥📤</span>
+            <span>قبض / صرف / تصريف</span>
+          </button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('cb-transfers', this)">
+            <span class="pill-ico">🔄</span>
+            <span>تحويل لصندوق آخر</span>
+          </button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('cb-statement', this)">
+            <span class="pill-ico">📑</span>
+            <span>كشف الصندوق</span>
+          </button>
         </div>
 
         <!-- Sub-panel: Receipt / Payment / Exchange -->
@@ -817,10 +854,22 @@
       ========================================================== -->
       <section id="sec-warehouse" class="sec-panel hidden">
         <div class="sub-pills">
-          <button type="button" class="sub-pill active" onclick="switchSubPill('wh-inventory', this)">📊 موجودات المخزن والمواد</button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('wh-mfg', this)">🏭 التصنيع والإنتاج</button>
-          <button type="button" class="sub-pill" onclick="switchSubPill('wh-transfer', this)">🚚 تحويل لمستودع آخر</button>
-          <button type="button" class="sub-pill admin-only" onclick="switchSubPill('wh-adjust', this)">⚖️ التسويات والأرصدة الافتتاحية</button>
+          <button type="button" class="sub-pill active" onclick="switchSubPill('wh-inventory', this)">
+            <span class="pill-ico">📊</span>
+            <span>موجودات المخزن</span>
+          </button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('wh-mfg', this)">
+            <span class="pill-ico">🏭</span>
+            <span>التصنيع والإنتاج</span>
+          </button>
+          <button type="button" class="sub-pill" onclick="switchSubPill('wh-transfer', this)">
+            <span class="pill-ico">🚚</span>
+            <span>تحويل لمستودع آخر</span>
+          </button>
+          <button type="button" class="sub-pill admin-only" onclick="switchSubPill('wh-adjust', this)">
+            <span class="pill-ico">⚖️</span>
+            <span>التسويات والافتتاحي</span>
+          </button>
         </div>
 
         <!-- Sub-panel: Inventory & Items -->
@@ -1852,8 +1901,28 @@
       onInvItemSelect();
     }
 
+    function syncInvoiceTypePills(type) {
+      const types = ['sale', 'purchase', 'sale_return', 'purchase_return'];
+      types.forEach(t => {
+        const btn = document.getElementById('pill-inv-' + t);
+        if (!btn) return;
+        if (t === type) {
+          btn.className = 'btn-primary btn-sm';
+        } else {
+          btn.className = 'btn-outline btn-sm';
+        }
+      });
+    }
+
+    function selectInvoiceTypePill(type) {
+      const sel = document.getElementById('inv-type');
+      if (sel) sel.value = type;
+      onInvoiceTypeChange();
+    }
+
     function onInvoiceTypeChange() {
       const type = document.getElementById('inv-type').value;
+      syncInvoiceTypePills(type);
       const isSale = type.startsWith('sale');
       const isReturn = type.endsWith('return');
 
