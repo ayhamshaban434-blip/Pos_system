@@ -699,24 +699,36 @@
            SECTION 2: CASHBOX & VOUCHERS (الصندوق)
       ========================================================== -->
       <section id="sec-cashbox" class="sec-panel hidden">
-        <!-- Step A: Only the 3 Cashbox Icon Cards -->
+        <!-- Step A: Separate Cashbox Icon Cards (قبض، دفع، تصريف، تحويل، كشف) -->
         <div id="cb-menu" class="home-grid">
-          <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-vouchers', '📥📤 قبض / صرف / تصريف')">
-            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📥📤</div>
-            <div class="tile-title">قبض / صرف / تصريف</div>
-            <div class="tile-sub">سندات القبض والصرف وتصريف العملة</div>
+          <button type="button" class="tile-btn" onclick="openVoucherKindForm('receipt', '📥 أمر قبض')">
+            <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📥</div>
+            <div class="tile-title">قبض</div>
+            <div class="tile-sub">سند قبض نقدي</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openVoucherKindForm('payment', '📤 أمر دفع')">
+            <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">📤</div>
+            <div class="tile-title">دفع</div>
+            <div class="tile-sub">سند دفع / صرف</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openVoucherKindForm('exchange', '💱 تصريف عملة')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">💱</div>
+            <div class="tile-title">تصريف</div>
+            <div class="tile-sub">تصريف بين الليرة والدولار</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-transfers', '🔄 تحويل لصندوق آخر')">
             <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🔄</div>
-            <div class="tile-title">تحويل لصندوق آخر</div>
-            <div class="tile-sub">إرسال واستلام التحويلات النقدية</div>
+            <div class="tile-title">تحويل</div>
+            <div class="tile-sub">تحويل نقدي لصندوق آخر</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-statement', '📑 كشف الصندوق')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">📑</div>
-            <div class="tile-title">كشف الصندوق</div>
-            <div class="tile-sub">سجل حركات الصندوق والسندات</div>
+            <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">📑</div>
+            <div class="tile-title">كشف</div>
+            <div class="tile-sub">سجل حركات الصندوق</div>
           </button>
         </div>
 
@@ -727,18 +739,15 @@
             <button type="button" class="btn-outline btn-sm" onclick="backToCashboxMenu()">↩️ قوائم الصندوق</button>
           </div>
 
-          <!-- Sub-panel: Receipt / Payment / Exchange -->
+          <!-- Sub-panel: Receipt / Payment / Exchange (نوع السند محدد تلقائياً دون قائمة منسدلة) -->
           <div id="cb-vouchers" class="sub-panel hidden">
             <div class="card">
-              <div class="card-title"><span>سند مالي جديد (قبض / صرف / تصريف عملة)</span></div>
-              <div class="grid grid-4 mb-2">
-                <div>
-                  <label>نوع السند</label>
-                  <select id="vch-type" onchange="onVoucherTypeChange()">
-                    <option value="receipt">📥 أمر قبض</option>
-                    <option value="payment">📤 أمر دفع / صرف</option>
-                    <option value="exchange">💱 تصريف عملة</option>
-                  </select>
+              <div class="card-title"><span id="vch-form-heading">سند مالي جديد</span></div>
+              <input type="hidden" id="vch-type" value="receipt" />
+              <div class="grid grid-3 mb-2">
+                <div class="admin-only">
+                  <label>الفرع</label>
+                  <select id="vch-branch"></select>
                 </div>
                 <div class="admin-only">
                   <label>الفرع</label>
@@ -1659,6 +1668,18 @@
       if (!skipPush) {
         history.pushState({ view: 'section', secId, titleText }, '', '#' + secId);
       }
+    }
+
+    function openVoucherKindForm(vType, titleText) {
+      document.getElementById('vch-type').value = vType;
+      const headings = {
+        receipt: '📥 سند قبض جديد',
+        payment: '📤 سند دفع / صرف جديد',
+        exchange: '💱 سند تصريف عملة جديد'
+      };
+      document.getElementById('vch-form-heading').textContent = headings[vType] || 'سند مالي جديد';
+      onVoucherTypeChange();
+      openCashboxSubPanel('cb-vouchers', titleText);
     }
 
     function openCashboxSubPanel(panelId, titleText) {
