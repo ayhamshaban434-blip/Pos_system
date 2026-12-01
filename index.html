@@ -380,8 +380,8 @@
       margin-top: 2px;
     }
     .pos-inv-row-0 { background: #f7fcfa !important; }
-    .pos-inv-row-1 { background: #e6f4ee !important; }
-    .pos-inv-row-2 { background: #edf7eb !important; }
+    .pos-inv-row-1 { background: #e3f2ec !important; }
+    .pos-inv-row-2 { background: #f7fcfa !important; }
     .pos-inv-card {
       border-radius: 12px;
       padding: 11px 12px;
@@ -389,9 +389,65 @@
       border: 1.5px solid #b7dcd0;
       box-shadow: 0 2px 6px rgba(15, 41, 38, 0.05);
     }
+    .rec-alt-0 { background: #f7fcfa !important; border-color: #c5e3d9 !important; }
+    .rec-alt-1 { background: #e2f1eb !important; border-color: #a9d4c5 !important; }
+    .rec-card {
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      border: 1.5px solid #c5e3d9;
+      box-shadow: 0 2px 6px rgba(15, 41, 38, 0.05);
+    }
+    .rec-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed rgba(19, 78, 74, 0.22);
+    }
+    .rec-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .rec-cell {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 118, 110, 0.16);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .rec-cell-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .rec-cell-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .rec-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(19, 78, 74, 0.18);
+      font-size: 12px;
+      color: var(--muted);
+    }
     @media (max-width: 720px) {
-      .inv-desktop-table { display: none; }
-      .inv-mobile-list { display: block; }
+      .inv-desktop-table, .rec-desktop-table { display: none; }
+      .inv-mobile-list, .rec-mobile-list { display: block; }
+    }
+    @media (min-width: 721px) {
+      .rec-mobile-list { display: none; }
     }
 
     /* Summary Box */
@@ -1145,7 +1201,7 @@
               <span id="inv-history-title">سجل الفواتير المُرحّلة</span>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('invoices')">📥 تصدير Excel</button>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap rec-desktop-table">
               <table>
                 <thead>
                   <tr>
@@ -1162,6 +1218,7 @@
                 <tbody id="invoices-list-body"></tbody>
               </table>
             </div>
+            <div id="invoices-mobile-list" class="rec-mobile-list"></div>
           </div>
         </div>
       </section>
@@ -1328,7 +1385,7 @@
 
             <div class="card">
               <div class="card-title"><span>التحويلات النقدية الواردة والصادرة</span></div>
-              <div class="table-wrap">
+              <div class="table-wrap rec-desktop-table">
                 <table>
                   <thead>
                     <tr><th>الرقم</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr>
@@ -1336,6 +1393,7 @@
                   <tbody id="cash-transfers-body"></tbody>
                 </table>
               </div>
+              <div id="cash-transfers-mobile-list" class="rec-mobile-list"></div>
             </div>
           </div>
 
@@ -1346,7 +1404,7 @@
                 <span>كشف حركة الصندوق والسندات</span>
                 <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')">📥 تصدير Excel</button>
               </div>
-              <div class="table-wrap">
+              <div class="table-wrap rec-desktop-table">
                 <table>
                   <thead>
                     <tr>
@@ -1363,6 +1421,7 @@
                   <tbody id="vouchers-list-body"></tbody>
                 </table>
               </div>
+              <div id="vouchers-mobile-list" class="rec-mobile-list"></div>
             </div>
           </div>
         </div>
@@ -1615,7 +1674,7 @@
               <span>سجل سندات التصنيع</span>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('mfg')">📥 تصدير Excel</button>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap rec-desktop-table">
               <table>
                 <thead>
                   <tr>
@@ -1633,6 +1692,7 @@
                 <tbody id="mfg-orders-body"></tbody>
               </table>
             </div>
+            <div id="mfg-orders-mobile-list" class="rec-mobile-list"></div>
           </div>
         </div>
 
@@ -1699,7 +1759,7 @@
 
           <div class="card">
             <div class="card-title"><span>تحويلات البضاعة بالطريق والمستلمة</span></div>
-            <div class="table-wrap">
+            <div class="table-wrap rec-desktop-table">
               <table>
                 <thead>
                   <tr><th>الرقم</th><th>من</th><th>إلى</th><th>الأصناف</th><th>الحالة</th><th>التفاصيل</th><th>إجراء</th></tr>
@@ -1707,6 +1767,7 @@
                 <tbody id="stock-transfers-body"></tbody>
               </table>
             </div>
+            <div id="stock-transfers-mobile-list" class="rec-mobile-list"></div>
           </div>
         </div>
 
@@ -1876,7 +1937,7 @@
             <span>🏪 الفروع ومستخدمو نقاط البيع</span>
             <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('branches')">📥 تصدير Excel</button>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap rec-desktop-table">
             <table>
               <thead>
                 <tr>
@@ -1891,13 +1952,14 @@
               <tbody id="branches-list-body"></tbody>
             </table>
           </div>
+          <div id="branches-mobile-list" class="rec-mobile-list"></div>
         </div>
 
         <div class="card" style="border:1.5px solid #0f766e;">
           <div class="card-title">
             <span>🛒 مستخدمو قسم المشتريات وصناديق العهدة</span>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap rec-desktop-table">
             <table>
               <thead>
                 <tr>
@@ -1912,6 +1974,7 @@
               <tbody id="purchasing-list-body"></tbody>
             </table>
           </div>
+          <div id="purchasing-mobile-list" class="rec-mobile-list"></div>
         </div>
       </section>
 
@@ -1961,7 +2024,7 @@
               <option value="supplier">الموردون فقط</option>
             </select>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap rec-desktop-table">
             <table>
               <thead>
                 <tr><th>الاسم</th><th>النوع</th><th>العملة</th><th>الفرع</th><th>الحالة</th></tr>
@@ -1969,6 +2032,7 @@
               <tbody id="parties-list-body"></tbody>
             </table>
           </div>
+          <div id="parties-mobile-list" class="rec-mobile-list"></div>
         </div>
       </section>
 
@@ -2086,7 +2150,7 @@
               <span>💸 كشف المصاريف التشغيلية (بالليرة السورية)</span>
               <span class="font-bold text-sm num" id="exp-stmt-total">الإجمالي: 0 ل.س</span>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap rec-desktop-table">
               <table>
                 <thead>
                   <tr>
@@ -2100,6 +2164,7 @@
                 <tbody id="expenses-stmt-body"></tbody>
               </table>
             </div>
+            <div id="expenses-stmt-mobile-list" class="rec-mobile-list"></div>
           </div>
         </div>
 
@@ -2113,7 +2178,7 @@
             <label>اختر الزبون أو المورد لعرض حركاته</label>
             <select id="rep-party-select" onchange="renderPartyStatement()"></select>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap rec-desktop-table">
             <table>
               <thead>
                 <tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>المبلغ</th><th>العملة</th></tr>
@@ -2123,6 +2188,7 @@
               </tbody>
             </table>
           </div>
+          <div id="rep-party-mobile-list" class="rec-mobile-list"></div>
         </div>
       </section>
 
@@ -2196,12 +2262,13 @@
               <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()">إضافة حساب</button>
             </div>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap rec-desktop-table">
             <table>
               <thead><tr><th>الرمز</th><th>اسم الحساب</th><th>المجموعة</th></tr></thead>
               <tbody id="accounts-list-body"></tbody>
             </table>
           </div>
+          <div id="accounts-mobile-list" class="rec-mobile-list"></div>
         </div>
       </section>
 
@@ -4690,20 +4757,45 @@
         expTotalEl.textContent = `الإجمالي: ${fmt(combinedExpSyp, 0)} ل.س`;
       }
       if (expBody) {
-        expBody.innerHTML = expVchs.map(v => {
+        expBody.innerHTML = expVchs.map((v, idx) => {
           const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
           const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
           const origHint = v.currency === 'USD' ? ` ($${fmt(v.amount, 2)})` : '';
+          const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
           return `
-            <tr>
-              <td class="text-xs">${(v.created_at || '').slice(0, 10)}</td>
-              <td>${getBranchName(v.branch_id)}</td>
-              <td class="font-bold">${accName}</td>
-              <td class="text-xs">${(v.notes || '-') + origHint}</td>
-              <td class="num font-bold">${fmt(amtSyp, 0)} ل.س</td>
+            <tr style="background:${bg};">
+              <td class="text-xs" style="background:${bg};">${(v.created_at || '').slice(0, 10)}</td>
+              <td style="background:${bg};">${getBranchName(v.branch_id)}</td>
+              <td class="font-bold" style="background:${bg};">${accName}</td>
+              <td class="text-xs" style="background:${bg};">${(v.notes || '-') + origHint}</td>
+              <td class="num font-bold" style="background:${bg};">${fmt(amtSyp, 0)} ل.س</td>
             </tr>
           `;
         }).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مصاريف مسجلة في هذه الفترة</td></tr>`;
+
+        const expMob = document.getElementById('expenses-stmt-mobile-list');
+        if (expMob) {
+          expMob.innerHTML = expVchs.map((v, idx) => {
+            const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
+            const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
+            const origHint = v.currency === 'USD' ? ` ($${fmt(v.amount, 2)})` : '';
+            return `
+              <div class="rec-card rec-alt-${idx % 2}">
+                <div class="rec-card-head">
+                  <div>
+                    <span class="badge badge-info num" style="margin-left:6px;">${idx + 1}</span>
+                    <strong style="color:var(--secondary);">${accName}</strong>
+                  </div>
+                  <span class="num font-bold" style="color:#14532d;">${fmt(amtSyp, 0)} ل.س</span>
+                </div>
+                <div class="rec-card-grid">
+                  <div class="rec-cell"><div class="rec-cell-lbl">الفرع</div><div class="rec-cell-val">${getBranchName(v.branch_id)}</div></div>
+                  <div class="rec-cell"><div class="rec-cell-lbl">التاريخ</div><div class="rec-cell-val num">${(v.created_at || '').slice(0, 10)}</div></div>
+                </div>
+                <div class="rec-card-foot"><span>البيان: ${(v.notes || '-') + origHint}</span></div>
+              </div>`;
+          }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مصاريف مسجلة في هذه الفترة</div>`;
+        }
       }
     }
 
@@ -4733,15 +4825,37 @@
       }));
 
       currentPartyStatementRows = [...invRows, ...vchRows].sort((a, b) => b.date.localeCompare(a.date));
-      tbody.innerHTML = currentPartyStatementRows.map(r => `
-        <tr>
-          <td class="text-xs">${r.date}</td>
-          <td class="font-bold">${r.ref}</td>
-          <td>${r.desc}</td>
-          <td class="num font-bold">${fmt(r.amount, r.currency === 'SYP' ? 0 : 2)}</td>
-          <td>${r.currency}</td>
-        </tr>
-      `).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذا الحساب</td></tr>`;
+      tbody.innerHTML = currentPartyStatementRows.map((r, idx) => {
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+        return `
+        <tr style="background:${bg};">
+          <td class="text-xs" style="background:${bg};">${r.date}</td>
+          <td class="font-bold" style="background:${bg};">${r.ref}</td>
+          <td style="background:${bg};">${r.desc}</td>
+          <td class="num font-bold" style="background:${bg};">${fmt(r.amount, r.currency === 'SYP' ? 0 : 2)}</td>
+          <td style="background:${bg};">${r.currency}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذا الحساب</td></tr>`;
+
+      const pMob = document.getElementById('rep-party-mobile-list');
+      if (pMob) {
+        pMob.innerHTML = currentPartyStatementRows.map((r, idx) => `
+          <div class="rec-card rec-alt-${idx % 2}">
+            <div class="rec-card-head">
+              <div>
+                <span class="badge badge-info num" style="margin-left:6px;">${idx + 1}</span>
+                <strong style="color:var(--secondary);">${r.ref}</strong>
+                <span class="text-xs text-muted" style="margin-right:6px;">• ${r.desc}</span>
+              </div>
+              <span class="text-xs text-muted">${r.date}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-muted">العملة: ${r.currency}</span>
+              <span class="num font-bold" style="font-size:15px;color:#14532d;">${fmt(r.amount, r.currency === 'SYP' ? 0 : 2)} ${r.currency}</span>
+            </div>
+          </div>
+        `).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد حركات مسجلة لهذا الحساب</div>`;
+      }
     }
 
     // =========================================================================
@@ -4894,8 +5008,8 @@
         return true;
       });
       const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
-      const rowPalette = ['#f7fcfa', '#e5f3ed', '#ebf6e8'];
-      const cardPalette = ['#f7fcfa', '#e3f2ec', '#eaf5e6'];
+      const rowPalette = ['#f7fcfa', '#e2f1eb'];
+      const cardPalette = ['#f7fcfa', '#e2f1eb'];
 
       document.getElementById('items-list-body').innerHTML = filtered.map((it, idx) => {
         const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
@@ -4971,14 +5085,37 @@
         const typeOk = fType === 'all' || p.party_type === fType;
         return typeOk && (!q || p.name.toLowerCase().includes(q));
       });
-      document.getElementById('parties-list-body').innerHTML = filtered.map(p => `
-        <tr>
-          <td class="font-bold">${p.name}</td>
-          <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
-          <td>${p.currency}</td>
-          <td>${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</td>
-          <td>${p.is_active ? 'فعّال' : 'موقوف'}</td>
-        </tr>`).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
+      document.getElementById('parties-list-body').innerHTML = filtered.map((p, idx) => {
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+        return `
+        <tr style="background:${bg};">
+          <td class="font-bold" style="background:${bg};">${p.name}</td>
+          <td style="background:${bg};">${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
+          <td style="background:${bg};">${p.currency}</td>
+          <td style="background:${bg};">${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</td>
+          <td style="background:${bg};">${p.is_active ? 'فعّال' : 'موقوف'}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
+
+      const pMob = document.getElementById('parties-mobile-list');
+      if (pMob) {
+        pMob.innerHTML = filtered.map((p, idx) => `
+          <div class="rec-card rec-alt-${idx % 2}">
+            <div class="rec-card-head">
+              <div>
+                <span class="badge badge-info num" style="margin-left:6px;">${idx + 1}</span>
+                <strong style="font-size:14.5px;color:var(--secondary);">${p.name}</strong>
+              </div>
+              ${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}
+            </div>
+            <div class="rec-card-grid">
+              <div class="rec-cell"><div class="rec-cell-lbl">العملة</div><div class="rec-cell-val">${p.currency}</div></div>
+              <div class="rec-cell"><div class="rec-cell-lbl">الفرع</div><div class="rec-cell-val">${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</div></div>
+            </div>
+            <div class="rec-card-foot"><span>الحالة: <strong>${p.is_active ? 'فعّال' : 'موقوف'}</strong></span></div>
+          </div>
+        `).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد نتائج مطابقة</div>`;
+      }
     }
 
     function renderAllTables() {
@@ -4993,62 +5130,142 @@
       };
       const activeInvType = document.getElementById('inv-type')?.value || '';
       const filteredInvs = activeInvType ? state.invoices.filter(x => x.invoice_type === activeInvType) : state.invoices;
-      document.getElementById('invoices-list-body').innerHTML = filteredInvs.map(inv => {
+      document.getElementById('invoices-list-body').innerHTML = filteredInvs.map((inv, idx) => {
         const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
         return `
-          <tr style="cursor:pointer;" onclick="openInvoiceDetailModal(${inv.id})">
-            <td class="num font-bold">#${inv.doc_no || inv.id}</td>
-            <td>${invTypeLabels[inv.invoice_type] || inv.invoice_type}</td>
-            <td>${getBranchName(inv.branch_id)}</td>
-            <td>${party}</td>
-            <td class="num font-bold">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)}</td>
-            <td>${inv.currency}</td>
-            <td class="text-xs text-muted">${(inv.created_at || '').slice(0, 10)}</td>
-            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button></td>
+          <tr style="cursor:pointer;background:${bg};" onclick="openInvoiceDetailModal(${inv.id})">
+            <td class="num font-bold" style="background:${bg};">#${inv.doc_no || inv.id}</td>
+            <td style="background:${bg};">${invTypeLabels[inv.invoice_type] || inv.invoice_type}</td>
+            <td style="background:${bg};">${getBranchName(inv.branch_id)}</td>
+            <td style="background:${bg};">${party}</td>
+            <td class="num font-bold" style="background:${bg};">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)}</td>
+            <td style="background:${bg};">${inv.currency}</td>
+            <td class="text-xs text-muted" style="background:${bg};">${(inv.created_at || '').slice(0, 10)}</td>
+            <td style="background:${bg};"><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button></td>
           </tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
 
-      document.getElementById('mfg-orders-body').innerHTML = state.mfgOrders.map(o => {
+      const invMobEl = document.getElementById('invoices-mobile-list');
+      if (invMobEl) {
+        invMobEl.innerHTML = filteredInvs.map((inv, idx) => {
+          const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
+          return `
+            <div class="rec-card rec-alt-${idx % 2}" style="cursor:pointer;" onclick="openInvoiceDetailModal(${inv.id})">
+              <div class="rec-card-head">
+                <div class="flex items-center gap-1">
+                  <strong class="num" style="color:var(--secondary);">#${inv.doc_no || inv.id}</strong>
+                  ${invTypeLabels[inv.invoice_type] || inv.invoice_type}
+                </div>
+                <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 9px;" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button>
+              </div>
+              <div class="rec-card-grid">
+                <div class="rec-cell"><div class="rec-cell-lbl">الصافي</div><div class="rec-cell-val num" style="color:#14532d;">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)} ${inv.currency}</div></div>
+                <div class="rec-cell"><div class="rec-cell-lbl">الطرف</div><div class="rec-cell-val">${party}</div></div>
+              </div>
+              <div class="rec-card-foot">
+                <span>${getBranchName(inv.branch_id)}</span>
+                <span class="num">${(inv.created_at || '').slice(0, 10)}</span>
+              </div>
+            </div>`;
+        }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد فواتير</div>`;
+      }
+
+      document.getElementById('mfg-orders-body').innerHTML = state.mfgOrders.map((o, idx) => {
         const canVoid = !isAdmin && o.status === 'posted' && o.branch_id === userProfile.branch_id;
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
         return `
-          <tr>
-            <td class="num font-bold">#${o.doc_no}</td>
-            <td class="text-xs">${o.doc_date}</td>
-            <td>${getBranchName(o.branch_id)}</td>
-            <td class="font-bold">${getItemName(o.output_item_id)}</td>
-            <td class="num">${fmt(o.output_qty, 3)}</td>
-            <td class="num">$${fmt(o.unit_cost_usd, 4)}</td>
-            <td class="num font-bold">$${fmt(o.total_cost_usd, 4)}</td>
-            <td>${o.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
-            <td>${canVoid ? `<button type="button" class="btn-danger btn-sm" onclick="voidManufacturingOrder(${o.id}, ${o.doc_no})">إلغاء عكسي</button>` : '-'}</td>
+          <tr style="background:${bg};">
+            <td class="num font-bold" style="background:${bg};">#${o.doc_no}</td>
+            <td class="text-xs" style="background:${bg};">${o.doc_date}</td>
+            <td style="background:${bg};">${getBranchName(o.branch_id)}</td>
+            <td class="font-bold" style="background:${bg};">${getItemName(o.output_item_id)}</td>
+            <td class="num" style="background:${bg};">${fmt(o.output_qty, 3)}</td>
+            <td class="num" style="background:${bg};">$${fmt(o.unit_cost_usd, 4)}</td>
+            <td class="num font-bold" style="background:${bg};">$${fmt(o.total_cost_usd, 4)}</td>
+            <td style="background:${bg};">${o.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
+            <td style="background:${bg};">${canVoid ? `<button type="button" class="btn-danger btn-sm" onclick="voidManufacturingOrder(${o.id}, ${o.doc_no})">إلغاء عكسي</button>` : '-'}</td>
           </tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
+
+      const mfgMobEl = document.getElementById('mfg-orders-mobile-list');
+      if (mfgMobEl) {
+        mfgMobEl.innerHTML = state.mfgOrders.map((o, idx) => {
+          const canVoid = !isAdmin && o.status === 'posted' && o.branch_id === userProfile.branch_id;
+          return `
+            <div class="rec-card rec-alt-${idx % 2}">
+              <div class="rec-card-head">
+                <div>
+                  <strong class="num" style="color:var(--secondary);">#${o.doc_no}</strong>
+                  <strong style="margin-right:6px;">${getItemName(o.output_item_id)}</strong>
+                </div>
+                ${o.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}
+              </div>
+              <div class="rec-card-grid">
+                <div class="rec-cell"><div class="rec-cell-lbl">الكمية المُنتجة</div><div class="rec-cell-val num">${fmt(o.output_qty, 3)}</div></div>
+                <div class="rec-cell"><div class="rec-cell-lbl">إجمالي التكلفة</div><div class="rec-cell-val num" style="color:#14532d;">$${fmt(o.total_cost_usd, 4)}</div></div>
+                <div class="rec-cell"><div class="rec-cell-lbl">تكلفة الوحدة</div><div class="rec-cell-val num">$${fmt(o.unit_cost_usd, 4)}</div></div>
+                <div class="rec-cell"><div class="rec-cell-lbl">التاريخ / الفرع</div><div class="rec-cell-val text-xs">${o.doc_date} • ${getBranchName(o.branch_id)}</div></div>
+              </div>
+              ${canVoid ? `<div class="rec-card-foot"><span></span><button type="button" class="btn-danger btn-sm" style="min-height:30px;padding:2px 9px;" onclick="voidManufacturingOrder(${o.id}, ${o.doc_no})">إلغاء عكسي</button></div>` : ''}
+            </div>`;
+        }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد سندات تصنيع</div>`;
+      }
 
       const vchLabels = {
         receipt: '<span class="badge badge-success">قبض</span>',
         payment: '<span class="badge badge-danger">صرف</span>',
         exchange: '<span class="badge badge-info">تصريف</span>'
       };
-      document.getElementById('vouchers-list-body').innerHTML = state.vouchers.map(v => {
+      document.getElementById('vouchers-list-body').innerHTML = state.vouchers.map((v, idx) => {
         let targetName = '-';
         if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `#${v.party_id}`;
         else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `#${v.account_id}`;
         else if (v.voucher_type === 'exchange') targetName = `تصريف (${fmt(v.target_amount, 2)})`;
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
         return `
-          <tr>
-            <td class="num font-bold">#${v.doc_no || v.id}</td>
-            <td>${vchLabels[v.voucher_type] || v.voucher_type}</td>
-            <td>${getBranchName(v.branch_id)}</td>
-            <td>${targetName}</td>
-            <td class="num font-bold">${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)} ${v.currency}</td>
-            <td class="text-xs">${v.notes || '-'}</td>
-            <td>${v.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
-            <td>${v.status === 'posted' ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${v.id}, ${v.doc_no || v.id})">إلغاء</button>` : '-'}</td>
+          <tr style="background:${bg};">
+            <td class="num font-bold" style="background:${bg};">#${v.doc_no || v.id}</td>
+            <td style="background:${bg};">${vchLabels[v.voucher_type] || v.voucher_type}</td>
+            <td style="background:${bg};">${getBranchName(v.branch_id)}</td>
+            <td style="background:${bg};">${targetName}</td>
+            <td class="num font-bold" style="background:${bg};">${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)} ${v.currency}</td>
+            <td class="text-xs" style="background:${bg};">${v.notes || '-'}</td>
+            <td style="background:${bg};">${v.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
+            <td style="background:${bg};">${v.status === 'posted' ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${v.id}, ${v.doc_no || v.id})">إلغاء</button>` : '-'}</td>
           </tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد سندات</td></tr>`;
 
+      const vchMobEl = document.getElementById('vouchers-mobile-list');
+      if (vchMobEl) {
+        vchMobEl.innerHTML = state.vouchers.map((v, idx) => {
+          let targetName = '-';
+          if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `#${v.party_id}`;
+          else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `#${v.account_id}`;
+          else if (v.voucher_type === 'exchange') targetName = `تصريف (${fmt(v.target_amount, 2)})`;
+          return `
+            <div class="rec-card rec-alt-${idx % 2}">
+              <div class="rec-card-head">
+                <div class="flex items-center gap-1">
+                  <strong class="num" style="color:var(--secondary);">#${v.doc_no || v.id}</strong>
+                  ${vchLabels[v.voucher_type] || v.voucher_type}
+                </div>
+                ${v.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}
+              </div>
+              <div class="rec-card-grid">
+                <div class="rec-cell"><div class="rec-cell-lbl">المبلغ</div><div class="rec-cell-val num" style="color:#14532d;">${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)} ${v.currency}</div></div>
+                <div class="rec-cell"><div class="rec-cell-lbl">الجهة</div><div class="rec-cell-val">${targetName}</div></div>
+              </div>
+              <div class="rec-card-foot">
+                <span>${getBranchName(v.branch_id)} • ${v.notes || '-'}</span>
+                ${v.status === 'posted' ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;" onclick="cancelVoucher(${v.id}, ${v.doc_no || v.id})">إلغاء</button>` : ''}
+              </div>
+            </div>`;
+        }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد سندات</div>`;
+      }
+
       // Split Cash Transfers & Stock Transfers
-      const renderTrfRows = (list, isCash) => list.map(t => {
+      const renderTrfRows = (list, isCash) => list.map((t, idx) => {
         const isPending = t.status === 'pending' || t.status === 'in_transit';
         const canResolve = isPending && (isAdmin || t.to_branch_id === userProfile.branch_id);
         const detail = isCash ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 2)} ${t.currency}` : `${(t.transfer_items || []).length} أصناف`;
@@ -5056,51 +5273,106 @@
         const actionsHtml = canResolve
           ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'accept')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'reject')">رفض</button></div>`
           : '-';
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
         if (isCash) {
           return `
-            <tr>
-              <td class="num font-bold">#${t.doc_no || t.id}</td>
-              <td>${getBranchName(t.from_branch_id)}</td>
-              <td>${getBranchName(t.to_branch_id)}</td>
-              <td class="font-bold">${detail}</td>
-              <td>${stBadge}</td>
-              <td>${actionsHtml}</td>
+            <tr style="background:${bg};">
+              <td class="num font-bold" style="background:${bg};">#${t.doc_no || t.id}</td>
+              <td style="background:${bg};">${getBranchName(t.from_branch_id)}</td>
+              <td style="background:${bg};">${getBranchName(t.to_branch_id)}</td>
+              <td class="font-bold" style="background:${bg};">${detail}</td>
+              <td style="background:${bg};">${stBadge}</td>
+              <td style="background:${bg};">${actionsHtml}</td>
             </tr>`;
         }
         return `
-          <tr style="cursor:pointer;" onclick="openTransferDetailModal(${t.id})">
-            <td class="num font-bold">#${t.doc_no || t.id}</td>
-            <td>${getBranchName(t.from_branch_id)}</td>
-            <td>${getBranchName(t.to_branch_id)}</td>
-            <td class="font-bold">${detail}</td>
-            <td>${stBadge}</td>
-            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">👁️ عرض</button></td>
-            <td>${actionsHtml}</td>
+          <tr style="cursor:pointer;background:${bg};" onclick="openTransferDetailModal(${t.id})">
+            <td class="num font-bold" style="background:${bg};">#${t.doc_no || t.id}</td>
+            <td style="background:${bg};">${getBranchName(t.from_branch_id)}</td>
+            <td style="background:${bg};">${getBranchName(t.to_branch_id)}</td>
+            <td class="font-bold" style="background:${bg};">${detail}</td>
+            <td style="background:${bg};">${stBadge}</td>
+            <td style="background:${bg};"><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">👁️ عرض</button></td>
+            <td style="background:${bg};">${actionsHtml}</td>
           </tr>`;
       }).join('') || `<tr><td colspan="${isCash ? 6 : 7}" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
+      const renderTrfCards = (list, isCash) => list.map((t, idx) => {
+        const isPending = t.status === 'pending' || t.status === 'in_transit';
+        const canResolve = isPending && (isAdmin || t.to_branch_id === userProfile.branch_id);
+        const detail = isCash ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 2)} ${t.currency}` : `${(t.transfer_items || []).length} أصناف`;
+        const stBadge = isPending ? '<span class="badge badge-warning">بالطريق</span>' : (t.status === 'accepted' ? '<span class="badge badge-success">مُستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
+        const actionsHtml = canResolve
+          ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" style="min-height:28px;padding:2px 8px;" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'accept')">استلام</button><button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'reject')">رفض</button></div>`
+          : '';
+        return `
+          <div class="rec-card rec-alt-${idx % 2}" style="${isCash ? '' : 'cursor:pointer;'}" ${isCash ? '' : `onclick="openTransferDetailModal(${t.id})"`}>
+            <div class="rec-card-head">
+              <div>
+                <strong class="num" style="color:var(--secondary);">#${t.doc_no || t.id}</strong>
+                <strong style="margin-right:6px;color:#14532d;">${detail}</strong>
+              </div>
+              ${stBadge}
+            </div>
+            <div class="rec-card-grid">
+              <div class="rec-cell"><div class="rec-cell-lbl">من</div><div class="rec-cell-val">${getBranchName(t.from_branch_id)}</div></div>
+              <div class="rec-cell"><div class="rec-cell-lbl">إلى</div><div class="rec-cell-val">${getBranchName(t.to_branch_id)}</div></div>
+            </div>
+            <div class="rec-card-foot">
+              ${isCash ? '<span></span>' : `<button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">👁️ التفاصيل</button>`}
+              ${actionsHtml}
+            </div>
+          </div>`;
+      }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد تحويلات</div>`;
+
       document.getElementById('cash-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'cash'), true);
       document.getElementById('stock-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'stock'), false);
+      const cTrfMob = document.getElementById('cash-transfers-mobile-list');
+      if (cTrfMob) cTrfMob.innerHTML = renderTrfCards(state.transfers.filter(t => t.transfer_type === 'cash'), true);
+      const sTrfMob = document.getElementById('stock-transfers-mobile-list');
+      if (sTrfMob) sTrfMob.innerHTML = renderTrfCards(state.transfers.filter(t => t.transfer_type === 'stock'), false);
 
       renderItemsTable();
       renderPartiesTable();
 
-      // Branches (POS) & Purchasing Accounts Management — Separated into 2 clean tables
-      const renderAccountRow = (b) => {
+      // Branches (POS) & Purchasing Accounts Management — Separated into 2 clean tables + 2-color mobile cards
+      const renderAccountRow = (b, idx) => {
+        const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
+        const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
+        const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+        return `
+          <tr style="background:${bg};">
+            <td class="num text-xs text-muted" style="background:${bg};">${b.code || '-'}</td>
+            <td class="font-bold" style="background:${bg};">${b.name}</td>
+            <td class="num" style="background:${bg};">${prof ? prof.username : '<span class="badge badge-warning">بدون حساب دخول</span>'}</td>
+            <td class="num font-bold" style="background:${bg};">${fmt(syp, 0)} SYP</td>
+            <td class="num font-bold" style="background:${bg};">$${fmt(usd, 2)} USD</td>
+            <td style="background:${bg};">
+              <button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">✏️ تعديل / حساب</button>
+            </td>
+          </tr>`;
+      };
+
+      const renderAccountCard = (b, idx) => {
         const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
         const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
         return `
-          <tr>
-            <td class="num text-xs text-muted">${b.code || '-'}</td>
-            <td class="font-bold">${b.name}</td>
-            <td class="num">${prof ? prof.username : '<span class="badge badge-warning">بدون حساب دخول</span>'}</td>
-            <td class="num font-bold">${fmt(syp, 0)} SYP</td>
-            <td class="num font-bold">$${fmt(usd, 2)} USD</td>
-            <td>
-              <button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">✏️ تعديل / حساب</button>
-            </td>
-          </tr>`;
+          <div class="rec-card rec-alt-${idx % 2}">
+            <div class="rec-card-head">
+              <div>
+                <span class="badge badge-gray num" style="margin-left:6px;">${b.code || '-'}</span>
+                <strong style="font-size:14.5px;color:var(--secondary);">${b.name}</strong>
+              </div>
+              <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 8px;" onclick="openEditBranch(${b.id})">✏️ تعديل</button>
+            </div>
+            <div class="rec-card-grid">
+              <div class="rec-cell"><div class="rec-cell-lbl">صندوق الليرة</div><div class="rec-cell-val num" style="color:#14532d;">${fmt(syp, 0)} SYP</div></div>
+              <div class="rec-cell"><div class="rec-cell-lbl">صندوق الدولار</div><div class="rec-cell-val num" style="color:#14532d;">$${fmt(usd, 2)} USD</div></div>
+            </div>
+            <div class="rec-card-foot"><span>المستخدم: <strong class="num">${prof ? prof.username : 'بدون حساب'}</strong></span></div>
+          </div>`;
       };
 
       const posBranches = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
@@ -5108,18 +5380,34 @@
 
       document.getElementById('branches-list-body').innerHTML = posBranches.map(renderAccountRow).join('')
         || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فروع نقاط بيع مضافة بعد</td></tr>`;
+      const brMob = document.getElementById('branches-mobile-list');
+      if (brMob) brMob.innerHTML = posBranches.map(renderAccountCard).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد فروع نقاط بيع مضافة بعد</div>`;
 
       const purchListEl = document.getElementById('purchasing-list-body');
       if (purchListEl) {
         purchListEl.innerHTML = purchBranches.map(renderAccountRow).join('')
           || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا يوجد مستخدمو مشتريات مضافون بعد</td></tr>`;
       }
+      const purchMob = document.getElementById('purchasing-mobile-list');
+      if (purchMob) purchMob.innerHTML = purchBranches.map(renderAccountCard).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا يوجد مستخدمو مشتريات مضافون بعد</div>`;
 
       document.getElementById('cat-list').innerHTML = state.categories.map(c => `<span class="badge badge-gray">${c.name}</span>`).join('');
       document.getElementById('unit-list').innerHTML = state.units.map(u => `<span class="badge badge-gray">${u.name}</span>`).join('');
       const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات' };
-      document.getElementById('accounts-list-body').innerHTML = state.accounts.map(a => `
-        <tr><td class="num font-bold">${a.code}</td><td class="font-bold">${a.name}</td><td>${grpNames[a.group_no] || a.group_no}</td></tr>`).join('');
+      document.getElementById('accounts-list-body').innerHTML = state.accounts.map((a, idx) => {
+        const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+        return `<tr style="background:${bg};"><td class="num font-bold" style="background:${bg};">${a.code}</td><td class="font-bold" style="background:${bg};">${a.name}</td><td style="background:${bg};">${grpNames[a.group_no] || a.group_no}</td></tr>`;
+      }).join('');
+      const accMob = document.getElementById('accounts-mobile-list');
+      if (accMob) {
+        accMob.innerHTML = state.accounts.map((a, idx) => `
+          <div class="rec-card rec-alt-${idx % 2}">
+            <div class="flex items-center justify-between">
+              <div><strong class="num" style="color:var(--primary-dark);">${a.code}</strong> • <strong>${a.name}</strong></div>
+              <span class="badge badge-gray">${grpNames[a.group_no] || a.group_no}</span>
+            </div>
+          </div>`).join('');
+      }
     }
 
 
