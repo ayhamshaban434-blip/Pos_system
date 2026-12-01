@@ -740,19 +740,23 @@
 
             <!-- Add Item Bar -->
             <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-              <div class="grid grid-4 items-center">
-                <div style="grid-column: span 2;">
-                  <label>اختر المادة</label>
-                  <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                  <select id="inv-item-select" onchange="onInvItemSelect()"></select>
-                </div>
+              <div class="mb-2">
+                <label>اختر المادة</label>
+                <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                <select id="inv-item-select" onchange="onInvItemSelect()"></select>
+              </div>
+              <div class="grid grid-3 items-center">
                 <div>
                   <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
-                  <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="1" />
+                  <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="1" oninput="onInvQtyInput()" />
                 </div>
                 <div>
                   <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
-                  <input type="number" id="inv-item-price" step="any" min="0" />
+                  <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvPriceInput()" />
+                </div>
+                <div>
+                  <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="أدخل المبلغ لحساب الكمية..." oninput="onInvLineTotalInput()" />
                 </div>
               </div>
               <div class="flex justify-between items-center mt-2">
@@ -786,7 +790,7 @@
               </div>
               <div>
                 <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
-                <input type="number" id="inv-discount" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
+                <input type="number" id="inv-discount" value="0" min="0" step="any" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
               </div>
               <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
                 <div class="stat-label" style="color:var(--primary-dark);">الصافي المطلوب</div>
@@ -799,11 +803,11 @@
               <div class="grid grid-4">
                 <div>
                   <label>المدفوع بالليرة (SYP)</label>
-                  <input type="number" id="inv-paid-syp" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
+                  <input type="number" id="inv-paid-syp" value="0" min="0" step="any" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
                 </div>
                 <div>
                   <label>المدفوع بالدولار (USD)</label>
-                  <input type="number" id="inv-paid-usd" value="0" min="0" step="any" oninput="recalcInvoiceTotals()" />
+                  <input type="number" id="inv-paid-usd" value="0" min="0" step="any" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
                 </div>
                 <div>
                   <label>سعر صرف الدولار المدفوع</label>
@@ -823,11 +827,11 @@
             <div class="grid grid-2 mb-2">
               <div id="inv-return-reason-wrap" class="hidden">
                 <label>سبب المرتجع (إلزامي)</label>
-                <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." />
+                <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." oninput="saveInvoiceDraft()" />
               </div>
               <div>
                 <label>ملاحظات الفاتورة</label>
-                <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" />
+                <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" oninput="saveInvoiceDraft()" />
               </div>
             </div>
 
@@ -1562,26 +1566,30 @@
         <div class="card">
           <div class="card-title">
             <span>📊 الأرباح والحركة (<span id="rep-today-date"></span>)</span>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="rep-period" onchange="renderDailySummary()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;">
-                <option value="month">الشهر الحالي</option>
-                <option value="today">اليوم</option>
-                <option value="all">كافة الفترات</option>
-              </select>
-              <select id="rep-branch-filter" class="admin-only" onchange="renderDailySummary()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;"></select>
-              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportFullWorkbookExcel()">📥 نسخة احتياطية شاملة Excel</button>
+            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportFullWorkbookExcel()">📥 نسخة احتياطية شاملة Excel</button>
+          </div>
+
+          <!-- Date Range & Branch Filter -->
+          <div class="grid grid-3 mb-2">
+            <div>
+              <label>من تاريخ</label>
+              <input type="date" id="rep-date-from" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+            </div>
+            <div>
+              <label>إلى تاريخ</label>
+              <input type="date" id="rep-date-to" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+            </div>
+            <div class="admin-only">
+              <label>الفرع</label>
+              <select id="rep-branch-filter" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;"></select>
             </div>
           </div>
 
-          <!-- Net Profit Strip (Visible for Branch & Admin) -->
-          <div class="grid grid-2 mb-2">
-            <div class="stat-box" style="background:#dcfce7;border-color:#15803d;">
-              <div class="stat-label" style="color:#14532d;">صافي الربح التشغيلي (ل.س)</div>
-              <div class="stat-val num" style="color:#14532d;font-size:20px;" id="rep-profit-syp">0 ل.س</div>
-            </div>
-            <div class="stat-box" style="background:#ccfbf1;border-color:#0f766e;">
-              <div class="stat-label" style="color:#115e59;">صافي الربح التشغيلي ($ USD)</div>
-              <div class="stat-val num" style="color:#115e59;font-size:20px;" id="rep-profit-usd">$0.00</div>
+          <!-- Combined Net Profit in SYP Only (Visible for Branch & Admin) -->
+          <div class="mb-2">
+            <div class="stat-box" style="background:#dcfce7;border-color:#15803d;text-align:center;">
+              <div class="stat-label" style="color:#14532d;font-size:13px;">صافي الربح التشغيلي الإجمالي (بالليرة السورية)</div>
+              <div class="stat-val num" style="color:#14532d;font-size:23px;" id="rep-profit-syp">0 ل.س</div>
             </div>
           </div>
 
@@ -1607,10 +1615,10 @@
 
         <!-- Admin Financial Statements: Income Statement, Simplified Balance Sheet, Expenses Statement -->
         <div class="admin-only">
-          <!-- 1. قائمة الدخل المبسطة (Income Statement) -->
+          <!-- 1. قائمة الدخل المبسطة (Income Statement - Combined in SYP) -->
           <div class="card">
             <div class="card-title">
-              <span>📑 قائمة الدخل المبسطة (الأرباح والخسائر)</span>
+              <span>📑 قائمة الدخل المبسطة (بالليرة السورية)</span>
               <span class="text-xs text-muted" id="inc-stmt-scope"></span>
             </div>
             <div class="table-wrap">
@@ -1618,8 +1626,7 @@
                 <thead>
                   <tr>
                     <th>البند</th>
-                    <th>بالليرة السورية (ل.س)</th>
-                    <th>بالدولار ($ USD)</th>
+                    <th>المبلغ الإجمالي (ل.س)</th>
                   </tr>
                 </thead>
                 <tbody id="income-stmt-body"></tbody>
@@ -1627,17 +1634,23 @@
             </div>
           </div>
 
-          <!-- 2. قائمة الميزانية المبسطة (Simplified Balance Sheet) -->
+          <!-- 2. قائمة الميزانية المبسطة (Simplified Balance Sheet with Currency Switcher) -->
           <div class="card">
             <div class="card-title">
-              <span>⚖️ قائمة الميزانية المبسطة (المركز المالي بالدولار)</span>
-              <span class="badge badge-info" id="bs-balance-status">متوازنة</span>
+              <span>⚖️ قائمة الميزانية المبسطة (المركز المالي)</span>
+              <div class="flex items-center gap-2">
+                <select id="bs-currency" onchange="renderDailySummary()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;">
+                  <option value="SYP">بالليرة السورية (ل.س)</option>
+                  <option value="USD">بالدولار الأمريكي ($ USD)</option>
+                </select>
+                <span class="badge badge-info" id="bs-balance-status">متوازنة</span>
+              </div>
             </div>
             <div class="grid grid-2">
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>الموجودات (الأصول)</th><th>القيمة ($ USD)</th></tr>
+                    <tr><th>الموجودات (الأصول)</th><th id="bs-assets-col-hdr">القيمة (ل.س)</th></tr>
                   </thead>
                   <tbody id="bs-assets-body"></tbody>
                 </table>
@@ -1645,7 +1658,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المطاليب وحقوق الملكية</th><th>القيمة ($ USD)</th></tr>
+                    <tr><th>المطاليب وحقوق الملكية</th><th id="bs-liab-col-hdr">القيمة (ل.س)</th></tr>
                   </thead>
                   <tbody id="bs-liab-body"></tbody>
                 </table>
@@ -1653,10 +1666,10 @@
             </div>
           </div>
 
-          <!-- 3. كشف المصاريف (Expenses Statement) -->
+          <!-- 3. كشف المصاريف (Expenses Statement in SYP) -->
           <div class="card">
             <div class="card-title">
-              <span>💸 كشف المصاريف التشغيلية</span>
+              <span>💸 كشف المصاريف التشغيلية (بالليرة السورية)</span>
               <span class="font-bold text-sm num" id="exp-stmt-total">الإجمالي: 0 ل.س</span>
             </div>
             <div class="table-wrap">
@@ -1667,8 +1680,7 @@
                     <th>الفرع</th>
                     <th>البند / الحساب</th>
                     <th>البيان</th>
-                    <th>المبلغ</th>
-                    <th>العملة</th>
+                    <th>المبلغ (ل.س)</th>
                   </tr>
                 </thead>
                 <tbody id="expenses-stmt-body"></tbody>
@@ -1939,43 +1951,143 @@
       }
     }
 
-    // Auto-save Invoice Draft in localStorage
-    function saveInvoiceDraft() {
-      const draft = {
-        invType: document.getElementById('inv-type')?.value || 'sale',
+    // Per-invoice-type independent drafts & lines (sale, purchase, sale_return, purchase_return)
+    const INV_TYPES = ['sale', 'purchase', 'sale_return', 'purchase_return'];
+    let currentInvTypeKey = 'sale';
+    let invDraftsByType = {
+      sale: { currency: 'SYP', partyId: '', discount: 0, paidSyp: 0, paidUsd: 0, returnReason: '', notes: '', lines: [] },
+      purchase: { currency: 'SYP', partyId: '', discount: 0, paidSyp: 0, paidUsd: 0, returnReason: '', notes: '', lines: [] },
+      sale_return: { currency: 'SYP', partyId: '', discount: 0, paidSyp: 0, paidUsd: 0, returnReason: '', notes: '', lines: [] },
+      purchase_return: { currency: 'SYP', partyId: '', discount: 0, paidSyp: 0, paidUsd: 0, returnReason: '', notes: '', lines: [] }
+    };
+
+    function getDraftStorageKey() {
+      const uid = currentUser?.id || 'guest';
+      return `pos_invoice_drafts_v2_${uid}`;
+    }
+
+    function captureCurrentTypeDraft(typeKey = currentInvTypeKey) {
+      if (!INV_TYPES.includes(typeKey)) return;
+      invDraftsByType[typeKey] = {
         currency: document.getElementById('inv-currency')?.value || 'SYP',
         partyId: document.getElementById('inv-party')?.value || '',
         discount: document.getElementById('inv-discount')?.value || 0,
+        paidSyp: document.getElementById('inv-paid-syp')?.value || 0,
+        paidUsd: document.getElementById('inv-paid-usd')?.value || 0,
+        returnReason: document.getElementById('inv-return-reason')?.value || '',
         notes: document.getElementById('inv-notes')?.value || '',
-        lines: invLines
+        lines: Array.isArray(invLines) ? invLines.map(x => ({ ...x })) : []
       };
-      localStorage.setItem('pos_invoice_draft', JSON.stringify(draft));
+    }
+
+    function applyTypeDraftToForm(typeKey) {
+      if (!INV_TYPES.includes(typeKey)) return;
+      const d = invDraftsByType[typeKey] || {
+        currency: 'SYP', partyId: '', discount: 0, paidSyp: 0, paidUsd: 0, returnReason: '', notes: '', lines: []
+      };
+      invLines = Array.isArray(d.lines) ? d.lines.map(x => ({ ...x })) : [];
+      document.getElementById('inv-currency').value = d.currency || 'SYP';
+      onInvoiceCurrencyChange();
+      if (d.partyId) {
+        const partyEl = document.getElementById('inv-party');
+        if ([...partyEl.options].some(o => o.value === String(d.partyId))) {
+          partyEl.value = String(d.partyId);
+        }
+      }
+      document.getElementById('inv-discount').value = d.discount || 0;
+      document.getElementById('inv-paid-syp').value = d.paidSyp || 0;
+      document.getElementById('inv-paid-usd').value = d.paidUsd || 0;
+      document.getElementById('inv-return-reason').value = d.returnReason || '';
+      document.getElementById('inv-notes').value = d.notes || '';
+      renderInvoiceLines();
+    }
+
+    function switchActiveInvoiceTypeState(newType) {
+      if (!INV_TYPES.includes(newType)) return;
+      if (currentInvTypeKey && currentInvTypeKey !== newType) {
+        captureCurrentTypeDraft(currentInvTypeKey);
+      }
+      currentInvTypeKey = newType;
+      applyTypeDraftToForm(newType);
+      saveInvoiceDraft();
+    }
+
+    function saveInvoiceDraft() {
+      captureCurrentTypeDraft(currentInvTypeKey);
+      localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
 
     function restoreInvoiceDraft() {
       try {
-        const raw = localStorage.getItem('pos_invoice_draft');
+        const raw = localStorage.getItem(getDraftStorageKey()) || localStorage.getItem('pos_invoice_draft');
         if (!raw) return;
-        const d = JSON.parse(raw);
-        if (d.lines && d.lines.length > 0) {
-          const t = d.invType || 'sale';
-          document.getElementById('inv-type').value = t;
+        const parsed = JSON.parse(raw);
+
+        // Migrate legacy single-draft format if present
+        if (parsed && Array.isArray(parsed.lines)) {
+          const t = INV_TYPES.includes(parsed.invType) ? parsed.invType : 'sale';
+          invDraftsByType[t] = {
+            currency: parsed.currency || 'SYP',
+            partyId: parsed.partyId || '',
+            discount: parsed.discount || 0,
+            paidSyp: 0,
+            paidUsd: 0,
+            returnReason: '',
+            notes: parsed.notes || '',
+            lines: parsed.lines
+          };
+        } else if (parsed && typeof parsed === 'object') {
+          for (const t of INV_TYPES) {
+            if (parsed[t]) {
+              invDraftsByType[t] = {
+                currency: parsed[t].currency || 'SYP',
+                partyId: parsed[t].partyId || '',
+                discount: parsed[t].discount || 0,
+                paidSyp: parsed[t].paidSyp || 0,
+                paidUsd: parsed[t].paidUsd || 0,
+                returnReason: parsed[t].returnReason || '',
+                notes: parsed[t].notes || '',
+                lines: Array.isArray(parsed[t].lines) ? parsed[t].lines : []
+              };
+            }
+          }
+        }
+
+        const firstWithLines = INV_TYPES.find(t => (invDraftsByType[t]?.lines?.length || 0) > 0);
+        if (firstWithLines) {
+          currentInvTypeKey = firstWithLines;
+          document.getElementById('inv-type').value = firstWithLines;
+          const titles = {
+            sale: 'فاتورة بيع',
+            purchase: 'فاتورة شراء',
+            sale_return: 'مرتجع بيع',
+            purchase_return: 'مرتجع شراء'
+          };
+          document.getElementById('inv-active-form-title').textContent = titles[firstWithLines] || 'فاتورة';
+          document.getElementById('inv-history-title').textContent = `سجل ${titles[firstWithLines] || 'الفواتير'} المُرحّلة`;
           document.getElementById('inv-type-menu').classList.add('hidden');
           document.getElementById('inv-editor-wrap').classList.remove('hidden');
-          if (document.getElementById('inv-type').value) onInvoiceTypeChange();
-          document.getElementById('inv-currency').value = d.currency || 'SYP';
-          if (d.partyId) document.getElementById('inv-party').value = d.partyId;
-          document.getElementById('inv-discount').value = d.discount || 0;
-          document.getElementById('inv-notes').value = d.notes || '';
-          invLines = d.lines;
-          renderInvoiceLines();
-          toast('تم استرجاع مسودة الفاتورة غير المرحّلة تلقائياً', 'info');
+          onInvoiceTypeChange();
+          applyTypeDraftToForm(firstWithLines);
+          toast('تم استرجاع المسودة غير المرحّلة لقائمة ' + titles[firstWithLines], 'info');
         }
       } catch {}
     }
 
-    function clearInvoiceDraft() {
-      localStorage.removeItem('pos_invoice_draft');
+    function clearInvoiceDraft(typeKey = currentInvTypeKey) {
+      if (INV_TYPES.includes(typeKey)) {
+        invDraftsByType[typeKey] = {
+          currency: typeKey.startsWith('sale') ? 'SYP' : 'SYP',
+          partyId: '',
+          discount: 0,
+          paidSyp: 0,
+          paidUsd: 0,
+          returnReason: '',
+          notes: '',
+          lines: []
+        };
+      }
+      localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
 
     // =========================================================================
@@ -2074,12 +2186,18 @@
         sale_return: 'مرتجع بيع',
         purchase_return: 'مرتجع شراء'
       };
+      if (currentInvTypeKey && currentInvTypeKey !== type) {
+        captureCurrentTypeDraft(currentInvTypeKey);
+      }
+      currentInvTypeKey = type;
       document.getElementById('inv-type').value = type;
       document.getElementById('inv-active-form-title').textContent = titles[type] || 'فاتورة';
       document.getElementById('inv-history-title').textContent = `سجل ${titles[type] || 'الفواتير'} المُرحّلة`;
       document.getElementById('inv-type-menu').classList.add('hidden');
       document.getElementById('inv-editor-wrap').classList.remove('hidden');
       onInvoiceTypeChange();
+      applyTypeDraftToForm(type);
+      saveInvoiceDraft();
       renderAllTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2250,7 +2368,10 @@
 
       history.replaceState({ view: 'home' }, '', '#home');
       history.pushState({ view: 'home' }, '', '#home');
-      document.getElementById('mfg-date').value = new Date().toISOString().slice(0, 10);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      document.getElementById('mfg-date').value = todayIso;
+      if (document.getElementById('rep-date-from')) document.getElementById('rep-date-from').value = todayIso;
+      if (document.getElementById('rep-date-to')) document.getElementById('rep-date-to').value = todayIso;
       renderQueueBanner();
       await refreshAllData();
       restoreInvoiceDraft();
@@ -2483,6 +2604,32 @@
       }
     }
 
+    function parseFormattedNum(val) {
+      if (val === null || val === undefined) return 0;
+      const cleaned = String(val).replace(/,/g, '').trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatLiveCommaInput(el) {
+      if (!el) return;
+      const raw = String(el.value || '').replace(/[^\d.]/g, '');
+      if (!raw) { el.value = ''; return; }
+      const parts = raw.split('.');
+      const intPart = parts[0].replace(/^0+(?=\d)/, '');
+      const formattedInt = Number(intPart || 0).toLocaleString('en-US');
+      if (parts.length > 1) {
+        el.value = `${formattedInt}.${parts.slice(1).join('')}`;
+      } else {
+        el.value = formattedInt;
+      }
+    }
+
+    function formatNumForInput(n, dec = 2) {
+      if (!n && n !== 0) return '';
+      return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
+    }
+
     function onInvItemSelect() {
       const itemId = Number(document.getElementById('inv-item-select').value);
       const item = state.items.find(i => i.id === itemId);
@@ -2493,36 +2640,91 @@
 
       if (!item) {
         document.getElementById('inv-item-stock-hint').textContent = '';
-        document.getElementById('inv-item-price').value = 0;
+        document.getElementById('inv-item-price').value = '';
+        if (document.getElementById('inv-item-line-total')) document.getElementById('inv-item-line-total').value = '';
         return;
       }
 
       document.getElementById('inv-item-stock-hint').textContent = `(المتوفر: ${fmt(getStockQty(brId, itemId), 3)})`;
+      let priceVal = 0;
       if (type.startsWith('sale')) {
         const prices = getItemEffectivePrices(item);
-        document.getElementById('inv-item-price').value = curr === 'SYP' ? prices.syp : prices.usd;
+        priceVal = curr === 'SYP' ? prices.syp : prices.usd;
       } else {
         const costUsd = Number(item.avg_cost_usd || 0);
-        document.getElementById('inv-item-price').value = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
+        priceVal = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
+      }
+      document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
+      const qty = Number(document.getElementById('inv-item-qty').value || 0);
+      const lineTotalEl = document.getElementById('inv-item-line-total');
+      if (lineTotalEl) {
+        lineTotalEl.value = qty > 0 ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 2) : '';
+      }
+    }
+
+    function onInvQtyInput() {
+      const curr = document.getElementById('inv-currency').value;
+      const qty = Number(document.getElementById('inv-item-qty').value || 0);
+      const price = parseFormattedNum(document.getElementById('inv-item-price').value);
+      const lineTotalEl = document.getElementById('inv-item-line-total');
+      if (lineTotalEl) {
+        lineTotalEl.value = (qty > 0 && price > 0)
+          ? formatNumForInput(qty * price, curr === 'SYP' ? 0 : 2)
+          : '';
+      }
+    }
+
+    function onInvPriceInput() {
+      const priceEl = document.getElementById('inv-item-price');
+      formatLiveCommaInput(priceEl);
+      const curr = document.getElementById('inv-currency').value;
+      const price = parseFormattedNum(priceEl.value);
+      const qtyEl = document.getElementById('inv-item-qty');
+      const lineTotalEl = document.getElementById('inv-item-line-total');
+      const qty = Number(qtyEl.value || 0);
+      const lineTotal = parseFormattedNum(lineTotalEl?.value);
+
+      if (qty > 0 && price > 0) {
+        if (lineTotalEl) lineTotalEl.value = formatNumForInput(qty * price, curr === 'SYP' ? 0 : 2);
+      } else if (lineTotal > 0 && price > 0) {
+        qtyEl.value = Number((lineTotal / price).toFixed(4));
+      }
+    }
+
+    function onInvLineTotalInput() {
+      const lineTotalEl = document.getElementById('inv-item-line-total');
+      formatLiveCommaInput(lineTotalEl);
+      const lineTotal = parseFormattedNum(lineTotalEl.value);
+      const price = parseFormattedNum(document.getElementById('inv-item-price').value);
+      const qtyEl = document.getElementById('inv-item-qty');
+      if (lineTotal > 0 && price > 0) {
+        qtyEl.value = Number((lineTotal / price).toFixed(4));
+      } else if (!lineTotal) {
+        qtyEl.value = '';
       }
     }
 
     function addInvoiceLine() {
       const itemId = Number(document.getElementById('inv-item-select').value);
-      const qty = Number(document.getElementById('inv-item-qty').value);
-      const unitPrice = Number(document.getElementById('inv-item-price').value);
+      const unitPrice = parseFormattedNum(document.getElementById('inv-item-price').value);
+      const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total')?.value);
+      let qty = Number(document.getElementById('inv-item-qty').value);
+      if ((!qty || qty <= 0) && lineTotal > 0 && unitPrice > 0) {
+        qty = Number((lineTotal / unitPrice).toFixed(4));
+      }
       const item = state.items.find(i => i.id === itemId);
 
       if (!item || qty <= 0 || unitPrice < 0) {
-        toast('يرجى اختيار مادة وإدخال كمية وسعر صحيحين', 'error');
+        toast('يرجى اختيار مادة وإدخال الكمية أو الإجمالي مع سعر صحيح', 'error');
         return;
       }
 
       const existing = invLines.find(l => l.item_id === itemId && l.unit_price === unitPrice);
-      if (existing) existing.qty += qty;
+      if (existing) existing.qty = Number((existing.qty + qty).toFixed(4));
       else invLines.push({ item_id: itemId, name: item.name, item_type: item.item_type, qty, free_qty: 0, unit_price: unitPrice });
 
       document.getElementById('inv-item-qty').value = '';
+      if (document.getElementById('inv-item-line-total')) document.getElementById('inv-item-line-total').value = '';
       renderInvoiceLines();
       saveInvoiceDraft();
     }
@@ -3183,24 +3385,28 @@
     }
 
     function renderDailySummary() {
-      const now = new Date();
-      const today = now.toISOString().slice(0, 10);
-      const monthPrefix = today.slice(0, 7);
-      const period = document.getElementById('rep-period')?.value || 'month';
+      const today = new Date().toISOString().slice(0, 10);
+      const fromEl = document.getElementById('rep-date-from');
+      const toEl = document.getElementById('rep-date-to');
+      if (fromEl && !fromEl.value) fromEl.value = today;
+      if (toEl && !toEl.value) toEl.value = today;
+
+      const dateFrom = fromEl?.value || today;
+      const dateTo = toEl?.value || today;
+
       const isAdmin = userProfile?.role === 'admin';
       const selectedBr = isAdmin
         ? (document.getElementById('rep-branch-filter')?.value || 'all')
         : String(userProfile.branch_id);
 
-      const periodLabel = period === 'today' ? `اليوم (${today})` : (period === 'month' ? `شهر (${monthPrefix})` : 'كافة الفترات');
+      const periodLabel = dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`;
       const scopeLabel = selectedBr === 'all' ? 'كافة الفروع' : getBranchName(Number(selectedBr));
       document.getElementById('rep-today-date').textContent = `${periodLabel} • ${scopeLabel}`;
 
       const inPeriod = (isoStr) => {
         const d = (isoStr || '').slice(0, 10);
-        if (period === 'today') return d === today;
-        if (period === 'month') return d.startsWith(monthPrefix);
-        return true;
+        if (!d) return false;
+        return d >= dateFrom && d <= dateTo;
       };
       const inBranch = (brId) => selectedBr === 'all' || Number(brId) === Number(selectedBr);
 
@@ -3218,7 +3424,10 @@
       const purchSyp = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
       const purchUsd = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
 
-      // Compute COGS from invoice_items if present, else fallback estimate
+      // Combined net sales in SYP (converting any USD sales at exchange rate)
+      const combinedNetSalesSyp = roundSyp(netSalesSyp + (netSalesUsd * rate));
+
+      // Compute COGS from invoice_items
       const invIdsSet = new Set(invs.map(i => i.id));
       let cogsUsd = 0;
       if (state.invoiceItems && state.invoiceItems.length) {
@@ -3235,7 +3444,7 @@
       cogsUsd = Math.max(0, cogsUsd);
       const cogsSyp = roundSyp(cogsUsd * rate);
 
-      // Operating expenses & revenues from vouchers (group 3 & 4 accounts or payment/receipt without party)
+      // Operating expenses & revenues from vouchers (group 3 & 4 accounts or payment without party)
       const vchs = state.vouchers.filter(v => v.status === 'posted' && inPeriod(v.created_at) && inBranch(v.branch_id));
       const expAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 3).map(a => a.id));
       const revAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 4).map(a => a.id));
@@ -3243,19 +3452,18 @@
       const expVchs = vchs.filter(v => v.voucher_type === 'payment' && (!v.party_id || (v.account_id && expAccounts.has(v.account_id))));
       const revVchs = vchs.filter(v => v.voucher_type === 'receipt' && v.account_id && revAccounts.has(v.account_id));
 
-      const expSyp = expVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const expUsd = expVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const revSyp = revVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const revUsd = revVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const expSypRaw = expVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const expUsdRaw = expVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const combinedExpSyp = roundSyp(expSypRaw + (expUsdRaw * rate));
 
-      // Net operating profit in SYP and USD
-      const totalRevSyp = netSalesSyp + revSyp;
-      const totalCostAndExpSyp = cogsSyp + expSyp;
-      const netProfitSyp = totalRevSyp - totalCostAndExpSyp;
+      const revSypRaw = revVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const revUsdRaw = revVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const combinedRevSyp = roundSyp(revSypRaw + (revUsdRaw * rate));
 
-      const totalRevUsd = netSalesUsd + (netSalesSyp / rate) + revUsd + (revSyp / rate);
-      const totalCostAndExpUsd = cogsUsd + expUsd + (expSyp / rate);
-      const netProfitUsd = totalRevUsd - totalCostAndExpUsd;
+      // Combined Net Operating Profit in SYP only
+      const grossProfitSyp = combinedNetSalesSyp - cogsSyp;
+      const netProfitSyp = (combinedNetSalesSyp + combinedRevSyp) - (cogsSyp + combinedExpSyp);
+      const netProfitUsdEquiv = netProfitSyp / rate;
 
       document.getElementById('rep-sales-syp').textContent = `${fmt(netSalesSyp, 0)} ل.س`;
       document.getElementById('rep-sales-usd').textContent = `$${fmt(netSalesUsd, 2)}`;
@@ -3263,34 +3471,30 @@
       document.getElementById('rep-purch-usd').textContent = `$${fmt(purchUsd, 2)}`;
 
       const pSypEl = document.getElementById('rep-profit-syp');
-      const pUsdEl = document.getElementById('rep-profit-usd');
       pSypEl.textContent = `${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س`;
-      pUsdEl.textContent = `${netProfitUsd < 0 ? '-' : ''}$${fmt(Math.abs(netProfitUsd), 2)}`;
       pSypEl.style.color = netProfitSyp >= 0 ? '#14532d' : '#b91c1c';
-      pUsdEl.style.color = netProfitUsd >= 0 ? '#115e59' : '#b91c1c';
 
       if (!isAdmin) return;
 
-      // 1. Income Statement Table
-      const grossProfitSyp = netSalesSyp - cogsSyp;
-      const grossProfitUsd = netSalesUsd - cogsUsd;
+      // 1. Income Statement Table (Combined in SYP)
       const incBody = document.getElementById('income-stmt-body');
       document.getElementById('inc-stmt-scope').textContent = `${periodLabel} • ${scopeLabel}`;
       if (incBody) {
         incBody.innerHTML = `
-          <tr><td class="font-bold">صافي المبيعات</td><td class="num font-bold">${fmt(netSalesSyp, 0)}</td><td class="num font-bold">$${fmt(netSalesUsd, 2)}</td></tr>
-          <tr><td>تكلفة البضاعة المباعة</td><td class="num">${fmt(cogsSyp, 0)}</td><td class="num">$${fmt(cogsUsd, 2)}</td></tr>
-          <tr style="background:#eaf5f1;"><td class="font-bold">مجمل الربح التشغيلي</td><td class="num font-bold">${fmt(grossProfitSyp, 0)}</td><td class="num font-bold">$${fmt(grossProfitUsd, 2)}</td></tr>
-          <tr><td>الإيرادات التشغيلية (مجموعة 4)</td><td class="num">${fmt(revSyp, 0)}</td><td class="num">$${fmt(revUsd, 2)}</td></tr>
-          <tr><td>المصاريف التشغيلية (مجموعة 3)</td><td class="num">${fmt(expSyp, 0)}</td><td class="num">$${fmt(expUsd, 2)}</td></tr>
-          <tr style="background:#dcfce7;"><td class="font-bold">صافي الربح / الخسارة</td><td class="num font-bold">${fmt(netProfitSyp, 0)}</td><td class="num font-bold">$${fmt(netProfitUsd, 2)}</td></tr>
+          <tr><td class="font-bold">صافي المبيعات الإجمالي</td><td class="num font-bold">${fmt(combinedNetSalesSyp, 0)} ل.س</td></tr>
+          <tr><td>تكلفة البضاعة المباعة</td><td class="num">${fmt(cogsSyp, 0)} ل.س</td></tr>
+          <tr style="background:#eaf5f1;"><td class="font-bold">مجمل الربح التشغيلي</td><td class="num font-bold">${fmt(grossProfitSyp, 0)} ل.س</td></tr>
+          <tr><td>الإيرادات التشغيلية الإضافية</td><td class="num">${fmt(combinedRevSyp, 0)} ل.س</td></tr>
+          <tr><td>المصاريف التشغيلية</td><td class="num">${fmt(combinedExpSyp, 0)} ل.س</td></tr>
+          <tr style="background:#dcfce7;"><td class="font-bold">صافي الربح / الخسارة الإجمالي</td><td class="num font-bold" style="color:${netProfitSyp >= 0 ? '#14532d' : '#b91c1c'};">${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س</td></tr>
         `;
       }
 
-      // 2. Simplified Balance Sheet (USD)
+      // 2. Simplified Balance Sheet (Selectable Currency: SYP or USD)
+      const bsCurr = document.getElementById('bs-currency')?.value || 'SYP';
       const cbs = selectedBr === 'all' ? state.cashboxes : state.cashboxes.filter(c => Number(c.branch_id) === Number(selectedBr));
-      const cashUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
-      const cashSypInUsd = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0) / rate;
+      const cashUsdRaw = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
+      const cashSypRaw = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
 
       const stockValUsd = state.items.reduce((sum, it) => {
         const qty = selectedBr === 'all'
@@ -3299,45 +3503,76 @@
         return sum + (qty * Number(it.avg_cost_usd || 0));
       }, 0);
 
-      const totalAssetsUsd = cashUsd + cashSypInUsd + stockValUsd;
-      const equityAndLiabUsd = totalAssetsUsd;
-
+      const assetsColHdr = document.getElementById('bs-assets-col-hdr');
+      const liabColHdr = document.getElementById('bs-liab-col-hdr');
       const assetsBody = document.getElementById('bs-assets-body');
       const liabBody = document.getElementById('bs-liab-body');
+
       if (assetsBody && liabBody) {
-        assetsBody.innerHTML = `
-          <tr><td>الصناديق النقدية ($ USD)</td><td class="num font-bold">$${fmt(cashUsd, 2)}</td></tr>
-          <tr><td>الصناديق النقدية (مقابل ل.س)</td><td class="num font-bold">$${fmt(cashSypInUsd, 2)}</td></tr>
-          <tr><td>تقييم المخزون بالمتوسط المرجّح</td><td class="num font-bold">$${fmt(stockValUsd, 2)}</td></tr>
-          <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
-        `;
-        liabBody.innerHTML = `
-          <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">$${fmt(Math.max(0, equityAndLiabUsd - netProfitUsd), 2)}</td></tr>
-          <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">$${fmt(netProfitUsd, 2)}</td></tr>
-          <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">$${fmt(equityAndLiabUsd, 2)}</td></tr>
-        `;
+        if (bsCurr === 'SYP') {
+          if (assetsColHdr) assetsColHdr.textContent = 'القيمة (ل.س)';
+          if (liabColHdr) liabColHdr.textContent = 'القيمة (ل.س)';
+
+          const cashSypVal = roundSyp(cashSypRaw);
+          const cashUsdInSyp = roundSyp(cashUsdRaw * rate);
+          const stockValSyp = roundSyp(stockValUsd * rate);
+          const totalAssetsSyp = cashSypVal + cashUsdInSyp + stockValSyp;
+          const capitalSyp = Math.max(0, totalAssetsSyp - netProfitSyp);
+
+          assetsBody.innerHTML = `
+            <tr><td>صناديق الليرة السورية</td><td class="num font-bold">${fmt(cashSypVal, 0)} ل.س</td></tr>
+            <tr><td>صناديق الدولار (مقوّمة بالليرة)</td><td class="num font-bold">${fmt(cashUsdInSyp, 0)} ل.س</td></tr>
+            <tr><td>تقييم المخزون (مقوّماً بالليرة)</td><td class="num font-bold">${fmt(stockValSyp, 0)} ل.س</td></tr>
+            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">${fmt(totalAssetsSyp, 0)} ل.س</td></tr>
+          `;
+          liabBody.innerHTML = `
+            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">${fmt(capitalSyp, 0)} ل.س</td></tr>
+            <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س</td></tr>
+            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">${fmt(totalAssetsSyp, 0)} ل.س</td></tr>
+          `;
+        } else {
+          if (assetsColHdr) assetsColHdr.textContent = 'القيمة ($ USD)';
+          if (liabColHdr) liabColHdr.textContent = 'القيمة ($ USD)';
+
+          const cashSypInUsd = cashSypRaw / rate;
+          const totalAssetsUsd = cashUsdRaw + cashSypInUsd + stockValUsd;
+          const capitalUsd = Math.max(0, totalAssetsUsd - netProfitUsdEquiv);
+
+          assetsBody.innerHTML = `
+            <tr><td>صناديق الدولار ($ USD)</td><td class="num font-bold">$${fmt(cashUsdRaw, 2)}</td></tr>
+            <tr><td>صناديق الليرة (مقوّمة بالدولار)</td><td class="num font-bold">$${fmt(cashSypInUsd, 2)}</td></tr>
+            <tr><td>تقييم المخزون بالمتوسط المرجّح</td><td class="num font-bold">$${fmt(stockValUsd, 2)}</td></tr>
+            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
+          `;
+          liabBody.innerHTML = `
+            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">$${fmt(capitalUsd, 2)}</td></tr>
+            <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">${netProfitUsdEquiv < 0 ? '-' : ''}$${fmt(Math.abs(netProfitUsdEquiv), 2)}</td></tr>
+            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
+          `;
+        }
       }
 
-      // 3. Expenses Statement Table
+      // 3. Expenses Statement Table (Always in SYP)
       const expBody = document.getElementById('expenses-stmt-body');
       const expTotalEl = document.getElementById('exp-stmt-total');
       if (expTotalEl) {
-        expTotalEl.textContent = `الإجمالي: ${fmt(expSyp, 0)} ل.س • $${fmt(expUsd, 2)}`;
+        expTotalEl.textContent = `الإجمالي: ${fmt(combinedExpSyp, 0)} ل.س`;
       }
       if (expBody) {
         expBody.innerHTML = expVchs.map(v => {
           const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
+          const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
+          const origHint = v.currency === 'USD' ? ` ($${fmt(v.amount, 2)})` : '';
           return `
             <tr>
               <td class="text-xs">${(v.created_at || '').slice(0, 10)}</td>
               <td>${getBranchName(v.branch_id)}</td>
               <td class="font-bold">${accName}</td>
-              <td class="text-xs">${v.notes || '-'}</td>
-              <td class="num font-bold">${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)}</td>
-              <td>${v.currency}</td>
+              <td class="text-xs">${(v.notes || '-') + origHint}</td>
+              <td class="num font-bold">${fmt(amtSyp, 0)} ل.س</td>
             </tr>
           `;
-        }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مصاريف مسجلة في هذه الفترة</td></tr>`;
+        }).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مصاريف مسجلة في هذه الفترة</td></tr>`;
       }
     }
 
