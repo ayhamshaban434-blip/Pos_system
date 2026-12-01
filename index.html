@@ -599,6 +599,50 @@
     </div>
   </div>
 
+
+  <!-- Stock Transfer Details Viewer Modal -->
+  <div id="trf-detail-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeTransferDetailModal()">
+    <div class="custom-modal-card" style="max-width:600px;max-height:88vh;display:flex;flex-direction:column;padding:16px;">
+      <div class="flex items-center justify-between gap-2" style="border-bottom:1px solid #d5ebe4;padding-bottom:10px;margin-bottom:10px;">
+        <div>
+          <div class="custom-modal-title" id="trfd-title" style="margin:0;">تفاصيل التحويل</div>
+          <div class="text-xs text-muted" id="trfd-meta" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn-outline btn-sm" onclick="closeTransferDetailModal()">✕ إغلاق</button>
+      </div>
+
+      <div class="grid grid-2 mb-2" style="gap:8px;">
+        <div class="stat-box" style="padding:8px 10px;">
+          <div class="stat-label">عدد المواد</div>
+          <div class="stat-val num" id="trfd-count" style="font-size:15px;">0</div>
+        </div>
+        <div class="stat-box" style="padding:8px 10px;background:#dcfce7;border-color:#15803d;">
+          <div class="stat-label" style="color:#14532d;">إجمالي الكميات</div>
+          <div class="stat-val num" id="trfd-total-qty" style="font-size:15px;color:#14532d;">0</div>
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <input type="text" id="trfd-search" placeholder="🔍 ابحث عن مادة داخل هذا التحويل..." oninput="filterTransferDetailLines()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+      </div>
+
+      <div style="overflow-y:auto;flex:1;border:1px solid #c5e3d9;border-radius:10px;background:#f7fcfa;">
+        <table style="min-width:100%;font-size:13px;">
+          <thead>
+            <tr>
+              <th style="width:46px;text-align:center;position:sticky;top:0;z-index:2;">#</th>
+              <th style="position:sticky;top:0;z-index:2;">المادة</th>
+              <th style="position:sticky;top:0;z-index:2;">الكمية</th>
+            </tr>
+          </thead>
+          <tbody id="trfd-lines-body"></tbody>
+        </table>
+      </div>
+
+      <div id="trfd-notes-box" class="text-xs text-muted mt-2 hidden"></div>
+    </div>
+  </div>
+
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="container">
     <div class="card login-box">
@@ -1474,43 +1518,62 @@
         <!-- Sub-panel: Warehouse Stock Transfer -->
         <div id="wh-transfer" class="sub-panel hidden">
           <div class="card">
-            <div class="card-title"><span>تحويل بضاعة إلى مستودع فرع آخر</span></div>
+            <div class="card-title">
+              <span>تحويل بضاعة إلى مستودع فرع آخر</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="badge badge-info">مسودة محفوظة تلقائياً</span>
+                <button type="button" class="btn-danger btn-sm" onclick="discardStockTransferDraft()">🗑️ حذف كامل التحويل</button>
+              </div>
+            </div>
             <div class="grid grid-2 mb-2">
               <div>
                 <label>من مستودع (المُرسل)</label>
-                <select id="trf-stock-from"></select>
+                <select id="trf-stock-from" onchange="saveTransferDraft()"></select>
               </div>
               <div>
                 <label>إلى مستودع (المُستلم)</label>
-                <select id="trf-stock-to"></select>
+                <select id="trf-stock-to" onchange="saveTransferDraft()"></select>
               </div>
             </div>
-            <div class="grid grid-3 items-center mb-2" style="background:#eaf5f1;padding:10px;border-radius:9px;border:1px solid #e2e8f0;">
-              <div style="grid-column: span 2;">
+            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
+              <div class="mb-2">
                 <label>اختر المادة</label>
+                <input type="text" id="trf-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterTrfItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
                 <select id="trf-item-select"></select>
               </div>
-              <div>
-                <label>الكمية</label>
-                <div class="flex gap-1">
-                  <input type="number" id="trf-item-qty" step="any" min="0.0001" />
-                  <button type="button" class="btn-primary btn-sm" onclick="addTransferLine()">+ إضافة</button>
+              <div class="grid grid-2 items-center">
+                <div>
+                  <label>الكمية</label>
+                  <input type="number" id="trf-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." />
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addTransferLine()">+ إضافة للتحويل</button>
                 </div>
               </div>
             </div>
-            <div class="table-wrap mb-2">
+
+            <div class="table-wrap mb-2 inv-desktop-table">
               <table>
-                <thead><tr><th>المادة</th><th>الكمية</th><th>حذف</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th style="width:46px;text-align:center;">#</th>
+                    <th>المادة</th>
+                    <th>الكمية</th>
+                    <th style="width:68px;text-align:center;">حذف</th>
+                  </tr>
+                </thead>
                 <tbody id="trf-lines-body">
-                  <tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
+                  <tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
                 </tbody>
               </table>
             </div>
+            <div id="trf-lines-mobile-body" class="inv-mobile-list mb-2"></div>
+
             <div class="mb-2">
               <label>ملاحظات الإرسالية</label>
-              <input type="text" id="trf-stock-notes" placeholder="ملاحظات..." />
+              <input type="text" id="trf-stock-notes" placeholder="ملاحظات..." oninput="saveTransferDraft()" />
             </div>
-            <button type="button" class="btn-primary" style="width:100%;" onclick="submitStockTransfer()">🚚 إرسال البضاعة</button>
+            <button type="button" id="btn-post-trf" class="btn-primary" style="width:100%;" onclick="submitStockTransfer()">🚚 إرسال البضاعة</button>
           </div>
 
           <div class="card">
@@ -1518,7 +1581,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>الرقم</th><th>من</th><th>إلى</th><th>الأصناف</th><th>الحالة</th><th>إجراء</th></tr>
+                  <tr><th>الرقم</th><th>من</th><th>إلى</th><th>الأصناف</th><th>الحالة</th><th>التفاصيل</th><th>إجراء</th></tr>
                 </thead>
                 <tbody id="stock-transfers-body"></tbody>
               </table>
@@ -1526,50 +1589,95 @@
           </div>
         </div>
 
-        <!-- Sub-panel: Admin Stock Adjustments -->
+        <!-- Sub-panel: Admin Stock Adjustments / Opening Balances -->
         <div id="wh-adjust" class="sub-panel hidden">
           <div class="card">
-            <div class="card-title"><span>تسوية مخزنية / رصيد افتتاحي لبضاعة (للمحاسب الرئيسي)</span></div>
-            <div class="grid grid-3 mb-2">
-              <div>
-                <label>الفرع</label>
-                <select id="adj-branch"></select>
-              </div>
-              <div>
-                <label>المادة</label>
-                <select id="adj-item"></select>
-              </div>
-              <div>
-                <label>نوع الحركة</label>
-                <select id="adj-type">
-                  <option value="in">إدخال / زيادة مخزنية (+)</option>
-                  <option value="out">إخراج / عجز مخزني (-)</option>
-                </select>
+            <div class="card-title">
+              <span>تسوية مخزنية / رصيد افتتاحي لبضاعة (للمحاسب الرئيسي)</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="badge badge-info">مسودة محفوظة تلقائياً</span>
+                <button type="button" class="btn-danger btn-sm" onclick="discardAdjustmentDraft()">🗑️ حذف كامل التسوية</button>
               </div>
             </div>
             <div class="grid grid-3 mb-2">
               <div>
-                <label>الكمية</label>
-                <input type="number" id="adj-qty" step="any" min="0.0001" />
+                <label>الفرع</label>
+                <select id="adj-branch" onchange="saveAdjustmentDraft()"></select>
               </div>
               <div>
-                <label>تكلفة الوحدة ($ USD)</label>
-                <input type="number" id="adj-cost" step="any" min="0" />
+                <label>نوع الحركة</label>
+                <select id="adj-type" onchange="saveAdjustmentDraft()">
+                  <option value="in">إدخال / زيادة مخزنية (+)</option>
+                  <option value="out">إخراج / عجز مخزني (-)</option>
+                </select>
               </div>
               <div>
                 <label>الحساب المقابل</label>
-                <select id="adj-impact">
+                <select id="adj-impact" onchange="saveAdjustmentDraft()">
                   <option value="capital">رأس المال (رصيد افتتاحي أول المدة)</option>
                   <option value="expense">مصاريف / فروقات جرد</option>
                   <option value="revenue">إيرادات / زيادات جرد</option>
                 </select>
               </div>
             </div>
+
+            <!-- Add Adjustment Item Bar -->
+            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
+              <div class="mb-2">
+                <label>اختر المادة</label>
+                <input type="text" id="adj-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterAdjItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                <select id="adj-item" onchange="onAdjItemSelect()"></select>
+              </div>
+              <div class="grid grid-3 items-center">
+                <div>
+                  <label>الكمية</label>
+                  <input type="number" id="adj-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." />
+                </div>
+                <div>
+                  <label>تكلفة الوحدة ($ USD)</label>
+                  <input type="number" id="adj-cost" step="any" min="0" placeholder="0" />
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addAdjustmentLine()">+ إضافة للتسوية</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap mb-2 inv-desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:46px;text-align:center;">#</th>
+                    <th>المادة</th>
+                    <th>الكمية</th>
+                    <th>التكلفة ($)</th>
+                    <th>الإجمالي ($)</th>
+                    <th style="width:68px;text-align:center;">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="adj-lines-body">
+                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="adj-lines-mobile-body" class="inv-mobile-list mb-2"></div>
+
+            <div class="grid grid-2 mb-2">
+              <div class="stat-box">
+                <div class="stat-label">عدد المواد في التسوية</div>
+                <div class="stat-val num" id="adj-count">0</div>
+              </div>
+              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                <div class="stat-label" style="color:var(--primary-dark);">إجمالي قيمة التسوية ($ USD)</div>
+                <div class="stat-val num" style="color:var(--primary-dark);" id="adj-total-usd">$0.00</div>
+              </div>
+            </div>
+
             <div class="mb-2">
               <label>السبب / البيان (إلزامي)</label>
-              <input type="text" id="adj-reason" placeholder="مثال: رصيد افتتاحي 2026..." />
+              <input type="text" id="adj-reason" placeholder="مثال: رصيد افتتاحي 2026..." oninput="saveAdjustmentDraft()" />
             </div>
-            <button type="button" class="btn-primary" style="width:100%;" onclick="submitAdjustment()">⚖️ ترحيل التسوية المخزنية</button>
+            <button type="button" id="btn-post-adj" class="btn-primary" style="width:100%;" onclick="submitAdjustment()">⚖️ ترحيل التسوية المخزنية</button>
           </div>
         </div>
         </div>
@@ -2012,6 +2120,7 @@
     let invLines = [];
     let mfgInputs = [];
     let trfLines = [];
+    let adjLines = [];
     let currentPartyStatementRows = [];
 
     const fmt = (n, dec = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
@@ -2625,6 +2734,8 @@
       renderQueueBanner();
       await refreshAllData();
       restoreInvoiceDraft();
+      restoreTransferDraft();
+      restoreAdjustmentDraft();
       await syncOfflineQueue();
     }
 
@@ -3431,28 +3542,159 @@
       await refreshAllData();
     }
 
+    function filterTrfItems() {
+      const q = (document.getElementById('trf-item-search')?.value || '').trim().toLowerCase();
+      const valid = state.items.filter(i => i.is_active && (!q || i.name.toLowerCase().includes(q)));
+      document.getElementById('trf-item-select').innerHTML = valid.length
+        ? valid.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+        : `<option value="">لا توجد مواد مطابقة</option>`;
+    }
+
+    function getTrfDraftKey() {
+      return `pos_trf_draft_v1_${currentUser?.id || 'guest'}`;
+    }
+
+    function saveTransferDraft() {
+      const d = {
+        toBr: document.getElementById('trf-stock-to')?.value || '',
+        notes: document.getElementById('trf-stock-notes')?.value || '',
+        lines: trfLines
+      };
+      localStorage.setItem(getTrfDraftKey(), JSON.stringify(d));
+    }
+
+    function restoreTransferDraft() {
+      try {
+        const raw = localStorage.getItem(getTrfDraftKey());
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.lines)) {
+          trfLines = d.lines;
+          if (d.toBr && document.getElementById('trf-stock-to')) document.getElementById('trf-stock-to').value = d.toBr;
+          if (d.notes && document.getElementById('trf-stock-notes')) document.getElementById('trf-stock-notes').value = d.notes;
+          renderTransferLines();
+        }
+      } catch {}
+    }
+
+    async function discardStockTransferDraft() {
+      const hasAny = trfLines.length > 0 || Boolean(document.getElementById('trf-stock-notes')?.value?.trim());
+      if (!hasAny) { toast('قائمة التحويل فارغة بالفعل', 'info'); return; }
+      const ok = await uiConfirm('هل أنت متأكد من حذف كامل هذا التحويل والمسودة المرتبطة به؟', 'حذف التحويل', 'حذف');
+      if (!ok) return;
+      trfLines = [];
+      document.getElementById('trf-item-qty').value = '';
+      document.getElementById('trf-stock-notes').value = '';
+      localStorage.removeItem(getTrfDraftKey());
+      renderTransferLines();
+      toast('تم حذف كامل التحويل بنجاح', 'success');
+    }
+
     function addTransferLine() {
       const itemId = Number(document.getElementById('trf-item-select').value);
       const qty = Number(document.getElementById('trf-item-qty').value);
       const item = state.items.find(i => i.id === itemId);
       if (!item || qty <= 0) { toast('اختر مادة وكمية صحيحة', 'error'); return; }
       const ex = trfLines.find(x => x.item_id === itemId);
-      if (ex) ex.qty += qty;
+      if (ex) ex.qty = Number((ex.qty + qty).toFixed(4));
       else trfLines.push({ item_id: itemId, name: item.name, qty });
       document.getElementById('trf-item-qty').value = '';
       renderTransferLines();
+      saveTransferDraft();
+    }
+
+    function removeTransferLine(idx) {
+      trfLines.splice(idx, 1);
+      renderTransferLines();
+      saveTransferDraft();
     }
 
     function renderTransferLines() {
       const tbody = document.getElementById('trf-lines-body');
-      tbody.innerHTML = trfLines.length
-        ? trfLines.map((l, i) => `
-          <tr>
+      const mobileBox = document.getElementById('trf-lines-mobile-body');
+      if (!trfLines.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
+        if (mobileBox) mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة</div>`;
+      } else {
+        tbody.innerHTML = trfLines.map((l, i) => `
+          <tr style="${i % 2 === 1 ? 'background:#eef8f4;' : ''}">
+            <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${i + 1}</td>
             <td class="font-bold">${l.name}</td>
-            <td class="num">${fmt(l.qty, 3)}</td>
-            <td><button type="button" class="btn-danger btn-sm" onclick="trfLines.splice(${i},1);renderTransferLines()">حذف</button></td>
-          </tr>`).join('')
-        : `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
+            <td class="num font-bold">${fmt(l.qty, 4)}</td>
+            <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeTransferLine(${i})">حذف</button></td>
+          </tr>`).join('');
+
+        if (mobileBox) {
+          mobileBox.innerHTML = trfLines.map((l, i) => `
+            <div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;${i % 2 === 1 ? 'background:#eef8f4;' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-info num" style="min-width:26px;text-align:center;font-weight:800;">${i + 1}</span>
+                  <div>
+                    <div class="font-bold" style="font-size:14px;color:var(--secondary);">${l.name}</div>
+                    <div class="text-xs text-muted">الكمية: <strong class="num" style="color:#14532d;font-size:13px;">${fmt(l.qty, 4)}</strong></div>
+                  </div>
+                </div>
+                <button type="button" class="btn-danger btn-sm" style="min-height:32px;padding:4px 10px;" onclick="removeTransferLine(${i})">حذف</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    let activeDetailTransfer = null;
+    let activeDetailTrfLines = [];
+
+    function openTransferDetailModal(transferId) {
+      const t = state.transfers.find(x => x.id === transferId);
+      if (!t) return;
+      activeDetailTransfer = t;
+      const stLabel = (t.status === 'pending' || t.status === 'in_transit') ? 'بالطريق' : (t.status === 'accepted' ? 'مُستلم' : 'مرفوض');
+
+      document.getElementById('trfd-title').textContent = `تحويل مخزني #${t.doc_no || t.id}`;
+      document.getElementById('trfd-meta').textContent = `من: ${getBranchName(t.from_branch_id)} ← إلى: ${getBranchName(t.to_branch_id)} • ${stLabel} • ${(t.created_at || '').slice(0, 10)}`;
+      document.getElementById('trfd-search').value = '';
+
+      const notesBox = document.getElementById('trfd-notes-box');
+      if (t.notes || t.reject_reason) {
+        notesBox.textContent = [t.notes ? `ملاحظات: ${t.notes}` : '', t.reject_reason ? `سبب الرفض: ${t.reject_reason}` : ''].filter(Boolean).join(' | ');
+        notesBox.classList.remove('hidden');
+      } else {
+        notesBox.classList.add('hidden');
+      }
+
+      const items = t.transfer_items || [];
+      activeDetailTrfLines = items.map((li, idx) => ({
+        seq: idx + 1,
+        name: getItemName(li.item_id),
+        qty: Number(li.qty || 0)
+      }));
+
+      document.getElementById('trfd-count').textContent = activeDetailTrfLines.length;
+      document.getElementById('trfd-total-qty').textContent = fmt(activeDetailTrfLines.reduce((s, r) => s + r.qty, 0), 4);
+      filterTransferDetailLines();
+      document.getElementById('trf-detail-modal').classList.remove('hidden');
+    }
+
+    function filterTransferDetailLines() {
+      const tbody = document.getElementById('trfd-lines-body');
+      if (!tbody || !activeDetailTransfer) return;
+      const q = (document.getElementById('trfd-search')?.value || '').trim().toLowerCase();
+      const rows = activeDetailTrfLines.filter(r => !q || r.name.toLowerCase().includes(q) || String(r.seq) === q);
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr style="${idx % 2 === 1 ? 'background:#eef8f4;' : ''}">
+          <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${r.seq}</td>
+          <td class="font-bold" style="white-space:normal;">${r.name}</td>
+          <td class="num font-bold" style="color:#14532d;">${fmt(r.qty, 4)}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد بنود مطابقة</td></tr>`;
+    }
+
+    function closeTransferDetailModal() {
+      document.getElementById('trf-detail-modal').classList.add('hidden');
+      activeDetailTransfer = null;
+      activeDetailTrfLines = [];
     }
 
     async function submitStockTransfer() {
@@ -3460,6 +3702,9 @@
       const toBr = Number(document.getElementById('trf-stock-to').value);
       if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس المستودع', 'error'); return; }
       if (!trfLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
+
+      const btn = document.getElementById('btn-post-trf');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الإرسال...'; }
 
       const { error } = await sb.rpc('rpc_send_transfer', {
         p_from_branch_id: fromBr,
@@ -3470,11 +3715,14 @@
         p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
         p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty }))
       });
+
+      if (btn) { btn.disabled = false; btn.textContent = '🚚 إرسال البضاعة'; }
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
 
       toast('تم إرسال البضاعة وهي بانتظار استلام المستودع المقابل', 'success');
       trfLines = [];
       document.getElementById('trf-stock-notes').value = '';
+      localStorage.removeItem(getTrfDraftKey());
       renderTransferLines();
       await refreshAllData();
     }
@@ -3583,24 +3831,199 @@
     // =========================================================================
     // 5. OTHER ADMIN SETUP & REPORTS
     // =========================================================================
-    async function submitAdjustment() {
-      const qty = Number(document.getElementById('adj-qty').value);
-      const reason = document.getElementById('adj-reason').value.trim();
-      if (!qty || qty <= 0 || !reason) { toast('يرجى إدخال الكمية وسبب التسوية', 'error'); return; }
+    function filterAdjItems() {
+      const q = (document.getElementById('adj-item-search')?.value || '').trim().toLowerCase();
+      const valid = state.items.filter(i => i.is_active && (!q || i.name.toLowerCase().includes(q)));
+      document.getElementById('adj-item').innerHTML = valid.length
+        ? valid.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+        : `<option value="">لا توجد مواد مطابقة</option>`;
+      onAdjItemSelect();
+    }
 
-      const { error } = await sb.rpc('rpc_post_stock_adjustment', {
-        p_branch_id: Number(document.getElementById('adj-branch').value),
-        p_item_id: Number(document.getElementById('adj-item').value),
-        p_adj_type: document.getElementById('adj-type').value,
-        p_qty: qty,
-        p_cost_usd: Number(document.getElementById('adj-cost').value || 0),
-        p_impact_target: document.getElementById('adj-impact').value,
-        p_reason: reason
-      });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم ترحيل التسوية المخزنية بنجاح', 'success');
+    function onAdjItemSelect() {
+      const itemId = Number(document.getElementById('adj-item')?.value);
+      const item = state.items.find(i => i.id === itemId);
+      const costEl = document.getElementById('adj-cost');
+      if (costEl && item) {
+        costEl.value = item.avg_cost_usd ? Number(item.avg_cost_usd) : '';
+      }
+    }
+
+    function getAdjDraftKey() {
+      return `pos_adj_draft_v1_${currentUser?.id || 'guest'}`;
+    }
+
+    function saveAdjustmentDraft() {
+      const d = {
+        branchId: document.getElementById('adj-branch')?.value || '',
+        adjType: document.getElementById('adj-type')?.value || 'in',
+        impact: document.getElementById('adj-impact')?.value || 'capital',
+        reason: document.getElementById('adj-reason')?.value || '',
+        lines: adjLines
+      };
+      localStorage.setItem(getAdjDraftKey(), JSON.stringify(d));
+    }
+
+    function restoreAdjustmentDraft() {
+      try {
+        const raw = localStorage.getItem(getAdjDraftKey());
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.lines)) {
+          adjLines = d.lines;
+          if (d.branchId && document.getElementById('adj-branch')) document.getElementById('adj-branch').value = d.branchId;
+          if (d.adjType && document.getElementById('adj-type')) document.getElementById('adj-type').value = d.adjType;
+          if (d.impact && document.getElementById('adj-impact')) document.getElementById('adj-impact').value = d.impact;
+          if (d.reason && document.getElementById('adj-reason')) document.getElementById('adj-reason').value = d.reason;
+          renderAdjustmentLines();
+        }
+      } catch {}
+    }
+
+    async function discardAdjustmentDraft() {
+      const hasAny = adjLines.length > 0 || Boolean(document.getElementById('adj-reason')?.value?.trim());
+      if (!hasAny) { toast('قائمة التسوية فارغة بالفعل', 'info'); return; }
+      const ok = await uiConfirm('هل أنت متأكد من حذف كامل هذه التسوية والمسودة المرتبطة بها؟', 'حذف التسوية', 'حذف');
+      if (!ok) return;
+      adjLines = [];
       document.getElementById('adj-qty').value = '';
+      document.getElementById('adj-cost').value = '';
       document.getElementById('adj-reason').value = '';
+      localStorage.removeItem(getAdjDraftKey());
+      renderAdjustmentLines();
+      toast('تم حذف كامل التسوية بنجاح', 'success');
+    }
+
+    function addAdjustmentLine() {
+      const itemId = Number(document.getElementById('adj-item').value);
+      const qty = Number(document.getElementById('adj-qty').value);
+      const costUsd = Number(document.getElementById('adj-cost').value || 0);
+      const item = state.items.find(i => i.id === itemId);
+      if (!item || qty <= 0 || costUsd < 0) {
+        toast('اختر مادة وأدخل كمية وتكلفة صحيحة', 'error');
+        return;
+      }
+      const ex = adjLines.find(x => x.item_id === itemId && x.cost_usd === costUsd);
+      if (ex) ex.qty = Number((ex.qty + qty).toFixed(4));
+      else adjLines.push({ item_id: itemId, name: item.name, qty, cost_usd: costUsd });
+
+      document.getElementById('adj-qty').value = '';
+      renderAdjustmentLines();
+      saveAdjustmentDraft();
+    }
+
+    function removeAdjustmentLine(idx) {
+      adjLines.splice(idx, 1);
+      renderAdjustmentLines();
+      saveAdjustmentDraft();
+    }
+
+    function renderAdjustmentLines() {
+      const tbody = document.getElementById('adj-lines-body');
+      const mobileBox = document.getElementById('adj-lines-mobile-body');
+      const countEl = document.getElementById('adj-count');
+      const totalEl = document.getElementById('adj-total-usd');
+
+      const totalUsd = adjLines.reduce((s, l) => s + (l.qty * l.cost_usd), 0);
+      if (countEl) countEl.textContent = adjLines.length;
+      if (totalEl) totalEl.textContent = `$${fmt(totalUsd, 2)}`;
+
+      if (!adjLines.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
+        if (mobileBox) mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة بعد</div>`;
+      } else {
+        tbody.innerHTML = adjLines.map((l, i) => `
+          <tr style="${i % 2 === 1 ? 'background:#eef8f4;' : ''}">
+            <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${i + 1}</td>
+            <td class="font-bold">${l.name}</td>
+            <td class="num">${fmt(l.qty, 4)}</td>
+            <td class="num">$${fmt(l.cost_usd, 4)}</td>
+            <td class="num font-bold" style="color:#14532d;">$${fmt(l.qty * l.cost_usd, 2)}</td>
+            <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeAdjustmentLine(${i})">حذف</button></td>
+          </tr>`).join('');
+
+        if (mobileBox) {
+          mobileBox.innerHTML = adjLines.map((l, i) => `
+            <div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;${i % 2 === 1 ? 'background:#eef8f4;' : ''}">
+              <div class="inv-line-top" style="padding-bottom:6px;margin-bottom:6px;">
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-info num" style="min-width:26px;text-align:center;font-weight:800;">${i + 1}</span>
+                  <span class="font-bold" style="font-size:14.5px;color:var(--secondary);">${l.name}</span>
+                </div>
+                <button type="button" class="btn-danger btn-sm" style="min-height:32px;padding:4px 10px;" onclick="removeAdjustmentLine(${i})">حذف</button>
+              </div>
+              <div class="inv-line-grid" style="gap:6px;">
+                <div class="stat-box" style="padding:5px 4px;">
+                  <div class="inv-line-cell-lbl">الكمية</div>
+                  <div class="inv-line-cell-val num" style="font-size:13.5px;">${fmt(l.qty, 4)}</div>
+                </div>
+                <div class="stat-box" style="padding:5px 4px;">
+                  <div class="inv-line-cell-lbl">التكلفة ($)</div>
+                  <div class="inv-line-cell-val num" style="font-size:13.5px;">$${fmt(l.cost_usd, 4)}</div>
+                </div>
+                <div class="stat-box" style="padding:5px 4px;background:#dcfce7;border-color:#bbf7d0;">
+                  <div class="inv-line-cell-lbl" style="color:#166534;">الإجمالي ($)</div>
+                  <div class="inv-line-cell-val num" style="font-size:13.5px;color:#14532d;">$${fmt(l.qty * l.cost_usd, 2)}</div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    async function submitAdjustment() {
+      const reason = document.getElementById('adj-reason').value.trim();
+      if (!reason) { toast('يرجى إدخال سبب التسوية / البيان', 'error'); return; }
+
+      // Support single-entry convenience if user typed qty directly without clicking "+ إضافة للتسوية"
+      if (!adjLines.length) {
+        const directQty = Number(document.getElementById('adj-qty').value || 0);
+        if (directQty > 0) addAdjustmentLine();
+      }
+      if (!adjLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
+
+      const branchId = Number(document.getElementById('adj-branch').value);
+      const adjType = document.getElementById('adj-type').value;
+      const impactTarget = document.getElementById('adj-impact').value;
+      const btn = document.getElementById('btn-post-adj');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري ترحيل المواد...'; }
+
+      let postedCount = 0;
+      const failedLines = [];
+
+      for (const line of adjLines) {
+        const { error } = await sb.rpc('rpc_post_stock_adjustment', {
+          p_branch_id: branchId,
+          p_item_id: line.item_id,
+          p_adj_type: adjType,
+          p_qty: line.qty,
+          p_cost_usd: line.cost_usd,
+          p_impact_target: impactTarget,
+          p_reason: reason
+        });
+        if (error) {
+          failedLines.push(line);
+          toast(`خطأ في مادة (${line.name}): ${error.message}`, 'error');
+        } else {
+          postedCount++;
+        }
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = '⚖️ ترحيل التسوية المخزنية'; }
+
+      adjLines = failedLines;
+      if (!failedLines.length) {
+        document.getElementById('adj-qty').value = '';
+        document.getElementById('adj-reason').value = '';
+        localStorage.removeItem(getAdjDraftKey());
+        toast(`تم ترحيل التسوية المخزنية (${postedCount} مواد) بنجاح!`, 'success');
+      } else {
+        saveAdjustmentDraft();
+        if (postedCount > 0) toast(`تم ترحيل ${postedCount} مواد وبقيت ${failedLines.length} مواد لم تُرحّل`, 'info');
+      }
+
+      renderAdjustmentLines();
       await refreshAllData();
     }
 
@@ -4236,16 +4659,31 @@
         const canResolve = isPending && (isAdmin || t.to_branch_id === userProfile.branch_id);
         const detail = isCash ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 2)} ${t.currency}` : `${(t.transfer_items || []).length} أصناف`;
         const stBadge = isPending ? '<span class="badge badge-warning">بالطريق</span>' : (t.status === 'accepted' ? '<span class="badge badge-success">مُستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
+        const actionsHtml = canResolve
+          ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'accept')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'reject')">رفض</button></div>`
+          : '-';
+        if (isCash) {
+          return `
+            <tr>
+              <td class="num font-bold">#${t.doc_no || t.id}</td>
+              <td>${getBranchName(t.from_branch_id)}</td>
+              <td>${getBranchName(t.to_branch_id)}</td>
+              <td class="font-bold">${detail}</td>
+              <td>${stBadge}</td>
+              <td>${actionsHtml}</td>
+            </tr>`;
+        }
         return `
-          <tr>
+          <tr style="cursor:pointer;" onclick="openTransferDetailModal(${t.id})">
             <td class="num font-bold">#${t.doc_no || t.id}</td>
             <td>${getBranchName(t.from_branch_id)}</td>
             <td>${getBranchName(t.to_branch_id)}</td>
             <td class="font-bold">${detail}</td>
             <td>${stBadge}</td>
-            <td>${canResolve ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="resolveTransfer(${t.id}, 'accept')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="resolveTransfer(${t.id}, 'reject')">رفض</button></div>` : '-'}</td>
+            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">👁️ عرض</button></td>
+            <td>${actionsHtml}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
+      }).join('') || `<tr><td colspan="${isCash ? 6 : 7}" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
       document.getElementById('cash-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'cash'), true);
       document.getElementById('stock-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'stock'), false);
