@@ -1775,18 +1775,22 @@
 
 
         <div class="card" style="border:1.5px solid #0f766e;">
-          <div class="card-title"><span>🛒 إضافة مستخدم لقسم المشتريات (يرتبط تلقائياً بصندوق المشتريات)</span></div>
-          <div class="grid grid-2 mb-2">
+          <div class="card-title"><span>🛒 إضافة مستخدم لقسم المشتريات (يُفتح له صندوق عهدة مستقل تلقائياً)</span></div>
+          <div class="grid grid-3 mb-2">
             <div>
-              <label>اسم المستخدم لقسم المشتريات (بدون مسافات)</label>
-              <input type="text" id="purch-username" dir="ltr" placeholder="مثال: buyer1" />
+              <label>اسم الموظف / صندوق المشتريات</label>
+              <input type="text" id="purch-box-name" placeholder="مثال: مشتريات - أحمد" />
+            </div>
+            <div>
+              <label>اسم المستخدم للدخول (بدون مسافات)</label>
+              <input type="text" id="purch-username" dir="ltr" placeholder="مثال: purch1@pos.com" />
             </div>
             <div>
               <label>كلمة المرور (6 أحرف على الأقل)</label>
               <input type="text" id="purch-password" dir="ltr" placeholder="مثال: 123456" />
             </div>
           </div>
-          <button type="button" id="btn-create-purch-user" class="btn-secondary" style="width:100%;" onclick="createPurchasingUser()">🛒 إنشاء حساب قسم المشتريات</button>
+          <button type="button" id="btn-create-purch-user" class="btn-secondary" style="width:100%;" onclick="createPurchasingUser()">🛒 إنشاء حساب وصندوق مشتريات مستقل</button>
         </div>
 
         <!-- Edit Existing Branch Card -->
@@ -1815,7 +1819,7 @@
 
         <div class="card">
           <div class="card-title">
-            <span>الفروع وأرصدة الصناديق وإدارة الحسابات</span>
+            <span>🏪 الفروع ومستخدمو نقاط البيع</span>
             <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('branches')">📥 تصدير Excel</button>
           </div>
           <div class="table-wrap">
@@ -1831,6 +1835,27 @@
                 </tr>
               </thead>
               <tbody id="branches-list-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="border:1.5px solid #0f766e;">
+          <div class="card-title">
+            <span>🛒 مستخدمو قسم المشتريات وصناديق العهدة</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرمز</th>
+                  <th>اسم الصندوق / الموظف</th>
+                  <th>اسم المستخدم</th>
+                  <th>عهدة الليرة (SYP)</th>
+                  <th>عهدة الدولار (USD)</th>
+                  <th>التعديل وكلمة المرور</th>
+                </tr>
+              </thead>
+              <tbody id="purchasing-list-body"></tbody>
             </table>
           </div>
         </div>
@@ -2936,7 +2961,7 @@
       const isPurch = role === 'purchasing';
       document.getElementById('hdr-user').textContent = isAdmin
         ? `المحاسب الرئيسي`
-        : (isPurch ? `قسم المشتريات` : `${getBranchName(userProfile.branch_id)}`);
+        : (isPurch ? `${getBranchName(userProfile.branch_id)}` : `${getBranchName(userProfile.branch_id)}`);
 
       const targetBr = isAdmin ? null : userProfile.branch_id;
       const cbs = targetBr ? state.cashboxes.filter(c => c.branch_id === targetBr) : state.cashboxes;
@@ -2947,7 +2972,7 @@
       document.getElementById('hdr-cash-usd').textContent = `$${fmt(sumUsd, 2)}`;
       document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
 
-      const realWarehouses = state.branches.filter(b => (b.code || '').toUpperCase() !== 'PURCH');
+      const realWarehouses = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
       const brOpts = state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
       const whOpts = (realWarehouses.length ? realWarehouses : state.branches).map(b => `<option value="${b.id}">${b.name}</option>`).join('');
 
@@ -3931,28 +3956,31 @@
 
 
     async function createPurchasingUser() {
+      const boxName = document.getElementById('purch-box-name').value.trim();
       const username = document.getElementById('purch-username').value.trim();
       const password = document.getElementById('purch-password').value.trim();
-      if (!username || password.length < 6) {
-        toast('يرجى إدخال اسم مستخدم وكلمة مرور من 6 أحرف على الأقل', 'error');
+      if (!boxName || !username || password.length < 6) {
+        toast('يرجى إدخال اسم الصندوق/الموظف واسم المستخدم وكلمة مرور من 6 أحرف على الأقل', 'error');
         return;
       }
       const btn = document.getElementById('btn-create-purch-user');
       btn.disabled = true;
-      btn.textContent = 'جاري إنشاء الحساب...';
+      btn.textContent = 'جاري إنشاء الحساب والصندوق المستقل...';
 
       const { error } = await sb.rpc('rpc_create_purchasing_user', {
+        p_box_name: boxName,
         p_username: username,
         p_password: password
       });
 
       btn.disabled = false;
-      btn.textContent = '🛒 إنشاء حساب قسم المشتريات';
+      btn.textContent = '🛒 إنشاء حساب وصندوق مشتريات مستقل';
       if (error) {
         toast('تعذر إنشاء حساب المشتريات: ' + error.message, 'error');
         return;
       }
-      toast(`تم إنشاء حساب قسم المشتريات (${username}) وربطه بصندوق المشتريات بنجاح!`, 'success');
+      toast(`تم إنشاء "${boxName}" وحساب الدخول (${username}) بصندوق مستقل بنجاح!`, 'success');
+      document.getElementById('purch-box-name').value = '';
       document.getElementById('purch-username').value = '';
       document.getElementById('purch-password').value = '';
       await refreshAllData();
@@ -4727,7 +4755,7 @@
         }
         return true;
       });
-      const realWhs = state.branches.filter(b => (b.code || '').toUpperCase() !== 'PURCH');
+      const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
       document.getElementById('items-list-body').innerHTML = filtered.map(it => {
         const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
         const prices = getItemEffectivePrices(it);
@@ -4876,8 +4904,8 @@
       renderItemsTable();
       renderPartiesTable();
 
-      // Branches & Account Management
-      document.getElementById('branches-list-body').innerHTML = state.branches.map(b => {
+      // Branches (POS) & Purchasing Accounts Management — Separated into 2 clean tables
+      const renderAccountRow = (b) => {
         const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
         const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
@@ -4892,7 +4920,19 @@
               <button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">✏️ تعديل / حساب</button>
             </td>
           </tr>`;
-      }).join('');
+      };
+
+      const posBranches = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
+      const purchBranches = state.branches.filter(b => (b.code || '').toUpperCase().startsWith('PURCH'));
+
+      document.getElementById('branches-list-body').innerHTML = posBranches.map(renderAccountRow).join('')
+        || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فروع نقاط بيع مضافة بعد</td></tr>`;
+
+      const purchListEl = document.getElementById('purchasing-list-body');
+      if (purchListEl) {
+        purchListEl.innerHTML = purchBranches.map(renderAccountRow).join('')
+          || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا يوجد مستخدمو مشتريات مضافون بعد</td></tr>`;
+      }
 
       document.getElementById('cat-list').innerHTML = state.categories.map(c => `<span class="badge badge-gray">${c.name}</span>`).join('');
       document.getElementById('unit-list').innerHTML = state.units.map(u => `<span class="badge badge-gray">${u.name}</span>`).join('');
