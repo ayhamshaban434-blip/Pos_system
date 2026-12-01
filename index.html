@@ -1477,7 +1477,7 @@
         <!-- Sub-panel: Manufacturing -->
         <div id="wh-mfg" class="sub-panel hidden">
           <div class="card">
-            <div class="card-title"><span>سند تصنيع جديد (إنتاج مادة تامة من مواد أولية)</span></div>
+            <div class="card-title"><span>سند تصنيع جديد (إنتاج مادة من مواد أولية وتجارية ونصف مُصنّعة)</span></div>
             <div id="mfg-admin-notice" class="hidden" style="background:var(--warning-bg);color:var(--warning);padding:10px;border-radius:8px;margin-bottom:12px;font-weight:700;">
               تنفيذ سندات التصنيع يتم من حسابات الفروع. يمكنك هنا مراجعة وتدقيق كافة السندات وتصديرها.
             </div>
@@ -1489,7 +1489,7 @@
                 </div>
                 <div>
                   <label>المنتج المُصنّع</label>
-                  <select id="mfg-output-item" onchange="recalcMfgCost()"></select>
+                  <select id="mfg-output-item" onchange="onMfgOutputChange()"></select>
                 </div>
                 <div>
                   <label>الكمية المُنتجة</label>
@@ -1498,18 +1498,19 @@
               </div>
 
               <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-                <div class="font-bold text-sm mb-2">المواد الأولية ومواد التغليف المسحوبة</div>
-                <div class="grid grid-3 items-center">
-                  <div style="grid-column: span 2;">
-                    <label>اختر مادة أولية / تغليف</label>
-                    <select id="mfg-in-item" onchange="onMfgInSelect()"></select>
-                  </div>
+                <div class="font-bold text-sm mb-2">المواد المسحوبة للتصنيع (أولية • تجارية • نصف مُصنّعة)</div>
+                <div class="mb-2">
+                  <label>اختر المادة المسحوبة</label>
+                  <input type="text" id="mfg-in-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterMfgInputItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                  <select id="mfg-in-item" onchange="onMfgInSelect()"></select>
+                </div>
+                <div class="grid grid-2 items-center">
                   <div>
                     <label>الكمية <span id="mfg-in-stock-hint" class="text-xs text-muted"></span></label>
-                    <div class="flex gap-1">
-                      <input type="number" id="mfg-in-qty" step="any" min="0.0001" placeholder="الكمية" />
-                      <button type="button" class="btn-primary btn-sm" onclick="addMfgInputLine()">+ إضافة</button>
-                    </div>
+                    <input type="number" id="mfg-in-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." />
+                  </div>
+                  <div style="display:flex;align-items:flex-end;">
+                    <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addMfgInputLine()">+ إضافة للتصنيع</button>
                   </div>
                 </div>
               </div>
@@ -1527,7 +1528,7 @@
                     </tr>
                   </thead>
                   <tbody id="mfg-inputs-body">
-                    <tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد الأولية المستهلكة</td></tr>
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3014,14 +3015,10 @@
       document.getElementById('trf-item-select').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 
       const mfgOut = allActiveItems.filter(i => i.item_type === 'manufactured');
-      const mfgIn = allActiveItems.filter(i => i.item_type === 'raw');
       document.getElementById('mfg-output-item').innerHTML = mfgOut.length
         ? mfgOut.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
         : `<option value="">لا توجد منتجات مصنّعة</option>`;
-      document.getElementById('mfg-in-item').innerHTML = mfgIn.length
-        ? mfgIn.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
-        : `<option value="">لا توجد مواد أولية</option>`;
-      onMfgInSelect();
+      filterMfgInputItems();
 
       const repParties = state.parties.filter(p => {
         if (isAdmin) return true;
@@ -3632,6 +3629,28 @@
     // =========================================================================
     // 3. WAREHOUSE, MANUFACTURING & STOCK TRANSFERS
     // =========================================================================
+    function filterMfgInputItems() {
+      const sel = document.getElementById('mfg-in-item');
+      if (!sel) return;
+      const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const q = (document.getElementById('mfg-in-search')?.value || '').trim().toLowerCase();
+      const typeOrder = { raw: 1, commercial: 2, manufactured: 3 };
+      const typeTags = { raw: 'أولية', commercial: 'تجارية', manufactured: 'مُصنّع' };
+      const valid = state.items
+        .filter(i => i.is_active && i.id !== outId && (!q || i.name.toLowerCase().includes(q)))
+        .sort((a, b) => (typeOrder[a.item_type] || 9) - (typeOrder[b.item_type] || 9) || a.name.localeCompare(b.name, 'ar'));
+
+      sel.innerHTML = valid.length
+        ? valid.map(i => `<option value="${i.id}">${i.name} [${typeTags[i.item_type] || i.item_type}]</option>`).join('')
+        : `<option value="">لا توجد مواد مطابقة</option>`;
+      onMfgInSelect();
+    }
+
+    function onMfgOutputChange() {
+      filterMfgInputItems();
+      recalcMfgCost();
+    }
+
     function onMfgInSelect() {
       const itemId = Number(document.getElementById('mfg-in-item').value);
       const brId = userProfile?.branch_id;
@@ -3640,13 +3659,15 @@
     }
 
     function addMfgInputLine() {
+      const outId = Number(document.getElementById('mfg-output-item').value);
       const itemId = Number(document.getElementById('mfg-in-item').value);
       const qty = Number(document.getElementById('mfg-in-qty').value);
       const item = state.items.find(i => i.id === itemId);
-      if (!item || qty <= 0) { toast('اختر مادة أولية وكمية صحيحة', 'error'); return; }
+      if (!item || qty <= 0) { toast('اختر مادة وكمية صحيحة', 'error'); return; }
+      if (itemId === outId) { toast('لا يمكن سحب نفس المنتج المُصنّع كمادة داخلة في تصنيعه', 'error'); return; }
 
       const ex = mfgInputs.find(x => x.item_id === itemId);
-      if (ex) ex.qty += qty;
+      if (ex) ex.qty = Number((ex.qty + qty).toFixed(4));
       else mfgInputs.push({ item_id: itemId, name: item.name, qty, unit_cost_usd: Number(item.avg_cost_usd || 0) });
 
       document.getElementById('mfg-in-qty').value = '';
@@ -3657,7 +3678,7 @@
       const tbody = document.getElementById('mfg-inputs-body');
       const brId = userProfile?.branch_id;
       if (!mfgInputs.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد الأولية المستهلكة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
       } else {
         tbody.innerHTML = mfgInputs.map((l, idx) => `
           <tr>
@@ -3689,7 +3710,11 @@
       const outputItemId = Number(document.getElementById('mfg-output-item').value);
       const outputQty = Number(document.getElementById('mfg-output-qty').value);
       if (!docDate || !outputItemId || outputQty <= 0 || !mfgInputs.length) {
-        toast('أكمل بيانات المنتج والمواد الأولية قبل الترحيل', 'error');
+        toast('أكمل بيانات المنتج والمواد المسحوبة قبل الترحيل', 'error');
+        return;
+      }
+      if (mfgInputs.some(l => l.item_id === outputItemId)) {
+        toast('لا يمكن أن يحتوي سند التصنيع على نفس المنتج النهائي ضمن المدخلات', 'error');
         return;
       }
 
