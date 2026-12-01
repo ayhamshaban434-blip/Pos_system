@@ -3961,7 +3961,7 @@
     function openEditBranch(branchId) {
       const b = state.branches.find(x => x.id === branchId);
       if (!b) return;
-      const prof = state.profiles.find(p => p.branch_id === b.id && p.role === 'branch');
+      const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
       document.getElementById('edit-branch-id').value = b.id;
       document.getElementById('edit-branch-name').value = b.name;
       document.getElementById('edit-branch-username').value = prof ? prof.username : '';
@@ -4880,7 +4880,7 @@
       document.getElementById('branches-list-body').innerHTML = state.branches.map(b => {
         const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
-        const prof = state.profiles.find(p => p.branch_id === b.id && p.role === 'branch');
+        const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
         return `
           <tr>
             <td class="num text-xs text-muted">${b.code || '-'}</td>
