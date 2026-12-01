@@ -46,7 +46,7 @@
       color: var(--text);
       font-size: 15px;
       line-height: 1.5;
-      padding-bottom: 48px;
+      padding-bottom: 86px;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -334,7 +334,7 @@
     /* Toast Notification */
     #toast-container {
       position: fixed;
-      bottom: 18px;
+      bottom: 78px;
       left: 16px;
       right: 16px;
       max-width: 480px;
@@ -361,6 +361,60 @@
     @keyframes slideUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .login-box { max-width: 440px; margin: 28px auto; padding: 24px; }
+
+    /* Bottom Navigation Bar (Inspired by mobile bottom bar, adapted to green theme) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 -4px 16px rgba(15, 41, 38, 0.18);
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .bnav-btn {
+      background: transparent;
+      color: rgba(242, 250, 247, 0.82);
+      border: none;
+      border-radius: 10px;
+      min-height: 54px;
+      padding: 4px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      transition: 0.15s ease;
+    }
+    .bnav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .bnav-btn.active {
+      background: #f2faf7;
+      color: #0f766e;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .bnav-ico {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -572,7 +626,6 @@
       ========================================================== -->
       <div id="sub-screen-bar" class="sub-topbar hidden">
         <div class="sub-title" id="sub-screen-title">القسم</div>
-        <button type="button" class="btn-secondary btn-sm" onclick="goHome()">🏠 الرئيسية</button>
       </div>
 
       <!-- =========================================================
@@ -630,7 +683,7 @@
               <span id="inv-active-form-title">فاتورة</span>
               <div class="flex items-center gap-2">
                 <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
-                <button type="button" class="btn-outline btn-sm" onclick="backToInvoiceTypeMenu()">↩️ تغيير النوع</button>
+
               </div>
             </div>
 
@@ -1602,6 +1655,42 @@
       </section>
 
     </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="التنقل السريع">
+      <div class="bottom-nav-inner">
+        <button type="button" class="bnav-btn active" id="bnav-home" onclick="renderHomeUI()">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3L21 10.5V20C21 20.6 20.6 21 20 21H15V15H9V21H4C3.4 21 3 20.6 3 20V10.5Z"/>
+          </svg>
+          <span>الرئيسية</span>
+        </button>
+
+        <button type="button" class="bnav-btn" id="bnav-invoices" onclick="openSection('sec-invoices', 'الفواتير')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3H18V21L15 19L12 21L9 19L6 21V3Z"/>
+            <path d="M9 8H15M9 12H15"/>
+          </svg>
+          <span>الفواتير</span>
+        </button>
+
+        <button type="button" class="bnav-btn" id="bnav-cashbox" onclick="openSection('sec-cashbox', 'الصندوق والسندات')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="6" width="19" height="13" rx="3"/>
+            <path d="M16 12.5H21.5M18.5 10.5V14.5"/>
+          </svg>
+          <span>الصندوق</span>
+        </button>
+
+        <button type="button" class="bnav-btn" id="bnav-warehouse" onclick="openSection('sec-warehouse', 'المخزن والتصنيع')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+            <path d="M4.5 8L12 12L19.5 8M12 12V20.5"/>
+          </svg>
+          <span>المخزن</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <script>
@@ -1759,10 +1848,17 @@
     // =========================================================================
     // NAVIGATION & MOBILE BACK BUTTON HANDLER (HOME GRID <-> SUB-SCREENS)
     // =========================================================================
+    function setActiveBottomNav(key) {
+      document.querySelectorAll('.bnav-btn').forEach(btn => btn.classList.remove('active'));
+      const target = document.getElementById('bnav-' + key);
+      if (target) target.classList.add('active');
+    }
+
     function renderHomeUI() {
       document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('sub-screen-bar').classList.add('hidden');
       document.getElementById('home-dashboard').classList.remove('hidden');
+      setActiveBottomNav('home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1771,6 +1867,12 @@
       document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('sub-screen-bar').classList.remove('hidden');
       document.getElementById('sub-screen-title').textContent = titleText;
+      const navMap = {
+        'sec-invoices': 'invoices',
+        'sec-cashbox': 'cashbox',
+        'sec-warehouse': 'warehouse'
+      };
+      setActiveBottomNav(navMap[secId] || 'home');
       if (secId === 'sec-invoices') {
         document.getElementById('inv-type').value = '';
         document.getElementById('inv-type-menu').classList.remove('hidden');
