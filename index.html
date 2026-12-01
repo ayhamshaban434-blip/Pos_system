@@ -998,14 +998,195 @@
             <div class="tile-sub">الأرباح • المبيعات • التصدير الشامل</div>
           </button>
 
+          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'فتح بطاقات')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="9" width="21" height="14" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+      <rect x="20" y="25" width="21" height="14" rx="3" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.6"/>
+      <path d="M12 16H23M25 32H36" stroke="#115e59" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">فتح بطاقات</div>
+            <div class="tile-sub">بطاقات المواد • الأصناف • وحدات القياس</div>
+          </button>
+
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات والشجرة')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.6" stroke-linejoin="round"/>
       <circle cx="24" cy="23.5" r="5.5" stroke="#15803d" stroke-width="2.8"/>
     </svg></div>
             <div class="tile-title">الإعدادات والشجرة</div>
-            <div class="tile-sub">سعر الصرف • التصنيفات • الإقفال</div>
+            <div class="tile-sub">سعر الصرف • الحسابات • الإقفال</div>
           </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION CARDS HUB (فتح بطاقات: مواد • أصناف • وحدات قياس)
+      ========================================================== -->
+      <section id="sec-cards" class="sec-panel hidden">
+        <div id="cards-hub-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-items', 'بطاقات المواد')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="#115e59" stroke-width="2.8" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">بطاقات المواد</div>
+            <div class="tile-sub">إضافة وتعديل وتسعير المواد</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-categories', 'بطاقات الأصناف')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="8" y="10" width="14" height="12" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+      <rect x="26" y="10" width="14" height="12" rx="3" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.6"/>
+      <rect x="8" y="26" width="14" height="12" rx="3" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.6"/>
+      <rect x="26" y="26" width="14" height="12" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+    </svg></div>
+            <div class="tile-title">بطاقات الأصناف</div>
+            <div class="tile-sub">إدارة تصنيفات المواد والأصناف</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-units', 'وحدات القياس')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="15" width="34" height="18" rx="4" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.8"/>
+      <path d="M14 15V22M21 15V20M27 15V22M34 15V20" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">وحدات القياس</div>
+            <div class="tile-sub">إضافة وحدات القياس المعتمدة</div>
+          </button>
+        </div>
+
+        <div id="cards-detail-wrap" class="hidden">
+          <div class="sub-topbar" style="background:#eaf5f1;">
+            <div class="sub-title" id="cards-detail-title">البطاقة</div>
+            <button type="button" class="btn-outline btn-sm" onclick="backToCardsHubMenu()">↩️ قوائم البطاقات</button>
+          </div>
+
+          <!-- Sub-panel 1: بطاقات المواد -->
+          <div id="card-sub-items" class="card-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
+              <input type="hidden" id="item-edit-id" />
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>اسم المادة</label>
+                  <input type="text" id="item-name" placeholder="اسم المادة..." />
+                </div>
+                <div>
+                  <label>نوع المادة</label>
+                  <select id="item-type" onchange="onItemTypeFormChange()">
+                    <option value="commercial">مادة تجارية (بيع وشراء)</option>
+                    <option value="raw">مادة أولية / تغليف (شراء وتصنيع)</option>
+                    <option value="manufactured">منتج مُصنّع (إنتاج وبيع)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الصنف / التصنيف</label>
+                  <select id="item-category"></select>
+                </div>
+              </div>
+              <div class="grid grid-4 mb-2">
+                <div>
+                  <label>وحدة القياس</label>
+                  <select id="item-unit"></select>
+                </div>
+                <div>
+                  <label>عملة تسعير المبيع</label>
+                  <select id="item-price-curr" onchange="onItemPriceCurrChange()">
+                    <option value="USD">دولار (يتغير تلقائياً مع الصرف)</option>
+                    <option value="SYP">ليرة سورية (سعر ثابت يدوياً)</option>
+                  </select>
+                </div>
+                <div id="item-price-usd-wrap">
+                  <label>سعر المبيع ($ USD)</label>
+                  <input type="number" id="item-sale-price" step="any" min="0" placeholder="0" />
+                </div>
+                <div id="item-price-syp-wrap" class="hidden">
+                  <label>سعر المبيع الثابت (ل.س SYP)</label>
+                  <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" />
+                </div>
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>تقبل الكسور؟</label>
+                  <select id="item-decimals">
+                    <option value="false">لا (قطع صحيحة)</option>
+                    <option value="true">نعم (أوزان وكسور)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الحالة</label>
+                  <select id="item-active">
+                    <option value="true">فعّالة</option>
+                    <option value="false">موقوفة</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" class="btn-primary" onclick="saveItem()">💾 حفظ بطاقة المادة</button>
+                <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>قائمة بطاقات المواد المسجلة</span></div>
+              <div class="mb-2">
+                <input type="text" id="cards-items-search" placeholder="🔍 ابحث عن بطاقة مادة بالاسم أو الصنف..." oninput="renderCardsItemsCatalog()" />
+              </div>
+              <div class="table-wrap rec-desktop-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المادة</th>
+                      <th>النوع</th>
+                      <th>الصنف</th>
+                      <th>الوحدة</th>
+                      <th>التسعير</th>
+                      <th>سعر البيع ($)</th>
+                      <th>سعر البيع (ل.س)</th>
+                      <th>تعديل</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cards-items-body"></tbody>
+                </table>
+              </div>
+              <div id="cards-items-mobile-list" class="rec-mobile-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: بطاقات الأصناف -->
+          <div id="card-sub-categories" class="card-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>بطاقات الأصناف / التصنيفات</span></div>
+              <div class="flex gap-2 mb-2">
+                <input type="text" id="cat-name" placeholder="اسم الصنف الجديد..." />
+                <button type="button" class="btn-primary" onclick="saveCategory()">إضافة صنف</button>
+              </div>
+              <div class="table-wrap rec-desktop-table">
+                <table>
+                  <thead><tr><th>#</th><th>اسم الصنف</th></tr></thead>
+                  <tbody id="categories-table-body"></tbody>
+                </table>
+              </div>
+              <div id="categories-mobile-list" class="rec-mobile-list"></div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: وحدات القياس -->
+          <div id="card-sub-units" class="card-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>وحدات القياس المعتمدة</span></div>
+              <div class="flex gap-2 mb-2">
+                <input type="text" id="unit-name" placeholder="مثال: قطعة، كغ، علبة..." />
+                <button type="button" class="btn-primary" onclick="saveUnit()">إضافة وحدة</button>
+              </div>
+              <div class="table-wrap rec-desktop-table">
+                <table>
+                  <thead><tr><th>#</th><th>وحدة القياس</th></tr></thead>
+                  <tbody id="units-table-body"></tbody>
+                </table>
+              </div>
+              <div id="units-mobile-list" class="rec-mobile-list"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1482,84 +1663,40 @@
             <button type="button" class="btn-outline btn-sm" onclick="backToWarehouseMenu()">↩️ قوائم المخزن</button>
           </div>
 
-          <!-- Sub-panel: Inventory & Items -->
+          <!-- Sub-panel: Inventory Stock Report -->
           <div id="wh-inventory" class="sub-panel hidden">
-          <div id="admin-wh-mode-bar" class="flex gap-2 mb-2 admin-only" style="background:#eaf5f1;padding:10px;border-radius:12px;border:1px solid #c5e3d9;">
-            <button type="button" id="btn-wh-mode-stock" class="btn-primary btn-sm" style="flex:1;" onclick="setAdminWarehouseView('stock')">📦 موجودات المخزن</button>
-            <button type="button" id="btn-wh-mode-cards" class="btn-outline btn-sm" style="flex:1;" onclick="setAdminWarehouseView('cards')">🏷️ بطاقات المواد</button>
-          </div>
-
-          <div id="item-card-form-wrap" class="card admin-or-purch">
-            <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
-            <input type="hidden" id="item-edit-id" />
-            <div class="grid grid-3 mb-2">
-              <div>
-                <label>اسم المادة</label>
-                <input type="text" id="item-name" placeholder="اسم المادة..." />
-              </div>
-              <div>
-                <label>نوع المادة</label>
-                <select id="item-type" onchange="onItemTypeFormChange()">
-                  <option value="commercial">مادة تجارية (بيع وشراء)</option>
-                  <option value="raw">مادة أولية / تغليف (شراء وتصنيع)</option>
-                  <option value="manufactured">منتج مُصنّع (إنتاج وبيع)</option>
-                </select>
-              </div>
-              <div>
-                <label>التصنيف</label>
-                <select id="item-category"></select>
-              </div>
-            </div>
-            <div class="grid grid-4 mb-2">
-              <div>
-                <label>وحدة القياس</label>
-                <select id="item-unit"></select>
-              </div>
-              <div>
-                <label>عملة تسعير المبيع</label>
-                <select id="item-price-curr" onchange="onItemPriceCurrChange()">
-                  <option value="USD">دولار (يتغير تلقائياً مع الصرف)</option>
-                  <option value="SYP">ليرة سورية (سعر ثابت يدوياً)</option>
-                </select>
-              </div>
-              <div id="item-price-usd-wrap">
-                <label>سعر المبيع ($ USD)</label>
-                <input type="number" id="item-sale-price" step="any" min="0" placeholder="0" />
-              </div>
-              <div id="item-price-syp-wrap" class="hidden">
-                <label>سعر المبيع الثابت (ل.س SYP)</label>
-                <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" />
-              </div>
-            </div>
-            <div class="grid grid-2 mb-2">
-              <div>
-                <label>تقبل الكسور؟</label>
-                <select id="item-decimals">
-                  <option value="false">لا (قطع صحيحة)</option>
-                  <option value="true">نعم (أوزان وكسور)</option>
-                </select>
-              </div>
-              <div>
-                <label>الحالة</label>
-                <select id="item-active">
-                  <option value="true">فعّالة</option>
-                  <option value="false">موقوفة</option>
-                </select>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" class="btn-primary" onclick="saveItem()">💾 حفظ بطاقة المادة</button>
-              <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء</button>
-            </div>
-          </div>
-
           <div id="wh-stock-report-card" class="card">
             <div class="card-title">
               <span>تقرير موجودات المخزن والأسعار</span>
-              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')">📥 تصدير الجرد Excel</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" class="btn-secondary btn-sm" onclick="exportStockReportPdf()">📄 تصدير PDF</button>
+                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')">📥 تصدير الجرد Excel</button>
+              </div>
             </div>
+
+            <div class="grid grid-3 mb-2">
+              <div class="admin-only">
+                <label>المستودع / الفرع</label>
+                <select id="inv-report-warehouse" onchange="renderItemsTable()">
+                  <option value="all">كل المستودعات</option>
+                </select>
+              </div>
+              <div>
+                <label>الصنف / التصنيف</label>
+                <select id="inv-report-category" onchange="renderItemsTable()">
+                  <option value="all">الكل (جميع الأصناف)</option>
+                </select>
+              </div>
+              <div class="admin-only">
+                <label>تصفية حسب المادة / الصنف</label>
+                <select id="inv-report-item-filter" onchange="renderItemsTable()">
+                  <option value="all">كل المواد</option>
+                </select>
+              </div>
+            </div>
+
             <div class="mb-2">
-              <input type="text" id="items-table-search" placeholder="🔍 ابحث عن مادة بالاسم أو التصنيف..." oninput="renderItemsTable()" />
+              <input type="text" id="items-table-search" placeholder="🔍 ابحث عن مادة بالاسم أو الصنف..." oninput="renderItemsTable()" />
             </div>
             <div class="table-wrap inv-desktop-table">
               <table>
@@ -1567,13 +1704,12 @@
                   <tr>
                     <th>المادة</th>
                     <th>النوع</th>
-                    <th>التصنيف</th>
-                    <th class="admin-or-purch">المتوسط المرجّح ($)</th>
+                    <th>الصنف</th>
+                    <th class="admin-only">المتوسط المرجّح ($)</th>
                     <th>التسعير</th>
                     <th>سعر البيع ($)</th>
                     <th>سعر البيع (ل.س)</th>
                     <th>الرصيد المتوفر</th>
-                    <th class="admin-or-purch">تعديل</th>
                   </tr>
                 </thead>
                 <tbody id="items-list-body"></tbody>
@@ -2218,26 +2354,6 @@
           <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ التقريب وتاريخ الإقفال</button>
         </div>
 
-        <div class="grid grid-2 admin-or-purch">
-          <div class="card">
-            <div class="card-title"><span>التصنيفات</span></div>
-            <div class="flex gap-2 mb-2">
-              <input type="text" id="cat-name" placeholder="اسم التصنيف..." />
-              <button type="button" class="btn-primary" onclick="saveCategory()">إضافة</button>
-            </div>
-            <div id="cat-list" class="flex flex-wrap gap-1"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>وحدات القياس</span></div>
-            <div class="flex gap-2 mb-2">
-              <input type="text" id="unit-name" placeholder="مثال: قطعة، كغ، علبة..." />
-              <button type="button" class="btn-primary" onclick="saveUnit()">إضافة</button>
-            </div>
-            <div id="unit-list" class="flex flex-wrap gap-1"></div>
-          </div>
-        </div>
-
         <div class="card admin-only">
           <div class="card-title"><span>دليل الحسابات المبسّط (المجموعات 1 – 4)</span></div>
           <div class="grid grid-4 mb-2">
@@ -2707,9 +2823,12 @@
       } else if (secId === 'sec-cashbox') {
         document.getElementById('cb-menu').classList.remove('hidden');
         document.getElementById('cb-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-cards') {
+        document.getElementById('cards-hub-menu').classList.remove('hidden');
+        document.getElementById('cards-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-warehouse') {
         if (userProfile?.role === 'purchasing') {
-          openWarehouseSubPanel('wh-inventory', 'دليل المواد والأصناف');
+          openWarehouseSubPanel('wh-inventory', 'موجودات المخزن والأسعار');
         } else {
           document.getElementById('wh-menu').classList.remove('hidden');
           document.getElementById('wh-detail-wrap').classList.add('hidden');
@@ -2749,27 +2868,20 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    let adminWhViewMode = 'stock';
+    function openCardSubPanel(panelId, titleText) {
+      document.getElementById('cards-hub-menu').classList.add('hidden');
+      document.getElementById('cards-detail-wrap').classList.remove('hidden');
+      document.getElementById('cards-detail-title').textContent = titleText;
+      document.querySelectorAll('#sec-cards .card-sub-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(panelId);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    function setAdminWarehouseView(mode) {
-      adminWhViewMode = mode === 'cards' ? 'cards' : 'stock';
-      const isAdmin = userProfile?.role === 'admin';
-      const formWrap = document.getElementById('item-card-form-wrap');
-      const stockCard = document.getElementById('wh-stock-report-card');
-      const btnStock = document.getElementById('btn-wh-mode-stock');
-      const btnCards = document.getElementById('btn-wh-mode-cards');
-
-      if (btnStock) btnStock.className = adminWhViewMode === 'stock' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
-      if (btnCards) btnCards.className = adminWhViewMode === 'cards' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
-
-      if (!isAdmin) return;
-      if (adminWhViewMode === 'cards') {
-        if (formWrap) formWrap.classList.remove('hidden');
-        if (stockCard) stockCard.classList.add('hidden');
-      } else {
-        if (formWrap) formWrap.classList.add('hidden');
-        if (stockCard) stockCard.classList.remove('hidden');
-      }
+    function backToCardsHubMenu() {
+      document.getElementById('cards-detail-wrap').classList.add('hidden');
+      document.getElementById('cards-hub-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openWarehouseSubPanel(panelId, titleText) {
@@ -2778,9 +2890,6 @@
       document.getElementById('wh-detail-title').textContent = titleText;
       document.querySelectorAll('#sec-warehouse .sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId).classList.remove('hidden');
-      if (panelId === 'wh-inventory' && userProfile?.role === 'admin') {
-        setAdminWarehouseView('stock');
-      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2831,6 +2940,12 @@
       const cbDetailOpen = cbSecOpen && !document.getElementById('cb-detail-wrap').classList.contains('hidden');
       if (cbDetailOpen) {
         backToCashboxMenu();
+        return;
+      }
+      const cardsSecOpen = !document.getElementById('sec-cards').classList.contains('hidden');
+      const cardsDetailOpen = cardsSecOpen && !document.getElementById('cards-detail-wrap').classList.contains('hidden');
+      if (cardsDetailOpen) {
+        backToCardsHubMenu();
         return;
       }
       const whSecOpen = !document.getElementById('sec-warehouse').classList.contains('hidden');
@@ -3158,6 +3273,30 @@
 
       document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+
+      const repCatEl = document.getElementById('inv-report-category');
+      if (repCatEl) {
+        const prevCat = repCatEl.value || 'all';
+        repCatEl.innerHTML = `<option value="all">الكل (جميع الأصناف)</option>` +
+          state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        if ([...repCatEl.options].some(o => o.value === prevCat)) repCatEl.value = prevCat;
+      }
+
+      const repWhEl = document.getElementById('inv-report-warehouse');
+      if (repWhEl) {
+        const prevWh = repWhEl.value || 'all';
+        repWhEl.innerHTML = `<option value="all">كل المستودعات</option>` +
+          (realWarehouses.length ? realWarehouses : state.branches).map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        if ([...repWhEl.options].some(o => o.value === prevWh)) repWhEl.value = prevWh;
+      }
+
+      const repItemEl = document.getElementById('inv-report-item-filter');
+      if (repItemEl) {
+        const prevIt = repItemEl.value || 'all';
+        repItemEl.innerHTML = `<option value="all">كل المواد</option>` +
+          allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+        if ([...repItemEl.options].some(o => o.value === prevIt)) repItemEl.value = prevIt;
+      }
 
       const validAccounts = state.accounts.filter(a => a.is_active && (!isPurch || Number(a.group_no) === 3));
       document.getElementById('vch-account').innerHTML = validAccounts.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
@@ -4505,6 +4644,10 @@
       document.getElementById('item-active').value = String(item.is_active);
       onItemPriceCurrChange();
       onItemTypeFormChange();
+      if (document.getElementById('sec-cards').classList.contains('hidden')) {
+        openSection('sec-cards', 'فتح بطاقات');
+      }
+      openCardSubPanel('card-sub-items', 'بطاقات المواد');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4989,93 +5132,241 @@
     // =========================================================================
     // RENDER ALL TABLES
     // =========================================================================
+    let lastStockReportRows = [];
+
+    function getFilteredStockReportRows() {
+      const isAdmin = userProfile?.role === 'admin';
+      const isBranch = userProfile?.role === 'branch';
+      const q = (document.getElementById('items-table-search')?.value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('inv-report-category')?.value || 'all';
+      const whFilter = isAdmin ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
+      const itemFilter = isAdmin ? (document.getElementById('inv-report-item-filter')?.value || 'all') : 'all';
+
+      const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
+      const targetWhs = (!isAdmin || whFilter === 'all')
+        ? (isBranch && userProfile?.branch_id ? state.branches.filter(b => b.id === userProfile.branch_id) : (realWhs.length ? realWhs : state.branches))
+        : state.branches.filter(b => String(b.id) === String(whFilter));
+
+      return state.items
+        .filter(it => {
+          const cat = state.categories.find(c => c.id === it.category_id)?.name || '';
+          const matchesQuery = !q || it.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+          if (!matchesQuery) return false;
+          if (catFilter !== 'all' && String(it.category_id) !== String(catFilter)) return false;
+          if (itemFilter !== 'all' && String(it.id) !== String(itemFilter)) return false;
+
+          if (isBranch && userProfile?.branch_id) {
+            return getStockQty(userProfile.branch_id, it.id) > 0;
+          }
+          if (isAdmin && whFilter !== 'all') {
+            return getStockQty(Number(whFilter), it.id) > 0;
+          }
+          return true;
+        })
+        .map(it => {
+          const catName = state.categories.find(c => c.id === it.category_id)?.name || '-';
+          const prices = getItemEffectivePrices(it);
+          const qtyVal = isBranch && userProfile?.branch_id
+            ? getStockQty(userProfile.branch_id, it.id)
+            : (isAdmin && whFilter !== 'all'
+                ? getStockQty(Number(whFilter), it.id)
+                : targetWhs.reduce((s, b) => s + getStockQty(b.id, it.id), 0));
+
+          const stockText = (isBranch || (isAdmin && whFilter !== 'all'))
+            ? fmt(qtyVal, 3)
+            : targetWhs.map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ');
+
+          return {
+            item: it,
+            catName,
+            prices,
+            qtyVal,
+            stockText
+          };
+        });
+    }
+
     function renderItemsTable() {
       const isAdmin = userProfile?.role === 'admin';
-      const canManageItems = isAdmin || userProfile?.role === 'purchasing';
       const q = (document.getElementById('items-table-search')?.value || '').trim().toLowerCase();
       const typeBadges = {
         commercial: '<span class="badge badge-info">تجارية</span>',
         raw: '<span class="badge badge-warning">أولية</span>',
         manufactured: '<span class="badge badge-success">مُصنّع</span>'
       };
-      const filtered = state.items.filter(it => {
-        const cat = state.categories.find(c => c.id === it.category_id)?.name || '';
-        const matchesQuery = !q || it.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
-        if (!matchesQuery) return false;
-        if (!canManageItems && userProfile?.branch_id) {
-          return getStockQty(userProfile.branch_id, it.id) > 0;
-        }
-        return true;
-      });
-      const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
+      const rowsData = getFilteredStockReportRows();
+      lastStockReportRows = rowsData;
+
       const rowPalette = ['#f7fcfa', '#e2f1eb'];
       const cardPalette = ['#f7fcfa', '#e2f1eb'];
 
-      document.getElementById('items-list-body').innerHTML = filtered.map((it, idx) => {
-        const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
-        const prices = getItemEffectivePrices(it);
+      document.getElementById('items-list-body').innerHTML = rowsData.map((r, idx) => {
+        const it = r.item;
         const bgRow = rowPalette[idx % rowPalette.length];
         const currBadge = it.item_type === 'raw'
           ? '<span class="badge badge-gray">-</span>'
           : (it.price_currency === 'SYP'
               ? '<span class="badge badge-warning">ل.س ثابت</span>'
               : '<span class="badge badge-info">$ متغير</span>');
-        const stockText = canManageItems
-          ? (realWhs.length ? realWhs : state.branches).map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ')
-          : fmt(getStockQty(userProfile.branch_id, it.id), 3);
         return `
           <tr style="background:${bgRow};">
             <td class="font-bold" style="background:${bgRow};">${it.name}</td>
             <td style="background:${bgRow};">${typeBadges[it.item_type] || it.item_type}</td>
-            <td style="background:${bgRow};">${cat}</td>
-            <td class="num admin-or-purch" style="background:${bgRow};">$${fmt(it.avg_cost_usd, 4)}</td>
+            <td style="background:${bgRow};">${r.catName}</td>
+            <td class="num admin-only" style="background:${bgRow};">$${fmt(it.avg_cost_usd, 4)}</td>
             <td style="background:${bgRow};">${currBadge}</td>
-            <td class="num" style="background:${bgRow};">$${fmt(prices.usd, 2)}</td>
-            <td class="num font-bold" style="background:${bgRow};">${fmt(prices.syp, 0)}</td>
-            <td class="text-xs font-bold" style="background:${bgRow};">${stockText}</td>
-            <td class="admin-or-purch" style="background:${bgRow};"><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
+            <td class="num" style="background:${bgRow};">$${fmt(r.prices.usd, 2)}</td>
+            <td class="num font-bold" style="background:${bgRow};">${fmt(r.prices.syp, 0)}</td>
+            <td class="text-xs font-bold" style="background:${bgRow};">${r.stockText}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد مواد متوفرة برصيد في المستودع</td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة في المخزن</td></tr>`;
 
       const mobileList = document.getElementById('items-mobile-list');
       if (mobileList) {
-        mobileList.innerHTML = filtered.map((it, idx) => {
-          const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
-          const prices = getItemEffectivePrices(it);
+        mobileList.innerHTML = rowsData.map((r, idx) => {
+          const it = r.item;
           const bgCard = cardPalette[idx % cardPalette.length];
-          const stockText = canManageItems
-            ? (realWhs.length ? realWhs : state.branches).map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ')
-            : fmt(getStockQty(userProfile.branch_id, it.id), 3);
           return `
             <div class="pos-inv-card" style="background:${bgCard};">
               <div class="inv-line-top" style="padding-bottom:6px;margin-bottom:7px;">
                 <div>
                   <span class="badge badge-info num" style="margin-left:6px;">${idx + 1}</span>
                   <strong style="font-size:15px;color:var(--secondary);">${it.name}</strong>
-                  <span class="text-xs text-muted" style="margin-right:6px;">(${cat})</span>
+                  <span class="text-xs text-muted" style="margin-right:6px;">(${r.catName})</span>
                 </div>
-                ${canManageItems ? `<button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 8px;" onclick="editItem(${it.id})">تعديل</button>` : ''}
+                ${typeBadges[it.item_type] || ''}
               </div>
               <div class="inv-line-grid" style="gap:6px;">
                 <div class="stat-box" style="padding:6px 4px;background:rgba(255,255,255,0.65);">
                   <div class="inv-line-cell-lbl">الرصيد المتوفر</div>
-                  <div class="inv-line-cell-val num" style="font-size:14px;">${stockText}</div>
+                  <div class="inv-line-cell-val num" style="font-size:14px;">${r.stockText}</div>
                 </div>
                 <div class="stat-box" style="padding:6px 4px;background:rgba(255,255,255,0.65);">
                   <div class="inv-line-cell-lbl">سعر البيع ($)</div>
-                  <div class="inv-line-cell-val num" style="font-size:14px;">$${fmt(prices.usd, 2)}</div>
+                  <div class="inv-line-cell-val num" style="font-size:14px;">$${fmt(r.prices.usd, 2)}</div>
                 </div>
                 <div class="stat-box" style="padding:6px 4px;background:#dcfce7;border-color:#86efac;">
                   <div class="inv-line-cell-lbl" style="color:#166534;">سعر البيع (ل.س)</div>
-                  <div class="inv-line-cell-val num" style="font-size:14px;color:#14532d;">${fmt(prices.syp, 0)}</div>
+                  <div class="inv-line-cell-val num" style="font-size:14px;color:#14532d;">${fmt(r.prices.syp, 0)}</div>
                 </div>
               </div>
-              ${canManageItems ? `<div class="text-xs text-muted mt-1">المتوسط المرجّح: <strong class="num">$${fmt(it.avg_cost_usd, 4)}</strong></div>` : ''}
+              ${isAdmin ? `<div class="text-xs text-muted mt-1">المتوسط المرجّح: <strong class="num">$${fmt(it.avg_cost_usd, 4)}</strong></div>` : ''}
             </div>`;
-        }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد متوفرة برصيد في المستودع</div>`;
+        }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مطابقة في المخزن</div>`;
       }
 
-      document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManageItems));
+      document.querySelectorAll('#items-list-body .admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      renderCardsItemsCatalog();
+    }
+
+    function renderCardsItemsCatalog() {
+      const tbody = document.getElementById('cards-items-body');
+      const mob = document.getElementById('cards-items-mobile-list');
+      if (!tbody && !mob) return;
+      const q = (document.getElementById('cards-items-search')?.value || '').trim().toLowerCase();
+      const typeBadges = {
+        commercial: '<span class="badge badge-info">تجارية</span>',
+        raw: '<span class="badge badge-warning">أولية</span>',
+        manufactured: '<span class="badge badge-success">مُصنّع</span>'
+      };
+      const list = state.items.filter(it => {
+        const cat = state.categories.find(c => c.id === it.category_id)?.name || '';
+        return !q || it.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+      });
+
+      if (tbody) {
+        tbody.innerHTML = list.map((it, idx) => {
+          const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
+          const unit = state.units.find(u => u.id === it.unit_id)?.name || '-';
+          const prices = getItemEffectivePrices(it);
+          const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+          const currBadge = it.item_type === 'raw'
+            ? '<span class="badge badge-gray">-</span>'
+            : (it.price_currency === 'SYP' ? '<span class="badge badge-warning">ل.س ثابت</span>' : '<span class="badge badge-info">$ متغير</span>');
+          return `
+            <tr style="background:${bg};">
+              <td class="font-bold" style="background:${bg};">${it.name}</td>
+              <td style="background:${bg};">${typeBadges[it.item_type] || it.item_type}</td>
+              <td style="background:${bg};">${cat}</td>
+              <td style="background:${bg};">${unit}</td>
+              <td style="background:${bg};">${currBadge}</td>
+              <td class="num" style="background:${bg};">$${fmt(prices.usd, 2)}</td>
+              <td class="num font-bold" style="background:${bg};">${fmt(prices.syp, 0)}</td>
+              <td style="background:${bg};"><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد بطاقات مواد</td></tr>`;
+      }
+
+      if (mob) {
+        mob.innerHTML = list.map((it, idx) => {
+          const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
+          const unit = state.units.find(u => u.id === it.unit_id)?.name || '-';
+          const prices = getItemEffectivePrices(it);
+          return `
+            <div class="rec-card rec-alt-${idx % 2}">
+              <div class="rec-card-head">
+                <div>
+                  <span class="badge badge-info num" style="margin-left:6px;">${idx + 1}</span>
+                  <strong style="font-size:14.5px;color:var(--secondary);">${it.name}</strong>
+                </div>
+                <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 8px;" onclick="editItem(${it.id})">تعديل</button>
+              </div>
+              <div class="rec-card-grid">
+                <div class="rec-cell"><div class="rec-cell-lbl">الصنف / الوحدة</div><div class="rec-cell-val text-xs">${cat} • ${unit}</div></div>
+                <div class="rec-cell"><div class="rec-cell-lbl">سعر البيع</div><div class="rec-cell-val num" style="color:#14532d;">$${fmt(prices.usd, 2)} / ${fmt(prices.syp, 0)} ل.س</div></div>
+              </div>
+            </div>`;
+        }).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد بطاقات مواد</div>`;
+      }
+    }
+
+    function exportStockReportPdf() {
+      const rows = lastStockReportRows.length ? lastStockReportRows : getFilteredStockReportRows();
+      if (!rows.length) { toast('لا توجد بيانات لتصديرها إلى PDF', 'error'); return; }
+
+      const isAdmin = userProfile?.role === 'admin';
+      const catSel = document.getElementById('inv-report-category');
+      const catLabel = catSel && catSel.value !== 'all' ? catSel.options[catSel.selectedIndex].text : 'الكل';
+      const scopeTitle = isAdmin
+        ? `تقرير جرد المخازن (${document.getElementById('inv-report-warehouse')?.selectedOptions?.[0]?.text || 'كل المستودعات'})`
+        : `تقرير جرد مخزن الفرع (${getBranchName(userProfile?.branch_id)})`;
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const trHtml = rows.map((r, i) => `
+        <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f1f8f5'};">
+          <td>${i + 1}</td>
+          <td style="font-weight:700;">${r.item.name}</td>
+          <td>${r.catName}</td>
+          <td>${r.stockText}</td>
+          <td>$${fmt(r.prices.usd, 2)}</td>
+          <td style="font-weight:700;">${fmt(r.prices.syp, 0)} ل.س</td>
+        </tr>
+      `).join('');
+
+      const win = window.open('', '_blank');
+      if (!win) { toast('يرجى السماح بفتح النوافذ المنبثقة لتصدير PDF', 'error'); return; }
+      win.document.write(`
+        <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${scopeTitle}</title>
+        <style>
+          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; color: #0f2926; }
+          h2 { margin: 0 0 6px; color: #115e59; }
+          .meta { font-size: 13px; color: #4b6b66; margin-bottom: 14px; }
+          table { width: 100%; border-collapse: collapse; font-size: 13px; }
+          th, td { border: 1px solid #b7dcd0; padding: 8px 10px; text-align: right; }
+          th { background: #0f766e; color: #fff; }
+          @media print { .no-print { display: none; } }
+        </style></head><body>
+          <div class="no-print" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 16px;font-weight:700;cursor:pointer;">🖨️ طباعة / حفظ كـ PDF</button></div>
+          <h2>${scopeTitle}</h2>
+          <div class="meta">التاريخ: ${dateStr} • الصنف: ${catLabel} • عدد المواد: ${rows.length}</div>
+          <table>
+            <thead><tr><th>#</th><th>المادة</th><th>الصنف</th><th>الرصيد المتوفر</th><th>سعر البيع ($)</th><th>سعر البيع (ل.س)</th></tr></thead>
+            <tbody>${trHtml}</tbody>
+          </table>
+        </body></html>
+      `);
+      win.document.close();
+      setTimeout(() => win.print(), 250);
     }
 
     function renderPartiesTable() {
@@ -5391,8 +5682,41 @@
       const purchMob = document.getElementById('purchasing-mobile-list');
       if (purchMob) purchMob.innerHTML = purchBranches.map(renderAccountCard).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا يوجد مستخدمو مشتريات مضافون بعد</div>`;
 
-      document.getElementById('cat-list').innerHTML = state.categories.map(c => `<span class="badge badge-gray">${c.name}</span>`).join('');
-      document.getElementById('unit-list').innerHTML = state.units.map(u => `<span class="badge badge-gray">${u.name}</span>`).join('');
+      const catTbody = document.getElementById('categories-table-body');
+      if (catTbody) {
+        catTbody.innerHTML = state.categories.map((c, idx) => {
+          const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+          return `<tr style="background:${bg};"><td class="num" style="background:${bg};">${idx + 1}</td><td class="font-bold" style="background:${bg};">${c.name}</td></tr>`;
+        }).join('') || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد أصناف</td></tr>`;
+      }
+      const catMob = document.getElementById('categories-mobile-list');
+      if (catMob) {
+        catMob.innerHTML = state.categories.map((c, idx) => `
+          <div class="rec-card rec-alt-${idx % 2}">
+            <div class="flex items-center justify-between">
+              <strong style="color:var(--secondary);">${c.name}</strong>
+              <span class="badge badge-info num">#${idx + 1}</span>
+            </div>
+          </div>`).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد أصناف</div>`;
+      }
+
+      const unitTbody = document.getElementById('units-table-body');
+      if (unitTbody) {
+        unitTbody.innerHTML = state.units.map((u, idx) => {
+          const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
+          return `<tr style="background:${bg};"><td class="num" style="background:${bg};">${idx + 1}</td><td class="font-bold" style="background:${bg};">${u.name}</td></tr>`;
+        }).join('') || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد وحدات قياس</td></tr>`;
+      }
+      const unitMob = document.getElementById('units-mobile-list');
+      if (unitMob) {
+        unitMob.innerHTML = state.units.map((u, idx) => `
+          <div class="rec-card rec-alt-${idx % 2}">
+            <div class="flex items-center justify-between">
+              <strong style="color:var(--secondary);">${u.name}</strong>
+              <span class="badge badge-info num">#${idx + 1}</span>
+            </div>
+          </div>`).join('') || `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد وحدات قياس</div>`;
+      }
       const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات' };
       document.getElementById('accounts-list-body').innerHTML = state.accounts.map((a, idx) => {
         const bg = idx % 2 === 0 ? '#f7fcfa' : '#e2f1eb';
