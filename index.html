@@ -550,6 +550,55 @@
     </div>
   </div>
 
+  <!-- Posted Invoice Details Viewer Modal -->
+  <div id="inv-detail-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeInvoiceDetailModal()">
+    <div class="custom-modal-card" style="max-width:640px;max-height:88vh;display:flex;flex-direction:column;padding:16px;">
+      <div class="flex items-center justify-between gap-2" style="border-bottom:1px solid #d5ebe4;padding-bottom:10px;margin-bottom:10px;">
+        <div>
+          <div class="custom-modal-title" id="invd-title" style="margin:0;">تفاصيل الفاتورة</div>
+          <div class="text-xs text-muted" id="invd-meta" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn-outline btn-sm" onclick="closeInvoiceDetailModal()">✕ إغلاق</button>
+      </div>
+
+      <div class="grid grid-3 mb-2" style="gap:8px;">
+        <div class="stat-box" style="padding:8px 10px;">
+          <div class="stat-label">عدد المواد</div>
+          <div class="stat-val num" id="invd-count" style="font-size:15px;">0</div>
+        </div>
+        <div class="stat-box" style="padding:8px 10px;">
+          <div class="stat-label">الحسم</div>
+          <div class="stat-val num" id="invd-discount" style="font-size:15px;">0</div>
+        </div>
+        <div class="stat-box" style="padding:8px 10px;background:#dcfce7;border-color:#15803d;">
+          <div class="stat-label" style="color:#14532d;">صافي الفاتورة</div>
+          <div class="stat-val num" id="invd-net" style="font-size:16px;color:#14532d;">0</div>
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <input type="text" id="invd-search" placeholder="🔍 ابحث عن مادة داخل هذه الفاتورة..." oninput="filterInvoiceDetailLines()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+      </div>
+
+      <div style="overflow-y:auto;flex:1;border:1px solid #c5e3d9;border-radius:10px;background:#f7fcfa;">
+        <table style="min-width:100%;font-size:13px;">
+          <thead>
+            <tr>
+              <th style="width:42px;text-align:center;position:sticky;top:0;z-index:2;">#</th>
+              <th style="position:sticky;top:0;z-index:2;">المادة</th>
+              <th style="position:sticky;top:0;z-index:2;">الكمية</th>
+              <th style="position:sticky;top:0;z-index:2;">السعر</th>
+              <th style="position:sticky;top:0;z-index:2;">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody id="invd-lines-body"></tbody>
+        </table>
+      </div>
+
+      <div id="invd-notes-box" class="text-xs text-muted mt-2 hidden"></div>
+    </div>
+  </div>
+
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="container">
     <div class="card login-box">
@@ -866,12 +915,12 @@
               <table>
                 <thead>
                   <tr>
+                    <th style="width:46px;text-align:center;">#</th>
                     <th>المادة</th>
-                    <th>النوع</th>
                     <th>الكمية</th>
                     <th>سعر الوحدة</th>
                     <th>الإجمالي</th>
-                    <th>حذف</th>
+                    <th style="width:68px;text-align:center;">حذف</th>
                   </tr>
                 </thead>
                 <tbody id="inv-lines-body">
@@ -952,6 +1001,7 @@
                     <th>الصافي</th>
                     <th>العملة</th>
                     <th>التاريخ</th>
+                    <th>التفاصيل</th>
                   </tr>
                 </thead>
                 <tbody id="invoices-list-body"></tbody>
@@ -2929,6 +2979,84 @@
       saveInvoiceDraft();
     }
 
+
+    let activeDetailInvoice = null;
+    let activeDetailLines = [];
+
+    async function openInvoiceDetailModal(invoiceId) {
+      const inv = state.invoices.find(x => x.id === invoiceId);
+      if (!inv) return;
+      activeDetailInvoice = inv;
+
+      const typeNames = {
+        sale: 'فاتورة بيع',
+        purchase: 'فاتورة شراء',
+        sale_return: 'مرتجع بيع',
+        purchase_return: 'مرتجع شراء'
+      };
+      const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
+      const dec = inv.currency === 'SYP' ? 0 : 2;
+
+      document.getElementById('invd-title').textContent = `${typeNames[inv.invoice_type] || 'فاتورة'} #${inv.doc_no || inv.id}`;
+      document.getElementById('invd-meta').textContent = `${getBranchName(inv.branch_id)} • ${party} • ${(inv.created_at || '').slice(0, 10)}`;
+      document.getElementById('invd-discount').textContent = `${fmt(inv.discount_amount || 0, dec)} ${inv.currency}`;
+      document.getElementById('invd-net').textContent = `${fmt(inv.net_total || 0, dec)} ${inv.currency}`;
+      document.getElementById('invd-search').value = '';
+
+      const notesBox = document.getElementById('invd-notes-box');
+      if (inv.notes || inv.return_reason) {
+        notesBox.textContent = [inv.return_reason ? `سبب المرتجع: ${inv.return_reason}` : '', inv.notes ? `ملاحظات: ${inv.notes}` : ''].filter(Boolean).join(' | ');
+        notesBox.classList.remove('hidden');
+      } else {
+        notesBox.classList.add('hidden');
+      }
+
+      let lines = (state.invoiceItems || []).filter(li => li.invoice_id === invoiceId);
+      if (!lines.length && sb && navigator.onLine) {
+        document.getElementById('invd-lines-body').innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">جاري تحميل بنود الفاتورة...</td></tr>`;
+        document.getElementById('inv-detail-modal').classList.remove('hidden');
+        const { data } = await sb.from('invoice_items').select('*').eq('invoice_id', invoiceId).order('id');
+        if (data) lines = data;
+      }
+
+      activeDetailLines = lines.map((li, i) => ({
+        seq: i + 1,
+        name: getItemName(li.item_id),
+        qty: Number(li.qty || 0),
+        unit_price: Number(li.unit_price || 0),
+        line_total: Number(li.line_total ?? (Number(li.qty || 0) * Number(li.unit_price || 0)))
+      }));
+
+      document.getElementById('invd-count').textContent = activeDetailLines.length;
+      filterInvoiceDetailLines();
+      document.getElementById('inv-detail-modal').classList.remove('hidden');
+    }
+
+    function filterInvoiceDetailLines() {
+      const tbody = document.getElementById('invd-lines-body');
+      if (!tbody || !activeDetailInvoice) return;
+      const q = (document.getElementById('invd-search')?.value || '').trim().toLowerCase();
+      const dec = activeDetailInvoice.currency === 'SYP' ? 0 : 2;
+      const priceDec = activeDetailInvoice.currency === 'SYP' ? 0 : 4;
+      const rows = activeDetailLines.filter(r => !q || r.name.toLowerCase().includes(q) || String(r.seq) === q);
+
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr style="${idx % 2 === 1 ? 'background:#eef8f4;' : ''}">
+          <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${r.seq}</td>
+          <td class="font-bold" style="white-space:normal;min-width:120px;">${r.name}</td>
+          <td class="num">${fmt(r.qty, 4)}</td>
+          <td class="num">${fmt(r.unit_price, priceDec)}</td>
+          <td class="num font-bold" style="color:#14532d;">${fmt(r.line_total, dec)}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد بنود مطابقة</td></tr>`;
+    }
+
+    function closeInvoiceDetailModal() {
+      document.getElementById('inv-detail-modal').classList.add('hidden');
+      activeDetailInvoice = null;
+      activeDetailLines = [];
+    }
+
     function removeInvoiceLine(idx) {
       invLines.splice(idx, 1);
       renderInvoiceLines();
@@ -2941,7 +3069,6 @@
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const dec = curr === 'SYP' ? 0 : 2;
       const priceDec = curr === 'SYP' ? 0 : 4;
-      const typeMap = { commercial: 'تجارية', raw: 'أولية', manufactured: 'مُصنّع' };
 
       if (!invLines.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
@@ -2950,38 +3077,38 @@
         }
       } else {
         tbody.innerHTML = invLines.map((l, idx) => `
-          <tr>
+          <tr style="${idx % 2 === 1 ? 'background:#eef8f4;' : ''}">
+            <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${idx + 1}</td>
             <td class="font-bold">${l.name}</td>
-            <td><span class="badge badge-gray">${typeMap[l.item_type] || ''}</span></td>
             <td class="num">${fmt(l.qty, 4)}</td>
             <td class="num">${fmt(l.unit_price, priceDec)}</td>
-            <td class="num font-bold">${fmt(l.qty * l.unit_price, dec)}</td>
-            <td><button type="button" class="btn-danger btn-sm" onclick="removeInvoiceLine(${idx})">حذف</button></td>
+            <td class="num font-bold" style="color:#14532d;">${fmt(l.qty * l.unit_price, dec)}</td>
+            <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeInvoiceLine(${idx})">حذف</button></td>
           </tr>
         `).join('');
 
         if (mobileBox) {
           mobileBox.innerHTML = invLines.map((l, idx) => `
-            <div class="inv-line-card">
-              <div class="inv-line-top">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold" style="font-size:14.5px;">${l.name}</span>
-                  <span class="badge badge-gray">${typeMap[l.item_type] || ''}</span>
+            <div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;${idx % 2 === 1 ? 'background:#eef8f4;' : ''}">
+              <div class="inv-line-top" style="padding-bottom:6px;margin-bottom:6px;">
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-info num" style="min-width:26px;text-align:center;font-weight:800;">${idx + 1}</span>
+                  <span class="font-bold" style="font-size:14.5px;color:var(--secondary);">${l.name}</span>
                 </div>
-                <button type="button" class="btn-danger btn-sm" onclick="removeInvoiceLine(${idx})">حذف</button>
+                <button type="button" class="btn-danger btn-sm" style="min-height:32px;padding:4px 10px;" onclick="removeInvoiceLine(${idx})">حذف</button>
               </div>
-              <div class="inv-line-grid">
-                <div class="stat-box" style="padding:7px 6px;">
+              <div class="inv-line-grid" style="gap:6px;">
+                <div class="stat-box" style="padding:5px 4px;">
                   <div class="inv-line-cell-lbl">الكمية</div>
-                  <div class="inv-line-cell-val num">${fmt(l.qty, 4)}</div>
+                  <div class="inv-line-cell-val num" style="font-size:13.5px;">${fmt(l.qty, 4)}</div>
                 </div>
-                <div class="stat-box" style="padding:7px 6px;">
+                <div class="stat-box" style="padding:5px 4px;">
                   <div class="inv-line-cell-lbl">سعر الوحدة</div>
-                  <div class="inv-line-cell-val num">${fmt(l.unit_price, priceDec)}</div>
+                  <div class="inv-line-cell-val num" style="font-size:13.5px;">${fmt(l.unit_price, priceDec)}</div>
                 </div>
-                <div class="stat-box" style="padding:7px 6px;background:#dcfce7;border-color:#bbf7d0;">
+                <div class="stat-box" style="padding:5px 4px;background:#dcfce7;border-color:#bbf7d0;">
                   <div class="inv-line-cell-lbl" style="color:#166534;">الإجمالي</div>
-                  <div class="inv-line-cell-val num" style="color:#14532d;">${fmt(l.qty * l.unit_price, dec)}</div>
+                  <div class="inv-line-cell-val num" style="font-size:13.5px;color:#14532d;">${fmt(l.qty * l.unit_price, dec)}</div>
                 </div>
               </div>
             </div>
@@ -4052,7 +4179,7 @@
       document.getElementById('invoices-list-body').innerHTML = filteredInvs.map(inv => {
         const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
         return `
-          <tr>
+          <tr style="cursor:pointer;" onclick="openInvoiceDetailModal(${inv.id})">
             <td class="num font-bold">#${inv.doc_no || inv.id}</td>
             <td>${invTypeLabels[inv.invoice_type] || inv.invoice_type}</td>
             <td>${getBranchName(inv.branch_id)}</td>
@@ -4060,8 +4187,9 @@
             <td class="num font-bold">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)}</td>
             <td>${inv.currency}</td>
             <td class="text-xs text-muted">${(inv.created_at || '').slice(0, 10)}</td>
+            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button></td>
           </tr>`;
-      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
 
       document.getElementById('mfg-orders-body').innerHTML = state.mfgOrders.map(o => {
         const canVoid = !isAdmin && o.status === 'posted' && o.branch_id === userProfile.branch_id;
