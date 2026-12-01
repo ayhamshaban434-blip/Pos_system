@@ -303,10 +303,10 @@
     .badge-gray { background: #e2e8f0; color: #334155; }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; border: 1px solid #c5e3d9; border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 540px; }
-    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #d5ebe4; }
-    th { background: #eaf5f1; font-weight: 800; color: #334155; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #c5e3d9; border-radius: 10px; background: #f7fcfa; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #d5ebe4; white-space: nowrap; vertical-align: middle; }
+    th { background: #eaf5f1; font-weight: 800; color: #334155; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #ecf7f3; }
 
@@ -713,9 +713,9 @@
           <div class="card">
             <div class="card-title">
               <span id="inv-active-form-title">فاتورة</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
-
+                <button type="button" class="btn-danger btn-sm" onclick="discardCurrentInvoiceDraft()">🗑️ حذف كامل الفاتورة</button>
               </div>
             </div>
 
@@ -748,7 +748,7 @@
               <div class="grid grid-3 items-center">
                 <div>
                   <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
-                  <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="1" oninput="onInvQtyInput()" />
+                  <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" />
                 </div>
                 <div>
                   <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
@@ -790,7 +790,7 @@
               </div>
               <div>
                 <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
-                <input type="number" id="inv-discount" value="0" min="0" step="any" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
+                <input type="number" id="inv-discount" min="0" step="any" placeholder="0" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
               </div>
               <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
                 <div class="stat-label" style="color:var(--primary-dark);">الصافي المطلوب</div>
@@ -803,11 +803,11 @@
               <div class="grid grid-4">
                 <div>
                   <label>المدفوع بالليرة (SYP)</label>
-                  <input type="number" id="inv-paid-syp" value="0" min="0" step="any" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
+                  <input type="number" id="inv-paid-syp" min="0" step="any" placeholder="0" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
                 </div>
                 <div>
                   <label>المدفوع بالدولار (USD)</label>
-                  <input type="number" id="inv-paid-usd" value="0" min="0" step="any" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
+                  <input type="number" id="inv-paid-usd" min="0" step="any" placeholder="0" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
                 </div>
                 <div>
                   <label>سعر صرف الدولار المدفوع</label>
@@ -1161,11 +1161,11 @@
               </div>
               <div id="item-price-usd-wrap">
                 <label>سعر المبيع ($ USD)</label>
-                <input type="number" id="item-sale-price" step="any" min="0" value="0" />
+                <input type="number" id="item-sale-price" step="any" min="0" placeholder="0" />
               </div>
               <div id="item-price-syp-wrap" class="hidden">
                 <label>سعر المبيع الثابت (ل.س SYP)</label>
-                <input type="number" id="item-sale-price-syp" step="any" min="0" value="0" />
+                <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" />
               </div>
             </div>
             <div class="grid grid-2 mb-2">
@@ -1238,7 +1238,7 @@
                 </div>
                 <div>
                   <label>الكمية المُنتجة</label>
-                  <input type="number" id="mfg-output-qty" step="any" min="0.0001" placeholder="50" oninput="recalcMfgCost()" />
+                  <input type="number" id="mfg-output-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="recalcMfgCost()" />
                 </div>
               </div>
 
@@ -1994,9 +1994,9 @@
           partyEl.value = String(d.partyId);
         }
       }
-      document.getElementById('inv-discount').value = d.discount || 0;
-      document.getElementById('inv-paid-syp').value = d.paidSyp || 0;
-      document.getElementById('inv-paid-usd').value = d.paidUsd || 0;
+      document.getElementById('inv-discount').value = d.discount ? d.discount : '';
+      document.getElementById('inv-paid-syp').value = d.paidSyp ? d.paidSyp : '';
+      document.getElementById('inv-paid-usd').value = d.paidUsd ? d.paidUsd : '';
       document.getElementById('inv-return-reason').value = d.returnReason || '';
       document.getElementById('inv-notes').value = d.notes || '';
       renderInvoiceLines();
@@ -2077,7 +2077,7 @@
     function clearInvoiceDraft(typeKey = currentInvTypeKey) {
       if (INV_TYPES.includes(typeKey)) {
         invDraftsByType[typeKey] = {
-          currency: typeKey.startsWith('sale') ? 'SYP' : 'SYP',
+          currency: 'SYP',
           partyId: '',
           discount: 0,
           paidSyp: 0,
@@ -2088,6 +2088,37 @@
         };
       }
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
+    }
+
+    function discardCurrentInvoiceDraft() {
+      const hasAnyContent =
+        invLines.length > 0 ||
+        Boolean(document.getElementById('inv-discount')?.value) ||
+        Boolean(document.getElementById('inv-paid-syp')?.value) ||
+        Boolean(document.getElementById('inv-paid-usd')?.value) ||
+        Boolean(document.getElementById('inv-notes')?.value?.trim()) ||
+        Boolean(document.getElementById('inv-return-reason')?.value?.trim());
+
+      if (!hasAnyContent) {
+        toast('الفاتورة فارغة بالفعل ولا توجد مسودة لحذفها', 'info');
+        return;
+      }
+
+      if (!confirm('هل أنت متأكد من حذف كامل هذه الفاتورة والمسودة المرتبطة بها؟')) return;
+
+      invLines = [];
+      clearInvoiceDraft(currentInvTypeKey);
+      document.getElementById('inv-party').value = '';
+      document.getElementById('inv-item-qty').value = '';
+      if (document.getElementById('inv-item-line-total')) document.getElementById('inv-item-line-total').value = '';
+      document.getElementById('inv-discount').value = '';
+      document.getElementById('inv-paid-syp').value = '';
+      document.getElementById('inv-paid-usd').value = '';
+      document.getElementById('inv-change-syp').value = 0;
+      document.getElementById('inv-return-reason').value = '';
+      document.getElementById('inv-notes').value = '';
+      renderInvoiceLines();
+      toast('تم حذف كامل الفاتورة ومسودتها بنجاح', 'success');
     }
 
     // =========================================================================
@@ -2737,6 +2768,8 @@
 
     function renderInvoiceLines() {
       const tbody = document.getElementById('inv-lines-body');
+      const curr = document.getElementById('inv-currency')?.value || 'SYP';
+      const dec = curr === 'SYP' ? 0 : 2;
       const typeMap = { commercial: 'تجارية', raw: 'أولية', manufactured: 'مُصنّع' };
       if (!invLines.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
@@ -2745,9 +2778,9 @@
           <tr>
             <td class="font-bold">${l.name}</td>
             <td><span class="badge badge-gray">${typeMap[l.item_type] || ''}</span></td>
-            <td class="num">${fmt(l.qty, 3)}</td>
-            <td class="num">${fmt(l.unit_price, 2)}</td>
-            <td class="num font-bold">${fmt(l.qty * l.unit_price, 2)}</td>
+            <td class="num">${fmt(l.qty, 4)}</td>
+            <td class="num">${fmt(l.unit_price, curr === 'SYP' ? 0 : 4)}</td>
+            <td class="num font-bold">${fmt(l.qty * l.unit_price, dec)}</td>
             <td><button type="button" class="btn-danger btn-sm" onclick="removeInvoiceLine(${idx})">حذف</button></td>
           </tr>
         `).join('');
@@ -2785,10 +2818,10 @@
       const net = Math.max(0, subtotal - Number(document.getElementById('inv-discount').value || 0));
       if (curr === 'SYP') {
         document.getElementById('inv-paid-syp').value = net;
-        document.getElementById('inv-paid-usd').value = 0;
+        document.getElementById('inv-paid-usd').value = '';
       } else {
         document.getElementById('inv-paid-usd').value = net;
-        document.getElementById('inv-paid-syp').value = 0;
+        document.getElementById('inv-paid-syp').value = '';
       }
       recalcInvoiceTotals();
     }
@@ -2838,9 +2871,9 @@
       btn.textContent = '✅ ترحيل الفاتورة';
       invLines = [];
       clearInvoiceDraft();
-      document.getElementById('inv-discount').value = 0;
-      document.getElementById('inv-paid-syp').value = 0;
-      document.getElementById('inv-paid-usd').value = 0;
+      document.getElementById('inv-discount').value = '';
+      document.getElementById('inv-paid-syp').value = '';
+      document.getElementById('inv-paid-usd').value = '';
       document.getElementById('inv-notes').value = '';
       document.getElementById('inv-return-reason').value = '';
       renderInvoiceLines();
@@ -3256,8 +3289,8 @@
       const priceSyp = document.getElementById('item-sale-price-syp');
       const priceCurr = document.getElementById('item-price-curr');
       if (isRaw) {
-        priceUsd.value = 0;
-        priceSyp.value = 0;
+        priceUsd.value = '';
+        priceSyp.value = '';
       }
       priceUsd.disabled = isRaw;
       priceSyp.disabled = isRaw;
@@ -3302,8 +3335,8 @@
       document.getElementById('item-category').value = item.category_id;
       document.getElementById('item-unit').value = item.unit_id;
       document.getElementById('item-price-curr').value = item.price_currency || 'USD';
-      document.getElementById('item-sale-price').value = item.sale_price_usd || 0;
-      document.getElementById('item-sale-price-syp').value = item.sale_price_syp || 0;
+      document.getElementById('item-sale-price').value = item.sale_price_usd ? item.sale_price_usd : '';
+      document.getElementById('item-sale-price-syp').value = item.sale_price_syp ? item.sale_price_syp : '';
       document.getElementById('item-decimals').value = String(item.allow_decimals);
       document.getElementById('item-active').value = String(item.is_active);
       onItemPriceCurrChange();
@@ -3316,8 +3349,8 @@
       document.getElementById('item-name').value = '';
       document.getElementById('item-type').value = 'commercial';
       document.getElementById('item-price-curr').value = 'USD';
-      document.getElementById('item-sale-price').value = 0;
-      document.getElementById('item-sale-price-syp').value = 0;
+      document.getElementById('item-sale-price').value = '';
+      document.getElementById('item-sale-price-syp').value = '';
       onItemPriceCurrChange();
       onItemTypeFormChange();
     }
@@ -3916,6 +3949,19 @@
       document.getElementById('accounts-list-body').innerHTML = state.accounts.map(a => `
         <tr><td class="num font-bold">${a.code}</td><td class="font-bold">${a.name}</td><td>${grpNames[a.group_no] || a.group_no}</td></tr>`).join('');
     }
+
+
+    // Auto-clear stray '0' when focusing editable numeric inputs so typing is clean and natural
+    document.addEventListener('focusin', (e) => {
+      const el = e.target;
+      if (!el || el.tagName !== 'INPUT' || el.readOnly) return;
+      const isNumInput = el.type === 'number' || el.inputMode === 'decimal';
+      if (!isNumInput) return;
+      const v = String(el.value || '').trim();
+      if (v === '0' || v === '0.00' || v === '0.0000') {
+        el.value = '';
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', async () => {
       onPartyTypeChange();
