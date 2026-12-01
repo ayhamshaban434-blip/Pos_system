@@ -304,11 +304,51 @@
 
     /* Tables */
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #c5e3d9; border-radius: 10px; background: #f7fcfa; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
-    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #d5ebe4; white-space: nowrap; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 580px; }
+    th, td { padding: 10px 11px; text-align: right; border-bottom: 1px solid #d5ebe4; white-space: nowrap; vertical-align: middle; }
     th { background: #eaf5f1; font-weight: 800; color: #334155; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #ecf7f3; }
+
+    /* Mobile-friendly invoice line cards so nothing clips or scrolls off-screen on phones */
+    .inv-mobile-list { display: none; }
+    .inv-line-card {
+      background: #f7fcfa;
+      border: 1.5px solid #c5e3d9;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .inv-line-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #c5e3d9;
+    }
+    .inv-line-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .inv-line-cell-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .inv-line-cell-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+    @media (max-width: 720px) {
+      .inv-desktop-table { display: none; }
+      .inv-mobile-list { display: block; }
+    }
 
     /* Summary Box */
     .stat-box { background: #eaf5f1; border: 1px solid #c5e3d9; border-radius: 10px; padding: 12px; }
@@ -361,6 +401,48 @@
     @keyframes slideUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .login-box { max-width: 440px; margin: 28px auto; padding: 24px; }
+
+    /* Custom Clean Modal Dialog (Replaces native browser confirm/prompt popups) */
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(15, 41, 38, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .custom-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(15, 41, 38, 0.25);
+      animation: slideUp 0.16s ease;
+    }
+    .custom-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--secondary);
+      margin: 0 0 8px 0;
+    }
+    .custom-modal-msg {
+      font-size: 14px;
+      color: var(--text);
+      margin: 0 0 14px 0;
+      line-height: 1.55;
+    }
+    .custom-modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
 
     /* Bottom Navigation Bar (5 items, centered elevated Home with fluid motion) */
     .bottom-nav {
@@ -451,7 +533,22 @@
 </head>
 <body>
 
-  <div id="toast-container"></div>
+    <div id="toast-container"></div>
+
+  <!-- Custom Modal Container -->
+  <div id="custom-modal-backdrop" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="custom-modal-card">
+      <div class="custom-modal-title" id="cmodal-title">تأكيد</div>
+      <div class="custom-modal-msg" id="cmodal-msg"></div>
+      <div id="cmodal-input-wrap" class="hidden">
+        <input type="text" id="cmodal-input" placeholder="اكتب السبب هنا..." />
+      </div>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-outline btn-sm" id="cmodal-cancel-btn">إلغاء</button>
+        <button type="button" class="btn-danger btn-sm" id="cmodal-ok-btn">تأكيد</button>
+      </div>
+    </div>
+  </div>
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="container">
@@ -765,7 +862,7 @@
               </div>
             </div>
 
-            <div class="table-wrap mb-2">
+            <div class="table-wrap mb-2 inv-desktop-table">
               <table>
                 <thead>
                   <tr>
@@ -782,6 +879,7 @@
                 </tbody>
               </table>
             </div>
+            <div id="inv-lines-mobile-body" class="inv-mobile-list mb-2"></div>
 
             <div class="grid grid-3 mb-2">
               <div class="stat-box">
@@ -1876,6 +1974,70 @@
       return step <= 1 ? Math.round(amount) : Math.round(amount / step) * step;
     };
 
+
+    function openAppDialog({ title = 'تأكيد', message = '', requireInput = false, placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger' }) {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('custom-modal-backdrop');
+        const titleEl = document.getElementById('cmodal-title');
+        const msgEl = document.getElementById('cmodal-msg');
+        const inputWrap = document.getElementById('cmodal-input-wrap');
+        const inputEl = document.getElementById('cmodal-input');
+        const okBtn = document.getElementById('cmodal-ok-btn');
+        const cancelBtn = document.getElementById('cmodal-cancel-btn');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = okText;
+        okBtn.className = `${okClass} btn-sm`;
+
+        if (requireInput) {
+          inputWrap.classList.remove('hidden');
+          inputEl.value = '';
+          inputEl.placeholder = placeholder;
+        } else {
+          inputWrap.classList.add('hidden');
+          inputEl.value = '';
+        }
+
+        backdrop.classList.remove('hidden');
+        if (requireInput) setTimeout(() => inputEl.focus(), 40);
+
+        const cleanup = (result) => {
+          backdrop.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => {
+          if (requireInput) {
+            const val = inputEl.value.trim();
+            if (!val) {
+              toast('يرجى إدخال السبب أولاً', 'error');
+              inputEl.focus();
+              return;
+            }
+            cleanup(val);
+          } else {
+            cleanup(true);
+          }
+        };
+
+        const onCancel = () => cleanup(requireInput ? null : false);
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    async function uiConfirm(message, title = 'تأكيد الحذف', okText = 'حذف') {
+      return openAppDialog({ title, message, requireInput: false, okText, okClass: 'btn-danger' });
+    }
+
+    async function uiPromptReason(message, title = 'إدخال السبب', placeholder = 'اكتب السبب...', okText = 'تأكيد') {
+      return openAppDialog({ title, message, requireInput: true, placeholder, okText, okClass: 'btn-primary' });
+    }
+
     function toast(msg, type = 'info') {
       const box = document.getElementById('toast-container');
       const el = document.createElement('div');
@@ -2104,7 +2266,8 @@
         return;
       }
 
-      if (!confirm('هل أنت متأكد من حذف كامل هذه الفاتورة والمسودة المرتبطة بها؟')) return;
+      const confirmed = await uiConfirm('هل أنت متأكد من حذف كامل هذه الفاتورة والمسودة المرتبطة بها؟', 'حذف الفاتورة', 'حذف');
+      if (!confirmed) return;
 
       invLines = [];
       clearInvoiceDraft(currentInvTypeKey);
@@ -2768,22 +2931,56 @@
 
     function renderInvoiceLines() {
       const tbody = document.getElementById('inv-lines-body');
+      const mobileBox = document.getElementById('inv-lines-mobile-body');
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const dec = curr === 'SYP' ? 0 : 2;
+      const priceDec = curr === 'SYP' ? 0 : 4;
       const typeMap = { commercial: 'تجارية', raw: 'أولية', manufactured: 'مُصنّع' };
+
       if (!invLines.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
+        if (mobileBox) {
+          mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة بعد</div>`;
+        }
       } else {
         tbody.innerHTML = invLines.map((l, idx) => `
           <tr>
             <td class="font-bold">${l.name}</td>
             <td><span class="badge badge-gray">${typeMap[l.item_type] || ''}</span></td>
             <td class="num">${fmt(l.qty, 4)}</td>
-            <td class="num">${fmt(l.unit_price, curr === 'SYP' ? 0 : 4)}</td>
+            <td class="num">${fmt(l.unit_price, priceDec)}</td>
             <td class="num font-bold">${fmt(l.qty * l.unit_price, dec)}</td>
             <td><button type="button" class="btn-danger btn-sm" onclick="removeInvoiceLine(${idx})">حذف</button></td>
           </tr>
         `).join('');
+
+        if (mobileBox) {
+          mobileBox.innerHTML = invLines.map((l, idx) => `
+            <div class="inv-line-card">
+              <div class="inv-line-top">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold" style="font-size:14.5px;">${l.name}</span>
+                  <span class="badge badge-gray">${typeMap[l.item_type] || ''}</span>
+                </div>
+                <button type="button" class="btn-danger btn-sm" onclick="removeInvoiceLine(${idx})">حذف</button>
+              </div>
+              <div class="inv-line-grid">
+                <div class="stat-box" style="padding:7px 6px;">
+                  <div class="inv-line-cell-lbl">الكمية</div>
+                  <div class="inv-line-cell-val num">${fmt(l.qty, 4)}</div>
+                </div>
+                <div class="stat-box" style="padding:7px 6px;">
+                  <div class="inv-line-cell-lbl">سعر الوحدة</div>
+                  <div class="inv-line-cell-val num">${fmt(l.unit_price, priceDec)}</div>
+                </div>
+                <div class="stat-box" style="padding:7px 6px;background:#dcfce7;border-color:#bbf7d0;">
+                  <div class="inv-line-cell-lbl" style="color:#166534;">الإجمالي</div>
+                  <div class="inv-line-cell-val num" style="color:#14532d;">${fmt(l.qty * l.unit_price, dec)}</div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
       }
       recalcInvoiceTotals();
     }
@@ -2977,9 +3174,8 @@
     }
 
     async function cancelVoucher(id, docNo) {
-      const reason = prompt(`إلغاء السند المالي رقم #${docNo}.
-اكتب سبب الإلغاء:`);
-      if (!reason || !reason.trim()) return;
+      const reason = await uiPromptReason(`إلغاء السند المالي رقم #${docNo}. اكتب سبب الإلغاء:`, 'إلغاء السند المالي', 'اكتب سبب الإلغاء...');
+      if (!reason) return;
       const { error } = await sb.rpc('rpc_cancel_voucher', { p_voucher_id: id, p_reason: reason.trim() });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم إلغاء السند بنجاح', 'success');
@@ -3094,9 +3290,8 @@
     }
 
     async function voidManufacturingOrder(orderId, docNo) {
-      const reason = prompt(`إلغاء سند التصنيع #${docNo}.
-اكتب سبب الإلغاء:`);
-      if (!reason || !reason.trim()) return;
+      const reason = await uiPromptReason(`إلغاء سند التصنيع #${docNo}. اكتب سبب الإلغاء:`, 'إلغاء سند التصنيع', 'اكتب سبب الإلغاء...');
+      if (!reason) return;
       const { error } = await sb.rpc('rpc_void_manufacturing', { p_order_id: orderId, p_reason: reason.trim() });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast(`تم إلغاء السند #${docNo} عكسياً`, 'success');
@@ -3154,9 +3349,8 @@
     async function resolveTransfer(id, action) {
       let reason = null;
       if (action === 'reject') {
-        reason = prompt('اذكر سبب رفض التحويل:');
-        if (!reason || !reason.trim()) return;
-        reason = reason.trim();
+        reason = await uiPromptReason('اذكر سبب رفض التحويل:', 'رفض التحويل', 'اكتب سبب الرفض...');
+        if (!reason) return;
       }
       const { error } = await sb.rpc('rpc_resolve_transfer', { p_transfer_id: id, p_action: action, p_reject_reason: reason });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
