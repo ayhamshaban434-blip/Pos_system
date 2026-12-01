@@ -1038,10 +1038,6 @@
                   <label>الفرع</label>
                   <select id="vch-branch"></select>
                 </div>
-                <div class="admin-only">
-                  <label>الفرع</label>
-                  <select id="vch-branch"></select>
-                </div>
                 <div id="vch-mode-wrap">
                   <label>جهة السند</label>
                   <select id="vch-mode" onchange="onVoucherModeChange()">
@@ -2252,7 +2248,7 @@
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
 
-    function discardCurrentInvoiceDraft() {
+    async function discardCurrentInvoiceDraft() {
       const hasAnyContent =
         invLines.length > 0 ||
         Boolean(document.getElementById('inv-discount')?.value) ||
@@ -2493,33 +2489,43 @@
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
-
-      const rawEmail = document.getElementById('login-email').value.trim();
-      let email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
-      const password = document.getElementById('login-password').value;
-
       const btn = document.getElementById('login-btn');
-      btn.disabled = true;
-      btn.textContent = 'جاري الدخول...';
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          toast('تعذر تحميل مكتبة الاتصال بالخادم، يرجى إعادة تحميل الصفحة', 'error');
+          return;
+        }
+        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
 
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-      btn.textContent = 'تسجيل الدخول';
+        const rawEmail = document.getElementById('login-email').value.trim();
+        let email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
+        const password = document.getElementById('login-password').value;
 
-      if (error) {
-        toast('فشل تسجيل الدخول: ' + error.message, 'error');
-        return;
+        btn.disabled = true;
+        btn.textContent = 'جاري الدخول...';
+
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = 'تسجيل الدخول';
+
+        if (error) {
+          toast('فشل تسجيل الدخول: ' + error.message, 'error');
+          return;
+        }
+
+        if (document.getElementById('remember-creds').checked) {
+          localStorage.setItem('saved_login_email', rawEmail);
+          localStorage.setItem('saved_login_pass', password);
+        } else {
+          localStorage.removeItem('saved_login_pass');
+        }
+
+        await bootApp(data.user);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'تسجيل الدخول';
+        toast('حدث خطأ أثناء تسجيل الدخول: ' + (err?.message || err), 'error');
       }
-
-      if (document.getElementById('remember-creds').checked) {
-        localStorage.setItem('saved_login_email', rawEmail);
-        localStorage.setItem('saved_login_pass', password);
-      } else {
-        localStorage.removeItem('saved_login_pass');
-      }
-
-      await bootApp(data.user);
     });
 
     async function logoutUser() {
