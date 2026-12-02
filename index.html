@@ -348,6 +348,99 @@
     @media (max-width: 720px) {
       .inv-desktop-table { display: none; }
       .inv-mobile-list { display: block; }
+
+      /* Unified Mobile Card Layout for All Tables & Reports */
+      .table-wrap:not(.inv-desktop-table) {
+        overflow: visible;
+        border: none;
+        background: transparent;
+      }
+      .table-wrap:not(.inv-desktop-table) table,
+      #inv-detail-modal table,
+      #trf-detail-modal table {
+        min-width: 0 !important;
+        width: 100%;
+        display: block;
+      }
+      .table-wrap:not(.inv-desktop-table) thead,
+      #inv-detail-modal thead,
+      #trf-detail-modal thead {
+        display: none;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody,
+      #inv-detail-modal tbody,
+      #trf-detail-modal tbody {
+        display: block;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody tr,
+      #inv-detail-modal tbody tr,
+      #trf-detail-modal tbody tr {
+        display: block;
+        background: #f7fcfa;
+        border: 1.5px solid #b7dcd0;
+        border-radius: 12px;
+        padding: 8px 12px;
+        margin-bottom: 9px;
+        box-shadow: 0 2px 6px rgba(15, 41, 38, 0.05);
+      }
+      .table-wrap:not(.inv-desktop-table) tbody tr:nth-child(even),
+      #inv-detail-modal tbody tr:nth-child(even),
+      #trf-detail-modal tbody tr:nth-child(even) {
+        background: #e6f4ef;
+        border-color: #a9d4c5;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody tr:last-child,
+      #inv-detail-modal tbody tr:last-child,
+      #trf-detail-modal tbody tr:last-child {
+        margin-bottom: 0;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody tr:hover td,
+      #inv-detail-modal tbody tr:hover td,
+      #trf-detail-modal tbody tr:hover td {
+        background: transparent;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td,
+      #inv-detail-modal tbody td,
+      #trf-detail-modal tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 2px;
+        border-bottom: 1px dashed rgba(15, 118, 110, 0.18);
+        white-space: normal;
+        text-align: left;
+        word-break: break-word;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td:last-child,
+      #inv-detail-modal tbody td:last-child,
+      #trf-detail-modal tbody td:last-child {
+        border-bottom: none;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td::before,
+      #inv-detail-modal tbody td::before,
+      #trf-detail-modal tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--muted);
+        text-align: right;
+        flex-shrink: 0;
+        margin-left: 8px;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td[colspan],
+      #inv-detail-modal tbody td[colspan],
+      #trf-detail-modal tbody td[colspan] {
+        display: block;
+        text-align: center;
+        border-bottom: none;
+        padding: 10px 4px;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td[colspan]::before,
+      #inv-detail-modal tbody td[colspan]::before,
+      #trf-detail-modal tbody td[colspan]::before {
+        display: none;
+      }
     }
 
     /* Summary Box */
@@ -4979,7 +5072,43 @@
       }
     });
 
+    // =========================================================================
+    // UNIFIED MOBILE TABLE LABELER (AUTO-APPLIES HEADERS TO ALL TABLES/REPORTS)
+    // =========================================================================
+    function applyMobileTableLabels(root = document) {
+      const tables = root.tagName === 'TABLE' ? [root] : root.querySelectorAll('table');
+      tables.forEach(tbl => {
+        const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        if (!headers.length) return;
+        tbl.querySelectorAll('tbody tr').forEach(tr => {
+          const cells = tr.children;
+          for (let i = 0; i < cells.length; i++) {
+            const td = cells[i];
+            if (td.tagName !== 'TD' || td.hasAttribute('colspan')) continue;
+            const lbl = headers[i] || '';
+            if (td.getAttribute('data-label') !== lbl) {
+              td.setAttribute('data-label', lbl);
+            }
+          }
+        });
+      });
+    }
+
+    function initMobileTableObserver() {
+      applyMobileTableLabels(document);
+      const observer = new MutationObserver((mutations) => {
+        const touchedTables = new Set();
+        for (const m of mutations) {
+          const tbl = m.target?.closest ? m.target.closest('table') : null;
+          if (tbl) touchedTables.add(tbl);
+        }
+        touchedTables.forEach(tbl => applyMobileTableLabels(tbl));
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
+      initMobileTableObserver();
       onPartyTypeChange();
       if (initSupabaseClient()) {
         const { data } = await sb.auth.getSession();
