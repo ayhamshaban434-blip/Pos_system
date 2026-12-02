@@ -1657,8 +1657,26 @@
               <span>تقرير موجودات المخزن والأسعار</span>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')">📥 تصدير الجرد Excel</button>
             </div>
+            <div class="grid grid-3 mb-2">
+              <div class="admin-or-purch">
+                <label>المستودع</label>
+                <select id="inv-report-warehouse" onchange="renderItemsTable()">
+                  <option value="all">الكل</option>
+                </select>
+              </div>
+              <div>
+                <label>الصنف</label>
+                <select id="inv-report-category" onchange="renderItemsTable()">
+                  <option value="all">الكل</option>
+                </select>
+              </div>
+              <div>
+                <label>التاريخ</label>
+                <input type="date" id="inv-report-date" onchange="onInventoryDateChange()" />
+              </div>
+            </div>
             <div class="mb-2">
-              <input type="text" id="items-table-search" placeholder="🔍 ابحث عن مادة بالاسم أو التصنيف..." oninput="renderItemsTable()" />
+              <input type="text" id="items-table-search" placeholder="🔍 ابحث عن مادة بالاسم أو الصنف..." oninput="renderItemsTable()" />
             </div>
             <div class="table-wrap">
               <table>
@@ -2417,6 +2435,8 @@
     let trfLines = [];
     let adjLines = [];
     let currentPartyStatementRows = [];
+    let stockAsOfDate = null;
+    let stockAsOfRows = null;
 
     const fmt = (n, dec = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
     const roundSyp = (amount) => {
@@ -3095,6 +3115,7 @@
       document.getElementById('mfg-date').value = todayIso;
       if (document.getElementById('rep-date-from')) document.getElementById('rep-date-from').value = todayIso;
       if (document.getElementById('rep-date-to')) document.getElementById('rep-date-to').value = todayIso;
+      if (document.getElementById('inv-report-date')) document.getElementById('inv-report-date').value = todayIso;
       renderQueueBanner();
       await refreshAllData();
       restoreInvoiceDraft();
@@ -3139,6 +3160,12 @@
         state.units = resUnit.data || [];
         state.items = resItems.data || [];
         state.branchStock = resStock.data || [];
+        const invDateEl = document.getElementById('inv-report-date');
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (!invDateEl || !invDateEl.value || invDateEl.value >= todayStr) {
+          stockAsOfDate = null;
+          stockAsOfRows = null;
+        }
         state.parties = resParties.data || [];
         state.accounts = resAcc.data || [];
         state.invoices = resInv.data || [];
@@ -3224,6 +3251,21 @@
 
       document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+
+      const invRepWh = document.getElementById('inv-report-warehouse');
+      if (invRepWh) {
+        const prevWh = invRepWh.value || 'all';
+        invRepWh.innerHTML = `<option value="all">الكل</option>` + whOpts;
+        if ([...invRepWh.options].some(o => o.value === prevWh)) invRepWh.value = prevWh;
+      }
+
+      const invRepCat = document.getElementById('inv-report-category');
+      if (invRepCat) {
+        const prevCat = invRepCat.value || 'all';
+        invRepCat.innerHTML = `<option value="all">الكل</option>` +
+          state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        if ([...invRepCat.options].some(o => o.value === prevCat)) invRepCat.value = prevCat;
+      }
 
       const validAccounts = state.accounts.filter(a => a.is_active && (!isPurch || Number(a.group_no) === 3));
       document.getElementById('vch-account').innerHTML = validAccounts.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
@@ -4984,25 +5026,90 @@
     // =========================================================================
     // RENDER ALL TABLES
     // =========================================================================
+    function getReportStockQty(branchId, itemId) {
+      const source = Array.isArray(stockAsOfRows) ? stockAsOfRows : state.branchStock;
+      return Number(source.find(s => Number(s.branch_id) === Number(branchId) && Number(s.item_id) === Number(itemId))?.qty || 0);
+    }
+
+    async function onInventoryDateChange() {
+      const dateEl = document.getElementById('inv-report-date');
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const chosenDate = dateEl?.value || todayIso;
+
+      if (chosenDate >= todayIso) {
+        stockAsOfDate = null;
+        stockAsOfRows = null;
+        renderItemsTable();
+        return;
+      }
+
+      if (!sb || !navigator.onLine) {
+        toast('جلب الجرد لتاريخ سابق يتطلب اتصالاً بالإنترنت', 'error');
+        return;
+      }
+
+      try {
+        const { data, error } = await sb.rpc('rpc_get_stock_as_of', { p_as_of_date: chosenDate });
+        if (error) {
+          stockAsOfDate = null;
+          stockAsOfRows = null;
+          toast('لتفعيل الجرد حسب تاريخ سابق، نفّذ كود دالة rpc_get_stock_as_of في Supabase أولاً', 'info');
+          renderItemsTable();
+          return;
+        }
+        stockAsOfDate = chosenDate;
+        stockAsOfRows = data || [];
+        renderItemsTable();
+      } catch (e) {
+        stockAsOfDate = null;
+        stockAsOfRows = null;
+        toast('تعذر جلب جرد التاريخ المحدد', 'error');
+        renderItemsTable();
+      }
+    }
+
     function renderItemsTable() {
       const isAdmin = userProfile?.role === 'admin';
       const canManageItems = isAdmin || userProfile?.role === 'purchasing';
       const q = (document.getElementById('items-table-search')?.value || '').trim().toLowerCase();
+      const whFilter = canManageItems ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
+      const catFilter = document.getElementById('inv-report-category')?.value || 'all';
+
       const typeBadges = {
         commercial: '<span class="badge badge-info">تجارية</span>',
         raw: '<span class="badge badge-warning">أولية</span>',
         manufactured: '<span class="badge badge-success">مُصنّع</span>'
       };
+
+      const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
+      const activeWhs = realWhs.length ? realWhs : state.branches;
+
+      const calcItemQty = (itemId) => {
+        if (!canManageItems && userProfile?.branch_id) {
+          return getReportStockQty(userProfile.branch_id, itemId);
+        }
+        if (whFilter !== 'all') {
+          return getReportStockQty(Number(whFilter), itemId);
+        }
+        return activeWhs.reduce((sum, b) => sum + getReportStockQty(b.id, itemId), 0);
+      };
+
       const filtered = state.items.filter(it => {
         const cat = state.categories.find(c => c.id === it.category_id)?.name || '';
         const matchesQuery = !q || it.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
         if (!matchesQuery) return false;
+        if (catFilter !== 'all' && String(it.category_id) !== String(catFilter)) return false;
+
+        const qtyVal = calcItemQty(it.id);
         if (!canManageItems && userProfile?.branch_id) {
-          return getStockQty(userProfile.branch_id, it.id) > 0;
+          return qtyVal > 0;
+        }
+        if (canManageItems && whFilter !== 'all') {
+          return qtyVal > 0;
         }
         return true;
       });
-      const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
+
       document.getElementById('items-list-body').innerHTML = filtered.map(it => {
         const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
         const prices = getItemEffectivePrices(it);
@@ -5011,9 +5118,7 @@
           : (it.price_currency === 'SYP'
               ? '<span class="badge badge-warning">ل.س ثابت</span>'
               : '<span class="badge badge-info">$ متغير</span>');
-        const stockText = canManageItems
-          ? (realWhs.length ? realWhs : state.branches).map(b => `${b.name}: ${fmt(getStockQty(b.id, it.id), 2)}`).join(' | ')
-          : fmt(getStockQty(userProfile.branch_id, it.id), 3);
+        const qtyVal = calcItemQty(it.id);
         return `
           <tr>
             <td class="font-bold">${it.name}</td>
@@ -5023,9 +5128,9 @@
             <td>${currBadge}</td>
             <td class="num">$${fmt(prices.usd, 2)}</td>
             <td class="num font-bold">${fmt(prices.syp, 0)}</td>
-            <td class="text-xs font-bold">${stockText}</td>
+            <td class="num font-bold">${fmt(qtyVal, 3)}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد متوفرة برصيد في المستودع</td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة في المخزن</td></tr>`;
       document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManageItems));
       renderCardsItemsCatalog();
     }
