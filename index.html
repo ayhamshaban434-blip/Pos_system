@@ -1468,7 +1468,7 @@
                 <div id="vch-party-wrap">
                   <label>الزبون / المورد</label>
                   <input type="text" id="vch-party-search" placeholder="🔍 بحث بالاسم..." oninput="filterVchParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                  <select id="vch-party"></select>
+                  <select id="vch-party" onchange="onVchPartySelect()"></select>
                 </div>
                 <div id="vch-account-wrap" class="hidden">
                   <label>الحساب</label>
@@ -3868,24 +3868,61 @@
     }
 
     function filterVchParties() {
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
       const isPurch = userProfile?.role === 'purchasing';
       const isBranch = userProfile?.role === 'branch';
       const q = (document.getElementById('vch-party-search')?.value || '').trim().toLowerCase();
-      document.getElementById('vch-party').innerHTML = state.parties
-        .filter(p => {
-          if (!p.is_active) return false;
-          if (isPurch && p.party_type !== 'supplier') return false;
-          if (isBranch && p.party_type !== 'customer') return false;
-          return !q || p.name.toLowerCase().includes(q);
-        })
-        .map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+      const targetType = vType === 'receipt' ? 'customer' : (vType === 'payment' ? 'supplier' : null);
+
+      const list = state.parties.filter(p => {
+        if (!p.is_active) return false;
+        if (targetType && p.party_type !== targetType) return false;
+        if (isPurch && p.party_type !== 'supplier') return false;
+        if (isBranch && p.party_type !== 'customer') return false;
+        return !q || p.name.toLowerCase().includes(q);
+      });
+
+      const sel = document.getElementById('vch-party');
+      sel.innerHTML = list.length
+        ? list.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('')
+        : `<option value="">لا توجد حسابات مطابقة</option>`;
+
+      // Auto-match currency to selected party
+      if (list.length && document.getElementById('vch-mode')?.value === 'party' && vType !== 'exchange') {
+        const firstParty = list[0];
+        if (firstParty?.currency) document.getElementById('vch-currency').value = firstParty.currency;
+      }
+    }
+
+    function onVchPartySelect() {
+      const pid = Number(document.getElementById('vch-party')?.value);
+      const p = state.parties.find(x => x.id === pid);
+      if (p?.currency && document.getElementById('vch-currency')) {
+        document.getElementById('vch-currency').value = p.currency;
+      }
+    }
+
+    function filterVchAccounts() {
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      const isPurch = userProfile?.role === 'purchasing';
+      const allowedGroups = isPurch
+        ? [3]
+        : (vType === 'payment' ? [1, 2, 3] : [1, 2, 4]);
+      const validAccounts = state.accounts.filter(a => a.is_active && allowedGroups.includes(Number(a.group_no)));
+      const sel = document.getElementById('vch-account');
+      if (sel) {
+        sel.innerHTML = validAccounts.length
+          ? validAccounts.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('')
+          : `<option value="">لا توجد حسابات مناسبة</option>`;
+      }
     }
 
     function onVoucherModeChange() {
       const mode = document.getElementById('vch-mode').value;
       document.getElementById('vch-party-wrap').classList.toggle('hidden', mode !== 'party');
       document.getElementById('vch-account-wrap').classList.toggle('hidden', mode !== 'account');
-      filterVchParties();
+      if (mode === 'party') filterVchParties();
+      else filterVchAccounts();
     }
 
     function onVoucherCurrChange() {
@@ -3910,12 +3947,35 @@
       const amt = parseFormattedNum(document.getElementById('vch-amount').value);
       if (!amt || amt <= 0) { toast('يرجى إدخال مبلغ صحيح', 'error'); return; }
 
+      const partyId = (!isFx && mode === 'party' && document.getElementById('vch-party').value)
+        ? Number(document.getElementById('vch-party').value)
+        : null;
+      const accountId = (!isFx && mode === 'account' && document.getElementById('vch-account').value)
+        ? Number(document.getElementById('vch-account').value)
+        : null;
+
+      let rpcVoucherType = '';
+      if (isFx) {
+        rpcVoucherType = 'fx_exchange';
+      } else if (mode === 'party') {
+        if (!partyId) { toast('يرجى اختيار الزبون أو المورد أولاً', 'error'); return; }
+        rpcVoucherType = vType === 'receipt' ? 'receipt_customer' : 'payment_supplier';
+      } else {
+        if (!accountId) { toast('يرجى اختيار الحساب أولاً', 'error'); return; }
+        const acc = state.accounts.find(a => a.id === accountId);
+        if (acc && Number(acc.group_no) === 1) {
+          rpcVoucherType = vType === 'receipt' ? 'asset_sell' : 'asset_buy';
+        } else {
+          rpcVoucherType = vType === 'receipt' ? 'revenue' : 'expense';
+        }
+      }
+
       const payload = {
         p_branch_id: getActiveBranchId('vch-branch'),
-        p_voucher_type: vType,
-        p_settlement_mode: mode,
-        p_party_id: (!isFx && mode === 'party') ? Number(document.getElementById('vch-party').value) : null,
-        p_account_id: (!isFx && mode === 'account') ? Number(document.getElementById('vch-account').value) : null,
+        p_voucher_type: rpcVoucherType,
+        p_settlement_mode: 'cash',
+        p_party_id: partyId,
+        p_account_id: accountId,
         p_currency: document.getElementById('vch-currency').value,
         p_amount: amt,
         p_target_currency: isFx ? (document.getElementById('vch-currency').value === 'SYP' ? 'USD' : 'SYP') : null,
@@ -4974,8 +5034,8 @@
       const expAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 3).map(a => a.id));
       const revAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 4).map(a => a.id));
 
-      const expVchs = vchs.filter(v => v.voucher_type === 'payment' && (!v.party_id || (v.account_id && expAccounts.has(v.account_id))));
-      const revVchs = vchs.filter(v => v.voucher_type === 'receipt' && v.account_id && revAccounts.has(v.account_id));
+      const expVchs = vchs.filter(v => (v.voucher_type === 'expense' || v.voucher_type === 'payment') && (!v.party_id || (v.account_id && expAccounts.has(v.account_id))));
+      const revVchs = vchs.filter(v => (v.voucher_type === 'revenue' || v.voucher_type === 'receipt') && v.account_id && revAccounts.has(v.account_id));
 
       const expSypRaw = expVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
       const expUsdRaw = expVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -5274,7 +5334,7 @@
       state.vouchers.filter(v => v.party_id === partyId && v.status === 'posted').forEach(v => {
         const ts = v.created_at || v.posted_at || '';
         const amt = toPartyCurr(v.amount, v.currency, v.exchange_rate || rateFallback);
-        const isReceipt = v.voucher_type === 'receipt';
+        const isReceipt = v.voucher_type === 'receipt_customer' || v.voucher_type === 'receipt';
         const baseDesc = isReceipt ? 'سند قبض' : 'سند صرف';
         movementRows.push({
           sortTs: ts, sortSub: 0, sortId: Number(v.id || 0),
@@ -6072,14 +6132,22 @@
 
       const vchLabels = {
         receipt: '<span class="badge badge-success">قبض</span>',
+        receipt_customer: '<span class="badge badge-success">قبض زبون</span>',
+        revenue: '<span class="badge badge-success">إيراد / رأس مال</span>',
         payment: '<span class="badge badge-danger">صرف</span>',
-        exchange: '<span class="badge badge-info">تصريف</span>'
+        payment_supplier: '<span class="badge badge-danger">دفع مورد</span>',
+        expense: '<span class="badge badge-danger">مصروف</span>',
+        exchange: '<span class="badge badge-info">تصريف</span>',
+        fx_exchange: '<span class="badge badge-info">تصريف عملة</span>',
+        asset_buy: '<span class="badge badge-warning">شراء أصل</span>',
+        asset_sell: '<span class="badge badge-info">بيع أصل</span>',
+        opening_cash: '<span class="badge badge-info">افتتاحي صندوق</span>'
       };
       document.getElementById('vouchers-list-body').innerHTML = state.vouchers.map(v => {
         let targetName = '-';
         if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `#${v.party_id}`;
         else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `#${v.account_id}`;
-        else if (v.voucher_type === 'exchange') targetName = `تصريف (${fmt(v.target_amount, 2)})`;
+        else if (v.voucher_type === 'exchange' || v.voucher_type === 'fx_exchange') targetName = `تصريف (${fmt(v.target_amount, 2)})`;
         return `
           <tr>
             <td class="num font-bold">#${v.doc_no || v.id}</td>
