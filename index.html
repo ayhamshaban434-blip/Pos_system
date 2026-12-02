@@ -1306,7 +1306,7 @@
               </div>
               <div>
                 <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
-                <input type="number" id="inv-discount" min="0" step="any" placeholder="0" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
+                <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
               </div>
               <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
                 <div class="stat-label" style="color:var(--primary-dark);">الصافي المطلوب</div>
@@ -1320,11 +1320,11 @@
               <div class="grid grid-4">
                 <div>
                   <label>المدفوع بالليرة (SYP)</label>
-                  <input type="number" id="inv-paid-syp" min="0" step="any" placeholder="0" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
+                  <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
                 </div>
                 <div>
                   <label>المدفوع بالدولار (USD)</label>
-                  <input type="number" id="inv-paid-usd" min="0" step="any" placeholder="0" oninput="recalcInvoiceTotals();saveInvoiceDraft();" />
+                  <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
                 </div>
                 <div>
                   <label>سعر صرف الدولار المدفوع</label>
@@ -1486,7 +1486,7 @@
                 </div>
                 <div>
                   <label id="vch-amt-label">المبلغ</label>
-                  <input type="number" id="vch-amount" step="any" min="0.01" oninput="recalcVoucherFx()" />
+                  <input type="text" id="vch-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx()" />
                 </div>
                 <div id="vch-fx-rate-wrap" class="hidden">
                   <label>سعر الصرف المنفّذ</label>
@@ -1494,7 +1494,7 @@
                 </div>
                 <div id="vch-fx-target-wrap" class="hidden">
                   <label>المبلغ المقابل (<span id="vch-target-curr-lbl">USD</span>)</label>
-                  <input type="number" id="vch-target-amount" step="any" min="0.01" />
+                  <input type="text" id="vch-target-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this)" />
                 </div>
               </div>
 
@@ -1531,7 +1531,7 @@
                 </div>
                 <div>
                   <label>المبلغ المحوّل</label>
-                  <input type="number" id="trf-cash-amount" step="any" min="0.01" />
+                  <input type="text" id="trf-cash-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this)" />
                 </div>
               </div>
               <div class="mb-2">
@@ -2115,7 +2115,7 @@
           <div class="grid grid-3 mb-2 admin-only" style="background:#eaf5f1;padding:10px;border-radius:10px;border:1px solid #c5e3d9;">
             <div>
               <label>الرصيد الافتتاحي (مقابل رأس المال)</label>
-              <input type="number" id="party-opening-balance" step="any" min="0" placeholder="0" />
+              <input type="text" id="party-opening-balance" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this)" />
             </div>
             <div>
               <label>طبيعة الرصيد الافتتاحي</label>
@@ -3741,14 +3741,14 @@
     function recalcInvoiceTotals() {
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const discount = Number(document.getElementById('inv-discount').value || 0);
+      const discount = parseFormattedNum(document.getElementById('inv-discount').value);
       const net = Math.max(0, subtotal - discount);
 
       document.getElementById('inv-subtotal').textContent = fmt(subtotal, curr === 'SYP' ? 0 : 2);
       document.getElementById('inv-net-total').textContent = fmt(net, curr === 'SYP' ? 0 : 2);
 
-      const paidSyp = Number(document.getElementById('inv-paid-syp').value || 0);
-      const paidUsd = Number(document.getElementById('inv-paid-usd').value || 0);
+      const paidSyp = parseFormattedNum(document.getElementById('inv-paid-syp').value);
+      const paidUsd = parseFormattedNum(document.getElementById('inv-paid-usd').value);
       const usdRate = Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate || 1);
 
       if (curr === 'SYP') {
@@ -3765,12 +3765,12 @@
     function fillExactCash() {
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const net = Math.max(0, subtotal - Number(document.getElementById('inv-discount').value || 0));
+      const net = Math.max(0, subtotal - parseFormattedNum(document.getElementById('inv-discount').value));
       if (curr === 'SYP') {
-        document.getElementById('inv-paid-syp').value = net;
+        document.getElementById('inv-paid-syp').value = net > 0 ? formatNumForInput(net, 0) : '';
         document.getElementById('inv-paid-usd').value = '';
       } else {
-        document.getElementById('inv-paid-usd').value = net;
+        document.getElementById('inv-paid-usd').value = net > 0 ? formatNumForInput(net, 2) : '';
         document.getElementById('inv-paid-syp').value = '';
       }
       recalcInvoiceTotals();
@@ -3795,9 +3795,9 @@
         p_invoice_type: invType,
         p_party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
         p_currency: document.getElementById('inv-currency').value,
-        p_discount_amount: Number(document.getElementById('inv-discount').value || 0),
-        p_paid_syp: Number(document.getElementById('inv-paid-syp').value || 0),
-        p_paid_usd: Number(document.getElementById('inv-paid-usd').value || 0),
+        p_discount_amount: parseFormattedNum(document.getElementById('inv-discount').value),
+        p_paid_syp: parseFormattedNum(document.getElementById('inv-paid-syp').value),
+        p_paid_usd: parseFormattedNum(document.getElementById('inv-paid-usd').value),
         p_paid_usd_rate: Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate),
         p_change_syp: Number(document.getElementById('inv-change-syp').value || 0),
         p_return_reason: returnReason,
@@ -3897,16 +3897,17 @@
     function recalcVoucherFx() {
       if (document.getElementById('vch-type').value !== 'exchange') return;
       const curr = document.getElementById('vch-currency').value;
-      const amt = Number(document.getElementById('vch-amount').value || 0);
+      const amt = parseFormattedNum(document.getElementById('vch-amount').value);
       const rate = Number(document.getElementById('vch-custom-rate').value || state.settings.exchange_rate || 1);
-      document.getElementById('vch-target-amount').value = curr === 'SYP' ? (amt / rate).toFixed(2) : Math.round(amt * rate);
+      const targetVal = curr === 'SYP' ? Number((amt / rate).toFixed(2)) : Math.round(amt * rate);
+      document.getElementById('vch-target-amount').value = amt > 0 ? formatNumForInput(targetVal, curr === 'SYP' ? 2 : 0) : '';
     }
 
     async function submitVoucher() {
       const vType = document.getElementById('vch-type').value;
       const isFx = vType === 'exchange';
       const mode = isFx ? 'fx' : document.getElementById('vch-mode').value;
-      const amt = Number(document.getElementById('vch-amount').value);
+      const amt = parseFormattedNum(document.getElementById('vch-amount').value);
       if (!amt || amt <= 0) { toast('يرجى إدخال مبلغ صحيح', 'error'); return; }
 
       const payload = {
@@ -3918,7 +3919,7 @@
         p_currency: document.getElementById('vch-currency').value,
         p_amount: amt,
         p_target_currency: isFx ? (document.getElementById('vch-currency').value === 'SYP' ? 'USD' : 'SYP') : null,
-        p_target_amount: isFx ? Number(document.getElementById('vch-target-amount').value) : null,
+        p_target_amount: isFx ? parseFormattedNum(document.getElementById('vch-target-amount').value) : null,
         p_custom_rate: isFx ? Number(document.getElementById('vch-custom-rate').value) : null,
         p_impact_target: null,
         p_notes: document.getElementById('vch-notes').value.trim() || null
@@ -3966,7 +3967,7 @@
       const fromBr = Number(document.getElementById('trf-cash-from').value);
       const toBr = Number(document.getElementById('trf-cash-to').value);
       const curr = document.getElementById('trf-cash-currency').value;
-      const amt = Number(document.getElementById('trf-cash-amount').value);
+      const amt = parseFormattedNum(document.getElementById('trf-cash-amount').value);
       const notes = document.getElementById('trf-cash-notes').value.trim() || null;
 
       if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس الصندوق', 'error'); return; }
@@ -4214,7 +4215,7 @@
       const t = state.transfers.find(x => x.id === transferId);
       if (!t) return;
       activeDetailTransfer = t;
-      const stLabel = (t.status === 'pending' || t.status === 'in_transit') ? 'بالطريق' : (t.status === 'accepted' ? 'مُستلم' : 'مرفوض');
+      const stLabel = (t.status === 'pending' || t.status === 'in_transit') ? 'بالطريق' : ((t.status === 'accepted' || t.status === 'received') ? 'مُستلم' : 'مرفوض');
 
       document.getElementById('trfd-title').textContent = `تحويل مخزني #${t.doc_no || t.id}`;
       document.getElementById('trfd-meta').textContent = `من: ${getBranchName(t.from_branch_id)} ← إلى: ${getBranchName(t.to_branch_id)} • ${stLabel} • ${(t.created_at || '').slice(0, 10)}`;
@@ -4292,14 +4293,15 @@
     }
 
     async function resolveTransfer(id, action) {
+      const rpcAction = action === 'accept' ? 'receive' : action;
       let reason = null;
-      if (action === 'reject') {
+      if (rpcAction === 'reject') {
         reason = await uiPromptReason('اذكر سبب رفض التحويل:', 'رفض التحويل', 'اكتب سبب الرفض...');
         if (!reason) return;
       }
-      const { error } = await sb.rpc('rpc_resolve_transfer', { p_transfer_id: id, p_action: action, p_reject_reason: reason });
+      const { error } = await sb.rpc('rpc_resolve_transfer', { p_transfer_id: id, p_action: rpcAction, p_reject_reason: reason });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast(action === 'accept' ? 'تم استلام التحويل بنجاح' : 'تم رفض التحويل وإعادته للمرسل', 'success');
+      toast(rpcAction === 'receive' ? 'تم استلام التحويل بنجاح' : 'تم رفض التحويل وإعادته للمرسل', 'success');
       await refreshAllData();
     }
 
@@ -4729,7 +4731,7 @@
       const opBalEl = document.getElementById('party-opening-balance');
       const opTypeEl = document.getElementById('party-opening-type');
       const opDateEl = document.getElementById('party-opening-date');
-      if (opBalEl) opBalEl.value = Number(p.opening_balance || 0) > 0 ? Number(p.opening_balance) : '';
+      if (opBalEl) opBalEl.value = Number(p.opening_balance || 0) > 0 ? formatNumForInput(Number(p.opening_balance), p.currency === 'SYP' ? 0 : 2) : '';
       if (opTypeEl) opTypeEl.value = p.opening_balance_type || (p.party_type === 'supplier' ? 'credit' : 'debit');
       if (opDateEl) opDateEl.value = p.opening_balance_date || new Date().toISOString().slice(0, 10);
 
@@ -4768,7 +4770,7 @@
       };
 
       if (isAdmin) {
-        const opBal = Math.max(0, Number(document.getElementById('party-opening-balance')?.value || 0));
+        const opBal = Math.max(0, parseFormattedNum(document.getElementById('party-opening-balance')?.value));
         const opType = document.getElementById('party-opening-type')?.value || (pt === 'supplier' ? 'credit' : 'debit');
         const opDate = document.getElementById('party-opening-date')?.value || new Date().toISOString().slice(0, 10);
         payload.opening_balance = opBal;
@@ -6096,9 +6098,9 @@
         const isPending = t.status === 'pending' || t.status === 'in_transit';
         const canResolve = isPending && (isAdmin || t.to_branch_id === userProfile.branch_id);
         const detail = isCash ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 2)} ${t.currency}` : `${(t.transfer_items || []).length} أصناف`;
-        const stBadge = isPending ? '<span class="badge badge-warning">بالطريق</span>' : (t.status === 'accepted' ? '<span class="badge badge-success">مُستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
+        const stBadge = isPending ? '<span class="badge badge-warning">بالطريق</span>' : ((t.status === 'accepted' || t.status === 'received') ? '<span class="badge badge-success">مُستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
         const actionsHtml = canResolve
-          ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'accept')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'reject')">رفض</button></div>`
+          ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'receive')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id}, 'reject')">رفض</button></div>`
           : '-';
         if (isCash) {
           return `
