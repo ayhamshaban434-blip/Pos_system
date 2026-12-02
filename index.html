@@ -448,22 +448,6 @@
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 18px; font-weight: 800; color: var(--secondary); margin-top: 2px; }
 
-    /* Offline Queue Banner */
-    .queue-banner {
-      background: #fef3c7;
-      border: 1.5px solid #f59e0b;
-      color: #92400e;
-      padding: 10px 14px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 13.5px;
-    }
-
     /* Toast Notification */
     #toast-container {
       position: fixed;
@@ -804,12 +788,6 @@
     </header>
 
     <main class="container">
-
-      <!-- Offline Sync Queue Banner -->
-      <div id="offline-queue-banner" class="queue-banner hidden">
-        <span>⏳ لديك <strong id="queue-count">0</strong> عمليات محفوظة محلياً بانتظار الإنترنت</span>
-        <button type="button" class="btn-warning btn-sm" onclick="syncOfflineQueue()">مزامنة الآن</button>
-      </div>
 
       <!-- =========================================================
            HOME SCREEN (GRID OF LARGE ICON CARDS)
@@ -2640,7 +2618,7 @@
     }
 
     // =========================================================================
-    // CONNECTION STATUS & OFFLINE SYNC QUEUE
+    // CONNECTION STATUS (DIRECT POSTING + AUTO-DRAFT MODE)
     // =========================================================================
     function updateConnBadge(isOnline) {
       const dot = document.getElementById('conn-dot');
@@ -2655,55 +2633,14 @@
       }
     }
 
-    window.addEventListener('online', () => { updateConnBadge(true); syncOfflineQueue(); });
-    window.addEventListener('offline', () => updateConnBadge(false));
-
-    function getOfflineQueue() {
-      try { return JSON.parse(localStorage.getItem('pos_offline_queue') || '[]'); }
-      catch { return []; }
-    }
-
-    function enqueueOfflineAction(rpcName, payload, label) {
-      const q = getOfflineQueue();
-      q.push({ id: Date.now(), rpcName, payload, label, time: new Date().toISOString() });
-      localStorage.setItem('pos_offline_queue', JSON.stringify(q));
-      renderQueueBanner();
-    }
-
-    function renderQueueBanner() {
-      const q = getOfflineQueue();
-      const banner = document.getElementById('offline-queue-banner');
-      if (!banner) return;
-      if (q.length > 0) {
-        document.getElementById('queue-count').textContent = q.length;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
-    async function syncOfflineQueue() {
-      const q = getOfflineQueue();
-      if (!q.length || !sb || !navigator.onLine) return;
-      const remaining = [];
-      let syncedCount = 0;
-
-      for (const item of q) {
-        const { error } = await sb.rpc(item.rpcName, item.payload);
-        if (error) {
-          remaining.push(item);
-        } else {
-          syncedCount++;
-        }
-      }
-
-      localStorage.setItem('pos_offline_queue', JSON.stringify(remaining));
-      renderQueueBanner();
-      if (syncedCount > 0) {
-        toast(`تمت مزامنة ${syncedCount} عمليات محفوظة مع السحابة بنجاح!`, 'success');
-        await refreshAllData();
-      }
-    }
+    window.addEventListener('online', () => {
+      updateConnBadge(true);
+      toast('عاد الاتصال بالإنترنت، يمكنك الترحيل الآن', 'success');
+    });
+    window.addEventListener('offline', () => {
+      updateConnBadge(false);
+      toast('انقطع الاتصال بالإنترنت — ستبقى المسودات محفوظة على جهازك', 'info');
+    });
 
     // Per-invoice-type independent drafts & lines (sale, purchase, sale_return, purchase_return)
     const INV_TYPES = ['sale', 'purchase', 'sale_return', 'purchase_return'];
@@ -3239,12 +3176,11 @@
       if (document.getElementById('rep-date-to')) document.getElementById('rep-date-to').value = todayIso;
       if (document.getElementById('inv-report-date')) document.getElementById('inv-report-date').value = todayIso;
       if (document.getElementById('party-opening-date')) document.getElementById('party-opening-date').value = todayIso;
-      renderQueueBanner();
+      localStorage.removeItem('pos_offline_queue');
       await refreshAllData();
       restoreInvoiceDraft();
       restoreTransferDraft();
       restoreAdjustmentDraft();
-      await syncOfflineQueue();
     }
 
     // =========================================================================
@@ -3855,16 +3791,23 @@
         if (!navigator.onLine) throw new Error('offline');
         const { error } = await sb.rpc('rpc_post_invoice', payload);
         if (error) {
-          if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) throw new Error('offline');
+          const msg = error.message || '';
+          if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')) {
+            throw new Error('offline');
+          }
           btn.disabled = false;
           btn.textContent = '✅ ترحيل الفاتورة';
-          toast('خطأ في الترحيل: ' + error.message, 'error');
+          toast('خطأ في الترحيل: ' + msg, 'error');
           return;
         }
         toast('تم ترحيل الفاتورة بنجاح!', 'success');
       } catch (netErr) {
-        enqueueOfflineAction('rpc_post_invoice', payload, 'فاتورة');
-        toast('الإنترنت مقطوع: حُفظت الفاتورة في طابور المزامنة التلقائية ⏳', 'info');
+        saveInvoiceDraft();
+        updateConnBadge(navigator.onLine);
+        btn.disabled = false;
+        btn.textContent = '✅ ترحيل الفاتورة';
+        toast('انقطع الإنترنت — الفاتورة محفوظة كمسودة على الشاشة، اضغط ترحيل فور عودة الشبكة', 'error');
+        return;
       }
 
       btn.disabled = false;
@@ -3877,7 +3820,7 @@
       document.getElementById('inv-notes').value = '';
       document.getElementById('inv-return-reason').value = '';
       renderInvoiceLines();
-      if (navigator.onLine) await refreshAllData();
+      await refreshAllData();
     }
 
     // =========================================================================
@@ -3966,21 +3909,26 @@
         if (!navigator.onLine) throw new Error('offline');
         const { error } = await sb.rpc('rpc_post_voucher', payload);
         if (error) {
-          if (error.message.includes('Failed to fetch')) throw new Error('offline');
+          const msg = error.message || '';
+          if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')) {
+            throw new Error('offline');
+          }
           btn.disabled = false;
-          toast('خطأ في السند: ' + error.message, 'error');
+          toast('خطأ في السند: ' + msg, 'error');
           return;
         }
         toast('تم ترحيل السند المالي بنجاح', 'success');
       } catch {
-        enqueueOfflineAction('rpc_post_voucher', payload, 'سند مالي');
-        toast('الإنترنت مقطوع: حُفظ السند للمزامنة التلقائية ⏳', 'info');
+        updateConnBadge(navigator.onLine);
+        btn.disabled = false;
+        toast('انقطع الإنترنت — لم يُرحّل السند، اضغط ترحيل فور عودة الشبكة', 'error');
+        return;
       }
 
       btn.disabled = false;
       document.getElementById('vch-amount').value = '';
       document.getElementById('vch-notes').value = '';
-      if (navigator.onLine) await refreshAllData();
+      await refreshAllData();
     }
 
     async function cancelVoucher(id, docNo) {
