@@ -2104,7 +2104,11 @@
       ========================================================== -->
       <section id="sec-parties" class="sec-panel hidden">
         <div class="card admin-or-purch">
-          <div class="card-title"><span id="party-form-title">➕ إضافة زبون أو مورد جديد</span></div>
+          <div class="card-title">
+            <span id="party-form-title">➕ إضافة زبون أو مورد جديد</span>
+            <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="resetPartyForm()">جديد / إلغاء التعديل</button>
+          </div>
+          <input type="hidden" id="party-edit-id" value="" />
           <div class="grid grid-4 mb-2">
             <div>
               <label>النوع</label>
@@ -2129,7 +2133,28 @@
               <select id="party-branch"></select>
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="saveParty()">💾 حفظ البطاقة</button>
+
+          <div class="grid grid-3 mb-2 admin-only" style="background:#eaf5f1;padding:10px;border-radius:10px;border:1px solid #c5e3d9;">
+            <div>
+              <label>الرصيد الافتتاحي (مقابل رأس المال)</label>
+              <input type="number" id="party-opening-balance" step="any" min="0" placeholder="0" />
+            </div>
+            <div>
+              <label>طبيعة الرصيد الافتتاحي</label>
+              <select id="party-opening-type">
+                <option value="debit">مدين (لنا عليه)</option>
+                <option value="credit">دائن (له علينا)</option>
+              </select>
+            </div>
+            <div>
+              <label>تاريخ الرصيد الافتتاحي</label>
+              <input type="date" id="party-opening-date" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" id="btn-save-party" class="btn-primary" onclick="saveParty()">💾 حفظ البطاقة</button>
+          </div>
         </div>
 
         <div class="card">
@@ -2148,7 +2173,15 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>الاسم</th><th>النوع</th><th>العملة</th><th>الفرع</th><th>الحالة</th></tr>
+                <tr>
+                  <th>الاسم</th>
+                  <th>النوع</th>
+                  <th>العملة</th>
+                  <th>الفرع</th>
+                  <th>الرصيد الافتتاحي</th>
+                  <th>الحالة</th>
+                  <th class="admin-only">تعديل</th>
+                </tr>
               </thead>
               <tbody id="parties-list-body"></tbody>
             </table>
@@ -3205,6 +3238,7 @@
       if (document.getElementById('rep-date-from')) document.getElementById('rep-date-from').value = todayIso;
       if (document.getElementById('rep-date-to')) document.getElementById('rep-date-to').value = todayIso;
       if (document.getElementById('inv-report-date')) document.getElementById('inv-report-date').value = todayIso;
+      if (document.getElementById('party-opening-date')) document.getElementById('party-opening-date').value = todayIso;
       renderQueueBanner();
       await refreshAllData();
       restoreInvoiceDraft();
@@ -4706,21 +4740,79 @@
       const curr = document.getElementById('party-currency');
       curr.value = pt === 'customer' ? 'SYP' : curr.value;
       curr.disabled = pt === 'customer';
+      const editId = document.getElementById('party-edit-id')?.value;
+      const opTypeEl = document.getElementById('party-opening-type');
+      if (!editId && opTypeEl) {
+        opTypeEl.value = pt === 'supplier' ? 'credit' : 'debit';
+      }
+    }
+
+    function editParty(id) {
+      const p = state.parties.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('party-edit-id').value = p.id;
+      document.getElementById('party-type').value = p.party_type || 'customer';
+      onPartyTypeChange();
+      document.getElementById('party-name').value = p.name || '';
+      document.getElementById('party-currency').value = p.currency || 'SYP';
+      document.getElementById('party-branch').value = p.branch_id ? String(p.branch_id) : '';
+      const opBalEl = document.getElementById('party-opening-balance');
+      const opTypeEl = document.getElementById('party-opening-type');
+      const opDateEl = document.getElementById('party-opening-date');
+      if (opBalEl) opBalEl.value = Number(p.opening_balance || 0) > 0 ? Number(p.opening_balance) : '';
+      if (opTypeEl) opTypeEl.value = p.opening_balance_type || (p.party_type === 'supplier' ? 'credit' : 'debit');
+      if (opDateEl) opDateEl.value = p.opening_balance_date || new Date().toISOString().slice(0, 10);
+
+      document.getElementById('party-form-title').textContent = `✏️ تعديل بطاقة: ${p.name}`;
+      document.getElementById('btn-save-party').textContent = '💾 حفظ التعديلات';
+      document.getElementById('btn-party-reset').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetPartyForm() {
+      const isPurch = userProfile?.role === 'purchasing';
+      document.getElementById('party-edit-id').value = '';
+      document.getElementById('party-name').value = '';
+      document.getElementById('party-type').value = isPurch ? 'supplier' : 'customer';
+      document.getElementById('party-branch').value = '';
+      if (document.getElementById('party-opening-balance')) document.getElementById('party-opening-balance').value = '';
+      if (document.getElementById('party-opening-date')) document.getElementById('party-opening-date').value = new Date().toISOString().slice(0, 10);
+      onPartyTypeChange();
+      document.getElementById('party-form-title').textContent = isPurch ? '➕ إضافة مورد جديد' : '➕ إضافة زبون أو مورد جديد';
+      document.getElementById('btn-save-party').textContent = '💾 حفظ البطاقة';
+      document.getElementById('btn-party-reset').classList.add('hidden');
     }
 
     async function saveParty() {
+      const isAdmin = userProfile?.role === 'admin';
+      const editId = document.getElementById('party-edit-id')?.value;
       const pt = document.getElementById('party-type').value;
       const name = document.getElementById('party-name').value.trim();
       if (!name) { toast('أدخل الاسم', 'error'); return; }
-      const { error } = await sb.from('parties').insert({
+
+      const payload = {
         party_type: pt,
         name,
         currency: pt === 'customer' ? 'SYP' : document.getElementById('party-currency').value,
         branch_id: document.getElementById('party-branch').value ? Number(document.getElementById('party-branch').value) : null
-      });
+      };
+
+      if (isAdmin) {
+        const opBal = Math.max(0, Number(document.getElementById('party-opening-balance')?.value || 0));
+        const opType = document.getElementById('party-opening-type')?.value || (pt === 'supplier' ? 'credit' : 'debit');
+        const opDate = document.getElementById('party-opening-date')?.value || new Date().toISOString().slice(0, 10);
+        payload.opening_balance = opBal;
+        payload.opening_balance_type = opType;
+        payload.opening_balance_date = opDate;
+      }
+
+      const { error } = editId
+        ? await sb.from('parties').update(payload).eq('id', Number(editId))
+        : await sb.from('parties').insert(payload);
+
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تمت الإضافة بنجاح', 'success');
-      document.getElementById('party-name').value = '';
+      toast(editId ? 'تم تحديث بطاقة الحساب والرصيد الافتتاحي بنجاح' : 'تمت الإضافة بنجاح', 'success');
+      resetPartyForm();
       await refreshAllData();
     }
 
@@ -4964,6 +5056,20 @@
         return sum + (qty * Number(it.avg_cost_usd || 0));
       }, 0);
 
+      // Opening receivables (debit) & payables (credit) from parties
+      const scopedParties = selectedBr === 'all'
+        ? state.parties
+        : state.parties.filter(p => !p.branch_id || Number(p.branch_id) === Number(selectedBr));
+      let openingReceivablesSyp = 0;
+      let openingPayablesSyp = 0;
+      for (const p of scopedParties) {
+        const ob = Number(p.opening_balance || 0);
+        if (ob <= 0) continue;
+        const obSyp = p.currency === 'USD' ? (ob * rate) : ob;
+        if (p.opening_balance_type === 'credit') openingPayablesSyp += obSyp;
+        else openingReceivablesSyp += obSyp;
+      }
+
       const assetsColHdr = document.getElementById('bs-assets-col-hdr');
       const liabColHdr = document.getElementById('bs-liab-col-hdr');
       const assetsBody = document.getElementById('bs-assets-body');
@@ -4977,17 +5083,21 @@
           const cashSypVal = roundSyp(cashSypRaw);
           const cashUsdInSyp = roundSyp(cashUsdRaw * rate);
           const stockValSyp = roundSyp(stockValUsd * rate);
-          const totalAssetsSyp = cashSypVal + cashUsdInSyp + stockValSyp;
-          const capitalSyp = Math.max(0, totalAssetsSyp - netProfitSyp);
+          const recSyp = roundSyp(openingReceivablesSyp);
+          const paySyp = roundSyp(openingPayablesSyp);
+          const totalAssetsSyp = cashSypVal + cashUsdInSyp + stockValSyp + recSyp;
+          const capitalSyp = totalAssetsSyp - paySyp - netProfitSyp;
 
           assetsBody.innerHTML = `
             <tr><td>صناديق الليرة السورية</td><td class="num font-bold">${fmt(cashSypVal, 0)} ل.س</td></tr>
             <tr><td>صناديق الدولار (مقوّمة بالليرة)</td><td class="num font-bold">${fmt(cashUsdInSyp, 0)} ل.س</td></tr>
             <tr><td>تقييم المخزون (مقوّماً بالليرة)</td><td class="num font-bold">${fmt(stockValSyp, 0)} ل.س</td></tr>
+            ${recSyp > 0 ? `<tr><td>ذمم افتتاحية مدينة (لنا)</td><td class="num font-bold">${fmt(recSyp, 0)} ل.س</td></tr>` : ''}
             <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">${fmt(totalAssetsSyp, 0)} ل.س</td></tr>
           `;
           liabBody.innerHTML = `
-            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">${fmt(capitalSyp, 0)} ل.س</td></tr>
+            ${paySyp > 0 ? `<tr><td>ذمم افتتاحية دائنة (علينا)</td><td class="num font-bold">${fmt(paySyp, 0)} ل.س</td></tr>` : ''}
+            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">${capitalSyp < 0 ? '-' : ''}${fmt(Math.abs(capitalSyp), 0)} ل.س</td></tr>
             <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س</td></tr>
             <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">${fmt(totalAssetsSyp, 0)} ل.س</td></tr>
           `;
@@ -4996,17 +5106,21 @@
           if (liabColHdr) liabColHdr.textContent = 'القيمة ($ USD)';
 
           const cashSypInUsd = cashSypRaw / rate;
-          const totalAssetsUsd = cashUsdRaw + cashSypInUsd + stockValUsd;
-          const capitalUsd = Math.max(0, totalAssetsUsd - netProfitUsdEquiv);
+          const recUsd = openingReceivablesSyp / rate;
+          const payUsd = openingPayablesSyp / rate;
+          const totalAssetsUsd = cashUsdRaw + cashSypInUsd + stockValUsd + recUsd;
+          const capitalUsd = totalAssetsUsd - payUsd - netProfitUsdEquiv;
 
           assetsBody.innerHTML = `
             <tr><td>صناديق الدولار ($ USD)</td><td class="num font-bold">$${fmt(cashUsdRaw, 2)}</td></tr>
             <tr><td>صناديق الليرة (مقوّمة بالدولار)</td><td class="num font-bold">$${fmt(cashSypInUsd, 2)}</td></tr>
             <tr><td>تقييم المخزون بالمتوسط المرجّح</td><td class="num font-bold">$${fmt(stockValUsd, 2)}</td></tr>
+            ${recUsd > 0 ? `<tr><td>ذمم افتتاحية مدينة (لنا)</td><td class="num font-bold">$${fmt(recUsd, 2)}</td></tr>` : ''}
             <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
           `;
           liabBody.innerHTML = `
-            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">$${fmt(capitalUsd, 2)}</td></tr>
+            ${payUsd > 0 ? `<tr><td>ذمم افتتاحية دائنة (علينا)</td><td class="num font-bold">$${fmt(payUsd, 2)}</td></tr>` : ''}
+            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">${capitalUsd < 0 ? '-' : ''}$${fmt(Math.abs(capitalUsd), 2)}</td></tr>
             <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">${netProfitUsdEquiv < 0 ? '-' : ''}$${fmt(Math.abs(netProfitUsdEquiv), 2)}</td></tr>
             <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
           `;
@@ -5046,6 +5160,20 @@
         return;
       }
 
+      const party = state.parties.find(p => p.id === partyId);
+      const openingRows = [];
+      if (party && Number(party.opening_balance || 0) > 0) {
+        const isCredit = party.opening_balance_type === 'credit';
+        openingRows.push({
+          date: party.opening_balance_date || (party.created_at || '').slice(0, 10) || '-',
+          ref: 'رصيد افتتاحي',
+          desc: isCredit ? 'رصيد افتتاحي (دائن / له علينا)' : 'رصيد افتتاحي (مدين / لنا عليه)',
+          amount: Number(party.opening_balance || 0),
+          currency: party.currency || 'SYP',
+          isOpening: true
+        });
+      }
+
       const invRows = state.invoices.filter(i => i.party_id === partyId).map(i => ({
         date: (i.created_at || '').slice(0, 10),
         ref: `فاتورة #${i.doc_no || i.id}`,
@@ -5062,9 +5190,11 @@
         currency: v.currency
       }));
 
-      currentPartyStatementRows = [...invRows, ...vchRows].sort((a, b) => b.date.localeCompare(a.date));
+      const movementRows = [...invRows, ...vchRows].sort((a, b) => b.date.localeCompare(a.date));
+      currentPartyStatementRows = [...openingRows, ...movementRows];
+
       tbody.innerHTML = currentPartyStatementRows.map(r => `
-        <tr>
+        <tr style="${r.isOpening ? 'background:#fefce8;' : ''}">
           <td class="text-xs">${r.date}</td>
           <td class="font-bold">${r.ref}</td>
           <td>${r.desc}</td>
@@ -5356,6 +5486,10 @@
       const partyBranch = party.branch_id ? getBranchName(party.branch_id) : (userProfile.role === 'branch' ? getBranchName(userProfile.branch_id) : 'كافة الفروع');
       const dec = party.currency === 'SYP' ? 0 : 2;
 
+      const openingVal = Number(party.opening_balance || 0);
+      const openingTypeTxt = party.opening_balance_type === 'credit' ? 'دائن' : 'مدين';
+      const openingDisplay = openingVal > 0 ? `${fmt(openingVal, dec)} (${openingTypeTxt})` : '0';
+
       const totalInvoices = currentPartyStatementRows
         .filter(r => r.ref.startsWith('فاتورة') && r.currency === party.currency)
         .reduce((s, r) => s + Number(r.amount || 0), 0);
@@ -5384,9 +5518,9 @@
           { label: 'الفرع', value: partyBranch }
         ],
         summaryBoxes: [
-          { label: 'عدد الحركات', value: fmt(currentPartyStatementRows.length, 0), num: true },
+          { label: `الرصيد الافتتاحي (${party.currency})`, value: openingDisplay, accent: openingVal > 0 },
           { label: `إجمالي الفواتير (${party.currency})`, value: fmt(totalInvoices, dec), num: true },
-          { label: `إجمالي السندات (${party.currency})`, value: fmt(totalVouchers, dec), num: true, accent: true }
+          { label: `إجمالي السندات (${party.currency})`, value: fmt(totalVouchers, dec), num: true }
         ],
         headers,
         rowsHtml,
@@ -5469,7 +5603,10 @@
           'الاسم': p.name,
           'النوع': p.party_type === 'customer' ? 'زبون' : 'مورد',
           'العملة': p.currency,
-          'الفرع': p.branch_id ? getBranchName(p.branch_id) : 'مشترك'
+          'الفرع': p.branch_id ? getBranchName(p.branch_id) : 'مشترك',
+          'الرصيد الافتتاحي': Number(p.opening_balance || 0),
+          'طبيعة الرصيد': Number(p.opening_balance || 0) > 0 ? (p.opening_balance_type === 'credit' ? 'دائن (له علينا)' : 'مدين (لنا عليه)') : '-',
+          'تاريخ الافتتاحي': p.opening_balance_date || ''
         }));
         downloadSheet(rows, 'الحسابات', 'دليل_الزبائن_والموردين');
       } else if (kind === 'party_statement') {
@@ -5676,7 +5813,19 @@
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد بطاقات مواد مسجلة</td></tr>`;
     }
 
+    function formatPartyOpeningLabel(p) {
+      const val = Number(p?.opening_balance || 0);
+      if (val <= 0) return '<span class="text-muted">-</span>';
+      const dec = p.currency === 'SYP' ? 0 : 2;
+      const isCredit = p.opening_balance_type === 'credit';
+      const badge = isCredit
+        ? '<span class="badge badge-warning">دائن</span>'
+        : '<span class="badge badge-info">مدين</span>';
+      return `<span class="num font-bold">${fmt(val, dec)}</span> ${p.currency} ${badge}`;
+    }
+
     function renderPartiesTable() {
+      const isAdmin = userProfile?.role === 'admin';
       const q = (document.getElementById('parties-table-search')?.value || '').trim().toLowerCase();
       const fType = document.getElementById('parties-table-filter')?.value || 'all';
       const filtered = state.parties.filter(p => {
@@ -5689,8 +5838,11 @@
           <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
           <td>${p.currency}</td>
           <td>${p.branch_id ? getBranchName(p.branch_id) : 'مشترك'}</td>
+          <td>${formatPartyOpeningLabel(p)}</td>
           <td>${p.is_active ? 'فعّال' : 'موقوف'}</td>
-        </tr>`).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
+          <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">✏️ تعديل</button></td>
+        </tr>`).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
+      document.querySelectorAll('#parties-list-body .admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
     }
 
     function renderAllTables() {
