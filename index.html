@@ -863,7 +863,7 @@
 
         <!-- Purchasing Department Home Grid -->
         <div id="purchasing-home-grid" class="home-grid hidden">
-          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'دليل المواد والأصناف')">
+          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات المواد والأصناف')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="#115e59" stroke-width="2.8" stroke-linejoin="round"/>
@@ -921,8 +921,8 @@
       <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.6" stroke-linejoin="round"/>
       <circle cx="24" cy="23.5" r="5.5" stroke="#15803d" stroke-width="2.8"/>
     </svg></div>
-            <div class="tile-title">سعر الصرف والتصنيفات</div>
-            <div class="tile-sub">اعتماد سعر الصرف • تصنيفات • وحدات</div>
+            <div class="tile-title">سعر الصرف</div>
+            <div class="tile-sub">اعتماد سعر الصرف اليومي</div>
           </button>
         </div>
 
@@ -959,14 +959,14 @@
             <div class="tile-sub">قبض • صرف • تحويلات الصناديق</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المواد والمخازن')">
+          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخازن والجرد')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="#115e59" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="M16 10.8L31.5 19.2" stroke="#15803d" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">المواد والمخازن</div>
-            <div class="tile-sub">بطاقات المواد • التسعير • الجرد</div>
+            <div class="tile-title">المخازن والجرد</div>
+            <div class="tile-sub">جرد المخازن • التحويلات • التسويات</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-parties', 'الزبائن والموردون')">
@@ -991,14 +991,192 @@
             <div class="tile-sub">الأرباح • المبيعات • التصدير الشامل</div>
           </button>
 
+          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="9" width="21" height="14" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+      <rect x="20" y="25" width="21" height="14" rx="3" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.6"/>
+      <path d="M12 16H23M25 32H36" stroke="#115e59" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">بطاقات</div>
+            <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
+          </button>
+
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات والشجرة')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.6" stroke-linejoin="round"/>
       <circle cx="24" cy="23.5" r="5.5" stroke="#15803d" stroke-width="2.8"/>
     </svg></div>
             <div class="tile-title">الإعدادات والشجرة</div>
-            <div class="tile-sub">سعر الصرف • التصنيفات • الإقفال</div>
+            <div class="tile-sub">سعر الصرف • الشجرة • الإقفال</div>
           </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION CARDS HUB (بطاقات: المواد • الأصناف • وحدات القياس)
+      ========================================================== -->
+      <section id="sec-cards" class="sec-panel hidden">
+        <div id="cards-hub-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-items', 'بطاقات المواد')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="#115e59" stroke-width="2.8" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">المواد</div>
+            <div class="tile-sub">إضافة وتعديل وتسعير المواد</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-categories', 'الأصناف')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="8" y="10" width="14" height="12" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+      <rect x="26" y="10" width="14" height="12" rx="3" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.6"/>
+      <rect x="8" y="26" width="14" height="12" rx="3" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.6"/>
+      <rect x="26" y="26" width="14" height="12" rx="3" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+    </svg></div>
+            <div class="tile-title">الأصناف</div>
+            <div class="tile-sub">إدارة تصنيفات المواد والأصناف</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-units', 'وحدات القياس')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="15" width="34" height="18" rx="4" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.8"/>
+      <path d="M14 15V22M21 15V20M27 15V22M34 15V20" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">وحدات القياس</div>
+            <div class="tile-sub">إضافة وحدات القياس المعتمدة</div>
+          </button>
+        </div>
+
+        <div id="cards-detail-wrap" class="hidden">
+          <div class="sub-topbar" style="background:#eaf5f1;">
+            <div class="sub-title" id="cards-detail-title">البطاقة</div>
+            <button type="button" class="btn-outline btn-sm" onclick="backToCardsHubMenu()">↩️ قوائم البطاقات</button>
+          </div>
+
+          <!-- Sub-panel 1: المواد -->
+          <div id="card-sub-items" class="card-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
+              <input type="hidden" id="item-edit-id" />
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>اسم المادة</label>
+                  <input type="text" id="item-name" placeholder="اسم المادة..." />
+                </div>
+                <div>
+                  <label>نوع المادة</label>
+                  <select id="item-type" onchange="onItemTypeFormChange()">
+                    <option value="commercial">مادة تجارية (بيع وشراء)</option>
+                    <option value="raw">مادة أولية / تغليف (شراء وتصنيع)</option>
+                    <option value="manufactured">منتج مُصنّع (إنتاج وبيع)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الصنف / التصنيف</label>
+                  <select id="item-category"></select>
+                </div>
+              </div>
+              <div class="grid grid-4 mb-2">
+                <div>
+                  <label>وحدة القياس</label>
+                  <select id="item-unit"></select>
+                </div>
+                <div>
+                  <label>عملة تسعير المبيع</label>
+                  <select id="item-price-curr" onchange="onItemPriceCurrChange()">
+                    <option value="USD">دولار (يتغير تلقائياً مع الصرف)</option>
+                    <option value="SYP">ليرة سورية (سعر ثابت يدوياً)</option>
+                  </select>
+                </div>
+                <div id="item-price-usd-wrap">
+                  <label>سعر المبيع ($ USD)</label>
+                  <input type="number" id="item-sale-price" step="any" min="0" placeholder="0" />
+                </div>
+                <div id="item-price-syp-wrap" class="hidden">
+                  <label>سعر المبيع الثابت (ل.س SYP)</label>
+                  <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" />
+                </div>
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>تقبل الكسور؟</label>
+                  <select id="item-decimals">
+                    <option value="false">لا (قطع صحيحة)</option>
+                    <option value="true">نعم (أوزان وكسور)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الحالة</label>
+                  <select id="item-active">
+                    <option value="true">فعّالة</option>
+                    <option value="false">موقوفة</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" class="btn-primary" onclick="saveItem()">💾 حفظ بطاقة المادة</button>
+                <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>قائمة بطاقات المواد المسجلة</span></div>
+              <div class="mb-2">
+                <input type="text" id="cards-items-search" placeholder="🔍 ابحث عن مادة بالاسم أو الصنف..." oninput="renderCardsItemsCatalog()" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المادة</th>
+                      <th>النوع</th>
+                      <th>الصنف</th>
+                      <th>الوحدة</th>
+                      <th>التسعير</th>
+                      <th>سعر البيع ($)</th>
+                      <th>سعر البيع (ل.س)</th>
+                      <th>تعديل</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cards-items-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: الأصناف -->
+          <div id="card-sub-categories" class="card-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>الأصناف / التصنيفات</span></div>
+              <div class="flex gap-2 mb-2">
+                <input type="text" id="cat-name" placeholder="اسم الصنف الجديد..." />
+                <button type="button" class="btn-primary" onclick="saveCategory()">إضافة</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>اسم الصنف</th></tr></thead>
+                  <tbody id="categories-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: وحدات القياس -->
+          <div id="card-sub-units" class="card-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>وحدات القياس المعتمدة</span></div>
+              <div class="flex gap-2 mb-2">
+                <input type="text" id="unit-name" placeholder="مثال: قطعة، كغ، علبة..." />
+                <button type="button" class="btn-primary" onclick="saveUnit()">إضافة</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>وحدة القياس</th></tr></thead>
+                  <tbody id="units-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1472,72 +1650,8 @@
             <button type="button" class="btn-outline btn-sm" onclick="backToWarehouseMenu()">↩️ قوائم المخزن</button>
           </div>
 
-          <!-- Sub-panel: Inventory & Items -->
+          <!-- Sub-panel: Inventory Stock Report -->
           <div id="wh-inventory" class="sub-panel hidden">
-          <div class="card admin-or-purch">
-            <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
-            <input type="hidden" id="item-edit-id" />
-            <div class="grid grid-3 mb-2">
-              <div>
-                <label>اسم المادة</label>
-                <input type="text" id="item-name" placeholder="اسم المادة..." />
-              </div>
-              <div>
-                <label>نوع المادة</label>
-                <select id="item-type" onchange="onItemTypeFormChange()">
-                  <option value="commercial">مادة تجارية (بيع وشراء)</option>
-                  <option value="raw">مادة أولية / تغليف (شراء وتصنيع)</option>
-                  <option value="manufactured">منتج مُصنّع (إنتاج وبيع)</option>
-                </select>
-              </div>
-              <div>
-                <label>التصنيف</label>
-                <select id="item-category"></select>
-              </div>
-            </div>
-            <div class="grid grid-4 mb-2">
-              <div>
-                <label>وحدة القياس</label>
-                <select id="item-unit"></select>
-              </div>
-              <div>
-                <label>عملة تسعير المبيع</label>
-                <select id="item-price-curr" onchange="onItemPriceCurrChange()">
-                  <option value="USD">دولار (يتغير تلقائياً مع الصرف)</option>
-                  <option value="SYP">ليرة سورية (سعر ثابت يدوياً)</option>
-                </select>
-              </div>
-              <div id="item-price-usd-wrap">
-                <label>سعر المبيع ($ USD)</label>
-                <input type="number" id="item-sale-price" step="any" min="0" placeholder="0" />
-              </div>
-              <div id="item-price-syp-wrap" class="hidden">
-                <label>سعر المبيع الثابت (ل.س SYP)</label>
-                <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" />
-              </div>
-            </div>
-            <div class="grid grid-2 mb-2">
-              <div>
-                <label>تقبل الكسور؟</label>
-                <select id="item-decimals">
-                  <option value="false">لا (قطع صحيحة)</option>
-                  <option value="true">نعم (أوزان وكسور)</option>
-                </select>
-              </div>
-              <div>
-                <label>الحالة</label>
-                <select id="item-active">
-                  <option value="true">فعّالة</option>
-                  <option value="false">موقوفة</option>
-                </select>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" class="btn-primary" onclick="saveItem()">💾 حفظ بطاقة المادة</button>
-              <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء</button>
-            </div>
-          </div>
-
           <div class="card">
             <div class="card-title">
               <span>تقرير موجودات المخزن والأسعار</span>
@@ -1558,7 +1672,6 @@
                     <th>سعر البيع ($)</th>
                     <th>سعر البيع (ل.س)</th>
                     <th>الرصيد المتوفر</th>
-                    <th class="admin-or-purch">تعديل</th>
                   </tr>
                 </thead>
                 <tbody id="items-list-body"></tbody>
@@ -2192,26 +2305,6 @@
           <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ التقريب وتاريخ الإقفال</button>
         </div>
 
-        <div class="grid grid-2 admin-or-purch">
-          <div class="card">
-            <div class="card-title"><span>التصنيفات</span></div>
-            <div class="flex gap-2 mb-2">
-              <input type="text" id="cat-name" placeholder="اسم التصنيف..." />
-              <button type="button" class="btn-primary" onclick="saveCategory()">إضافة</button>
-            </div>
-            <div id="cat-list" class="flex flex-wrap gap-1"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>وحدات القياس</span></div>
-            <div class="flex gap-2 mb-2">
-              <input type="text" id="unit-name" placeholder="مثال: قطعة، كغ، علبة..." />
-              <button type="button" class="btn-primary" onclick="saveUnit()">إضافة</button>
-            </div>
-            <div id="unit-list" class="flex flex-wrap gap-1"></div>
-          </div>
-        </div>
-
         <div class="card admin-only">
           <div class="card-title"><span>دليل الحسابات المبسّط (المجموعات 1 – 4)</span></div>
           <div class="grid grid-4 mb-2">
@@ -2680,6 +2773,9 @@
       } else if (secId === 'sec-cashbox') {
         document.getElementById('cb-menu').classList.remove('hidden');
         document.getElementById('cb-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-cards') {
+        document.getElementById('cards-hub-menu').classList.remove('hidden');
+        document.getElementById('cards-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-warehouse') {
         if (userProfile?.role === 'purchasing') {
           openWarehouseSubPanel('wh-inventory', 'دليل المواد والأصناف');
@@ -2719,6 +2815,22 @@
     function backToCashboxMenu() {
       document.getElementById('cb-detail-wrap').classList.add('hidden');
       document.getElementById('cb-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCardSubPanel(panelId, titleText) {
+      document.getElementById('cards-hub-menu').classList.add('hidden');
+      document.getElementById('cards-detail-wrap').classList.remove('hidden');
+      document.getElementById('cards-detail-title').textContent = titleText;
+      document.querySelectorAll('#sec-cards .card-sub-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(panelId);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToCardsHubMenu() {
+      document.getElementById('cards-detail-wrap').classList.add('hidden');
+      document.getElementById('cards-hub-menu').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2780,6 +2892,12 @@
         backToCashboxMenu();
         return;
       }
+      const cardsSecOpen = !document.getElementById('sec-cards').classList.contains('hidden');
+      const cardsDetailOpen = cardsSecOpen && !document.getElementById('cards-detail-wrap').classList.contains('hidden');
+      if (cardsDetailOpen) {
+        backToCardsHubMenu();
+        return;
+      }
       const whSecOpen = !document.getElementById('sec-warehouse').classList.contains('hidden');
       const whDetailOpen = whSecOpen && !document.getElementById('wh-detail-wrap').classList.contains('hidden');
       if (whDetailOpen) {
@@ -2808,6 +2926,13 @@
       if (cbDetailOpen) {
         backToCashboxMenu();
         history.pushState({ view: 'section', secId: 'sec-cashbox', titleText: '💰 الصندوق' }, '', '#sec-cashbox');
+        return;
+      }
+      const cardsSecOpen = !document.getElementById('sec-cards').classList.contains('hidden');
+      const cardsDetailOpen = cardsSecOpen && !document.getElementById('cards-detail-wrap').classList.contains('hidden');
+      if (cardsDetailOpen) {
+        backToCardsHubMenu();
+        history.pushState({ view: 'section', secId: 'sec-cards', titleText: 'بطاقات' }, '', '#sec-cards');
         return;
       }
       const whSecOpen = !document.getElementById('sec-warehouse').classList.contains('hidden');
@@ -4418,6 +4543,10 @@
       document.getElementById('item-active').value = String(item.is_active);
       onItemPriceCurrChange();
       onItemTypeFormChange();
+      if (document.getElementById('sec-cards').classList.contains('hidden')) {
+        openSection('sec-cards', 'بطاقات');
+      }
+      openCardSubPanel('card-sub-items', 'بطاقات المواد');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4895,10 +5024,46 @@
             <td class="num">$${fmt(prices.usd, 2)}</td>
             <td class="num font-bold">${fmt(prices.syp, 0)}</td>
             <td class="text-xs font-bold">${stockText}</td>
-            <td class="admin-or-purch"><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
           </tr>`;
-      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد مواد متوفرة برصيد في المستودع</td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد متوفرة برصيد في المستودع</td></tr>`;
       document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManageItems));
+      renderCardsItemsCatalog();
+    }
+
+    function renderCardsItemsCatalog() {
+      const tbody = document.getElementById('cards-items-body');
+      if (!tbody) return;
+      const q = (document.getElementById('cards-items-search')?.value || '').trim().toLowerCase();
+      const typeBadges = {
+        commercial: '<span class="badge badge-info">تجارية</span>',
+        raw: '<span class="badge badge-warning">أولية</span>',
+        manufactured: '<span class="badge badge-success">مُصنّع</span>'
+      };
+      const list = state.items.filter(it => {
+        const cat = state.categories.find(c => c.id === it.category_id)?.name || '';
+        return !q || it.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+      });
+      tbody.innerHTML = list.map(it => {
+        const cat = state.categories.find(c => c.id === it.category_id)?.name || '-';
+        const unit = state.units.find(u => u.id === it.unit_id)?.name || '-';
+        const prices = getItemEffectivePrices(it);
+        const currBadge = it.item_type === 'raw'
+          ? '<span class="badge badge-gray">-</span>'
+          : (it.price_currency === 'SYP'
+              ? '<span class="badge badge-warning">ل.س ثابت</span>'
+              : '<span class="badge badge-info">$ متغير</span>');
+        return `
+          <tr>
+            <td class="font-bold">${it.name}</td>
+            <td>${typeBadges[it.item_type] || it.item_type}</td>
+            <td>${cat}</td>
+            <td>${unit}</td>
+            <td>${currBadge}</td>
+            <td class="num">$${fmt(prices.usd, 2)}</td>
+            <td class="num font-bold">${fmt(prices.syp, 0)}</td>
+            <td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد بطاقات مواد مسجلة</td></tr>`;
     }
 
     function renderPartiesTable() {
@@ -5052,8 +5217,18 @@
           || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا يوجد مستخدمو مشتريات مضافون بعد</td></tr>`;
       }
 
-      document.getElementById('cat-list').innerHTML = state.categories.map(c => `<span class="badge badge-gray">${c.name}</span>`).join('');
-      document.getElementById('unit-list').innerHTML = state.units.map(u => `<span class="badge badge-gray">${u.name}</span>`).join('');
+      const catTbody = document.getElementById('categories-table-body');
+      if (catTbody) {
+        catTbody.innerHTML = state.categories.map((c, idx) => `
+          <tr><td class="num font-bold">${idx + 1}</td><td class="font-bold">${c.name}</td></tr>`).join('')
+          || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد أصناف مسجلة</td></tr>`;
+      }
+      const unitTbody = document.getElementById('units-table-body');
+      if (unitTbody) {
+        unitTbody.innerHTML = state.units.map((u, idx) => `
+          <tr><td class="num font-bold">${idx + 1}</td><td class="font-bold">${u.name}</td></tr>`).join('')
+          || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد وحدات قياس مسجلة</td></tr>`;
+      }
       const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات' };
       document.getElementById('accounts-list-body').innerHTML = state.accounts.map(a => `
         <tr><td class="num font-bold">${a.code}</td><td class="font-bold">${a.name}</td><td>${grpNames[a.group_no] || a.group_no}</td></tr>`).join('');
