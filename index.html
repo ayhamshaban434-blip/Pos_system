@@ -2308,7 +2308,8 @@
             </div>
           </div>
           <div class="mb-2">
-            <label>اختر الزبون أو المورد لعرض حركاته</label>
+            <label id="rep-party-label">اختر الزبون أو المورد لعرض حركاته</label>
+            <input type="text" id="rep-party-search" placeholder="🔍 ابحث عن زبون أو مورد بالاسم..." oninput="filterRepParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
             <select id="rep-party-select" onchange="renderPartyStatement()"></select>
           </div>
           <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
@@ -3361,14 +3362,19 @@
         : `<option value="">لا توجد منتجات مصنّعة</option>`;
       filterMfgInputItems();
 
-      const repParties = state.parties.filter(p => {
-        if (isAdmin) return true;
-        if (isPurch) return p.party_type === 'supplier';
-        return p.party_type === 'customer';
-      });
-      document.getElementById('rep-party-select').innerHTML =
-        `<option value="">-- اختر حساباً --</option>` +
-        repParties.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'})</option>`).join('');
+      const repLbl = document.getElementById('rep-party-label');
+      const repSearch = document.getElementById('rep-party-search');
+      if (repLbl) {
+        repLbl.textContent = isPurch
+          ? 'اختر المورد لعرض كشف حسابه'
+          : (isAdmin ? 'اختر الزبون أو المورد لعرض حركاته' : 'اختر الزبون لعرض كشف حسابه');
+      }
+      if (repSearch) {
+        repSearch.placeholder = isPurch
+          ? '🔍 ابحث عن مورد بالاسم...'
+          : (isAdmin ? '🔍 ابحث عن زبون أو مورد بالاسم...' : '🔍 ابحث عن زبون بالاسم...');
+      }
+      filterRepParties(false);
 
       const comp = getCompanyProfile();
       if (document.getElementById('set-company-name')) document.getElementById('set-company-name').value = comp.name;
@@ -5209,6 +5215,41 @@
         text: `${sign}${absStr} (${dirWord})`,
         isNegative: isReversed
       };
+    }
+
+    function filterRepParties(autoRender = true) {
+      const sel = document.getElementById('rep-party-select');
+      if (!sel) return;
+      const isAdmin = userProfile?.role === 'admin';
+      const isPurch = userProfile?.role === 'purchasing';
+      const prevVal = sel.value;
+      const q = (document.getElementById('rep-party-search')?.value || '').trim().toLowerCase();
+
+      const repParties = state.parties.filter(p => {
+        const roleOk = isAdmin ? true : (isPurch ? p.party_type === 'supplier' : p.party_type === 'customer');
+        return roleOk && (!q || (p.name || '').toLowerCase().includes(q));
+      });
+
+      if (q) {
+        sel.innerHTML = repParties.length
+          ? repParties.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'})</option>`).join('')
+          : `<option value="">لا توجد نتائج مطابقة</option>`;
+        if (repParties.some(p => String(p.id) === String(prevVal))) {
+          sel.value = prevVal;
+        } else if (repParties.length) {
+          sel.value = String(repParties[0].id);
+        } else {
+          sel.value = '';
+        }
+      } else {
+        sel.innerHTML = `<option value="">-- اختر حساباً --</option>` +
+          repParties.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'})</option>`).join('');
+        if (prevVal && repParties.some(p => String(p.id) === String(prevVal))) {
+          sel.value = prevVal;
+        }
+      }
+
+      if (autoRender) renderPartyStatement();
     }
 
     function renderPartyStatement() {
