@@ -3290,6 +3290,8 @@
         if ([...repWhEl.options].some(o => o.value === prevWh)) repWhEl.value = prevWh;
       }
 
+      const allActiveItems = state.items.filter(i => i.is_active);
+
       const repItemEl = document.getElementById('inv-report-item-filter');
       if (repItemEl) {
         const prevIt = repItemEl.value || 'all';
@@ -3300,8 +3302,6 @@
 
       const validAccounts = state.accounts.filter(a => a.is_active && (!isPurch || Number(a.group_no) === 3));
       document.getElementById('vch-account').innerHTML = validAccounts.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
-
-      const allActiveItems = state.items.filter(i => i.is_active);
       document.getElementById('adj-item').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
       document.getElementById('trf-item-select').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 
