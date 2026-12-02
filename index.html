@@ -2902,7 +2902,7 @@
           sb.from('parties').select('*').order('name'),
           sb.from('account_types').select('*').order('code'),
           sb.from('invoices').select('*').order('id', { ascending: false }).limit(120),
-          sb.from('invoice_items').select('*').limit(400),
+          sb.from('invoice_items').select('*').order('id', { ascending: false }).limit(400),
           sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(40),
           sb.from('vouchers').select('*').order('id', { ascending: false }).limit(60),
           sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40),
@@ -4453,7 +4453,7 @@
           if (!invIdsSet.has(line.invoice_id)) continue;
           const parentInv = invs.find(x => x.id === line.invoice_id);
           const item = state.items.find(it => it.id === line.item_id);
-          const unitCost = Number(line.unit_cost_usd || item?.avg_cost_usd || 0);
+          const unitCost = Number(line.cost_usd || line.unit_cost_usd || item?.avg_cost_usd || 0);
           const qty = Number(line.qty || 0);
           if (parentInv?.invoice_type === 'sale') cogsUsd += qty * unitCost;
           else if (parentInv?.invoice_type === 'sale_return') cogsUsd -= qty * unitCost;
