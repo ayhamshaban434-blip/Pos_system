@@ -2311,13 +2311,34 @@
             <label>اختر الزبون أو المورد لعرض حركاته</label>
             <select id="rep-party-select" onchange="renderPartyStatement()"></select>
           </div>
+          <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
+            <div class="stat-box">
+              <div class="stat-label" id="rep-ps-opening-lbl">الرصيد الافتتاحي</div>
+              <div class="stat-val" id="rep-ps-opening" style="font-size:15px;">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label" id="rep-ps-net-inv-lbl">صافي الفواتير</div>
+              <div class="stat-val num" id="rep-ps-net-inv" style="font-size:15px;">0</div>
+            </div>
+            <div class="stat-box" id="rep-ps-final-box" style="background:var(--primary-light);border-color:var(--primary);">
+              <div class="stat-label" id="rep-ps-final-lbl" style="color:var(--primary-dark);">صافي الرصيد النهائي</div>
+              <div class="stat-val" id="rep-ps-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>المبلغ</th><th>العملة</th></tr>
+                <tr>
+                  <th>التاريخ والوقت</th>
+                  <th>المرجع</th>
+                  <th>البيان</th>
+                  <th>مدين (عليه)</th>
+                  <th>دائن (له)</th>
+                  <th>الرصيد</th>
+                </tr>
               </thead>
               <tbody id="rep-party-body">
-                <tr><td colspan="5" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>
+                <tr><td colspan="6" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>
               </tbody>
             </table>
           </div>
@@ -2508,6 +2529,7 @@
     let trfLines = [];
     let adjLines = [];
     let currentPartyStatementRows = [];
+    let currentPartyStatementSummary = null;
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     let pendingCompanyLogo = '';
 
@@ -5099,57 +5121,255 @@
       }
     }
 
+    function formatStmtDateTime(isoStr) {
+      if (!isoStr) return '-';
+      const s = String(isoStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s.slice(0, 16).replace('T', ' ');
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatPartyRunningBalance(bal, dec, partyType, includePhrase = false) {
+      if (Math.abs(bal) < 0.0001) {
+        return { text: '0 (متوازن)', isNegative: false };
+      }
+      const isDebit = bal > 0;
+      const isSupplier = partyType === 'supplier';
+      const isReversed = isSupplier ? isDebit : !isDebit;
+      const absStr = fmt(Math.abs(bal), dec);
+      const sign = isReversed ? '-' : '';
+      const dirWord = isDebit
+        ? (includePhrase ? 'مدين / لنا عليه' : 'مدين')
+        : (includePhrase ? 'دائن / له علينا' : 'دائن');
+      return {
+        text: `${sign}${absStr} (${dirWord})`,
+        isNegative: isReversed
+      };
+    }
+
     function renderPartyStatement() {
       const partyId = Number(document.getElementById('rep-party-select').value);
       const tbody = document.getElementById('rep-party-body');
+      const sumWrap = document.getElementById('rep-party-summary');
       currentPartyStatementRows = [];
+      currentPartyStatementSummary = null;
+
       if (!partyId) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>`;
+        if (sumWrap) sumWrap.classList.add('hidden');
+        tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>`;
         return;
       }
 
       const party = state.parties.find(p => p.id === partyId);
+      if (!party) return;
+
+      const partyCurr = party.currency || 'SYP';
+      const dec = partyCurr === 'SYP' ? 0 : 2;
+      const rateFallback = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const toPartyCurr = (amount, curr, docRate) => {
+        const val = Number(amount || 0);
+        if (!curr || curr === partyCurr) return val;
+        const r = Math.max(1, Number(docRate || rateFallback));
+        return partyCurr === 'SYP' ? roundSyp(val * r) : Number((val / r).toFixed(4));
+      };
+
       const openingRows = [];
-      if (party && Number(party.opening_balance || 0) > 0) {
-        const isCredit = party.opening_balance_type === 'credit';
+      const openingVal = Number(party.opening_balance || 0);
+      const openingIsCredit = party.opening_balance_type === 'credit';
+      if (openingVal > 0) {
         openingRows.push({
+          sortTs: '0000-00-00T00:00:00',
+          sortSub: 0,
+          sortId: 0,
           date: party.opening_balance_date || (party.created_at || '').slice(0, 10) || '-',
           ref: 'رصيد افتتاحي',
-          desc: isCredit ? 'رصيد افتتاحي (دائن / له علينا)' : 'رصيد افتتاحي (مدين / لنا عليه)',
-          amount: Number(party.opening_balance || 0),
-          currency: party.currency || 'SYP',
-          isOpening: true
+          desc: openingIsCredit ? 'رصيد افتتاحي (دائن / له علينا)' : 'رصيد افتتاحي (مدين / لنا عليه)',
+          debit: openingIsCredit ? 0 : openingVal,
+          credit: openingIsCredit ? openingVal : 0,
+          currency: partyCurr,
+          isOpening: true,
+          isReturn: false
         });
       }
 
-      const invRows = state.invoices.filter(i => i.party_id === partyId).map(i => ({
-        date: (i.created_at || '').slice(0, 10),
-        ref: `فاتورة #${i.doc_no || i.id}`,
-        desc: i.invoice_type === 'sale' ? 'فاتورة مبيع' : (i.invoice_type === 'purchase' ? 'فاتورة شراء' : 'مرتجع'),
-        amount: Number(i.net_total || 0),
-        currency: i.currency
-      }));
+      const movementRows = [];
+      let netInvoices = 0;
 
-      const vchRows = state.vouchers.filter(v => v.party_id === partyId && v.status === 'posted').map(v => ({
-        date: (v.created_at || '').slice(0, 10),
-        ref: `سند #${v.doc_no || v.id}`,
-        desc: v.voucher_type === 'receipt' ? 'سند قبض' : 'سند صرف',
-        amount: Number(v.amount || 0),
-        currency: v.currency
-      }));
+      // Invoices + inline cash payments inside invoices
+      state.invoices.filter(i => i.party_id === partyId).forEach(i => {
+        const ts = i.created_at || i.posted_at || '';
+        const dateLbl = formatStmtDateTime(ts);
+        const docRef = `فاتورة #${i.doc_no || i.id}`;
+        const invRate = Number(i.paid_usd_rate || i.exchange_rate || rateFallback);
+        const net = toPartyCurr(i.net_total, i.currency, invRate);
+        const paidRaw = i.currency === 'SYP'
+          ? Math.max(0, Number(i.paid_syp || 0) + Math.round(Number(i.paid_usd || 0) * invRate) - Number(i.change_syp || 0))
+          : Math.max(0, Number(i.paid_usd || 0));
+        const paid = toPartyCurr(paidRaw, i.currency, invRate);
 
-      const movementRows = [...invRows, ...vchRows].sort((a, b) => b.date.localeCompare(a.date));
-      currentPartyStatementRows = [...openingRows, ...movementRows];
+        if (i.invoice_type === 'sale') {
+          netInvoices += net;
+          movementRows.push({
+            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            date: dateLbl, ref: docRef, desc: 'فاتورة بيع',
+            debit: net, credit: 0, currency: partyCurr, isReturn: false
+          });
+          if (paid > 0) {
+            movementRows.push({
+              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              date: dateLbl, ref: docRef, desc: `دفعة نقدية مع ${docRef}`,
+              debit: 0, credit: paid, currency: partyCurr, isReturn: false
+            });
+          }
+        } else if (i.invoice_type === 'sale_return') {
+          netInvoices -= net;
+          movementRows.push({
+            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            date: dateLbl, ref: docRef, desc: i.return_reason ? `مرتجع بيع (${i.return_reason})` : 'مرتجع بيع',
+            debit: 0, credit: net, currency: partyCurr, isReturn: true
+          });
+          if (paid > 0) {
+            movementRows.push({
+              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              date: dateLbl, ref: docRef, desc: `رد نقدي مع ${docRef}`,
+              debit: paid, credit: 0, currency: partyCurr, isReturn: false
+            });
+          }
+        } else if (i.invoice_type === 'purchase') {
+          netInvoices += net;
+          movementRows.push({
+            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            date: dateLbl, ref: docRef, desc: 'فاتورة شراء',
+            debit: 0, credit: net, currency: partyCurr, isReturn: false
+          });
+          if (paid > 0) {
+            movementRows.push({
+              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              date: dateLbl, ref: docRef, desc: `دفعة نقدية مع ${docRef}`,
+              debit: paid, credit: 0, currency: partyCurr, isReturn: false
+            });
+          }
+        } else if (i.invoice_type === 'purchase_return') {
+          netInvoices -= net;
+          movementRows.push({
+            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            date: dateLbl, ref: docRef, desc: i.return_reason ? `مرتجع شراء (${i.return_reason})` : 'مرتجع شراء',
+            debit: net, credit: 0, currency: partyCurr, isReturn: true
+          });
+          if (paid > 0) {
+            movementRows.push({
+              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              date: dateLbl, ref: docRef, desc: `قبض نقدي مع ${docRef}`,
+              debit: 0, credit: paid, currency: partyCurr, isReturn: false
+            });
+          }
+        }
+      });
 
-      tbody.innerHTML = currentPartyStatementRows.map(r => `
-        <tr style="${r.isOpening ? 'background:#fefce8;' : ''}">
-          <td class="text-xs">${r.date}</td>
-          <td class="font-bold">${r.ref}</td>
-          <td>${r.desc}</td>
-          <td class="num font-bold">${fmt(r.amount, r.currency === 'SYP' ? 0 : 2)}</td>
-          <td>${r.currency}</td>
-        </tr>
-      `).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذا الحساب</td></tr>`;
+      // Posted vouchers for party
+      state.vouchers.filter(v => v.party_id === partyId && v.status === 'posted').forEach(v => {
+        const ts = v.created_at || v.posted_at || '';
+        const amt = toPartyCurr(v.amount, v.currency, v.exchange_rate || rateFallback);
+        const isReceipt = v.voucher_type === 'receipt';
+        const baseDesc = isReceipt ? 'سند قبض' : 'سند صرف';
+        movementRows.push({
+          sortTs: ts, sortSub: 0, sortId: Number(v.id || 0),
+          date: formatStmtDateTime(ts),
+          ref: `سند #${v.doc_no || v.id}`,
+          desc: v.notes ? `${baseDesc} — ${v.notes}` : baseDesc,
+          debit: isReceipt ? 0 : amt,
+          credit: isReceipt ? amt : 0,
+          currency: partyCurr,
+          isReturn: false
+        });
+      });
+
+      // Chronological ascending sort (oldest -> newest) by exact date & time
+      movementRows.sort((a, b) => {
+        const tCmp = String(a.sortTs || '').localeCompare(String(b.sortTs || ''));
+        if (tCmp !== 0) return tCmp;
+        if (a.sortId !== b.sortId) return a.sortId - b.sortId;
+        return a.sortSub - b.sortSub;
+      });
+
+      const allRows = [...openingRows, ...movementRows];
+      let runningBalance = 0;
+
+      currentPartyStatementRows = allRows.map(r => {
+        runningBalance = Number((runningBalance + (Number(r.debit || 0) - Number(r.credit || 0))).toFixed(4));
+        const balInfo = formatPartyRunningBalance(runningBalance, dec, party.party_type, false);
+        return {
+          ...r,
+          balance: runningBalance,
+          balanceText: balInfo.text,
+          balanceIsNegative: balInfo.isNegative
+        };
+      });
+
+      const openingDisplay = openingVal > 0
+        ? `${fmt(openingVal, dec)} (${openingIsCredit ? 'دائن' : 'مدين'})`
+        : '0';
+      const finalBalInfo = formatPartyRunningBalance(runningBalance, dec, party.party_type, true);
+
+      currentPartyStatementSummary = {
+        openingDisplay,
+        openingVal,
+        netInvoices,
+        netInvoicesDisplay: `${netInvoices < 0 ? '-' : ''}${fmt(Math.abs(netInvoices), dec)}`,
+        finalBalance: runningBalance,
+        finalBalanceDisplay: finalBalInfo.text,
+        finalIsNegative: finalBalInfo.isNegative,
+        currency: partyCurr,
+        dec
+      };
+
+      // Update on-screen 3-box summary
+      if (sumWrap) {
+        sumWrap.classList.remove('hidden');
+        document.getElementById('rep-ps-opening-lbl').textContent = `الرصيد الافتتاحي (${partyCurr})`;
+        document.getElementById('rep-ps-opening').textContent = openingDisplay;
+        document.getElementById('rep-ps-net-inv-lbl').textContent = `صافي الفواتير (${partyCurr})`;
+        document.getElementById('rep-ps-net-inv').textContent = currentPartyStatementSummary.netInvoicesDisplay;
+        document.getElementById('rep-ps-final-lbl').textContent = `صافي الرصيد النهائي (${partyCurr})`;
+        const finalEl = document.getElementById('rep-ps-final');
+        const finalBox = document.getElementById('rep-ps-final-box');
+        finalEl.textContent = finalBalInfo.text;
+        if (finalBalInfo.isNegative) {
+          finalEl.style.color = '#b91c1c';
+          finalBox.style.background = '#fee2e2';
+          finalBox.style.borderColor = '#b91c1c';
+        } else {
+          finalEl.style.color = 'var(--primary-dark)';
+          finalBox.style.background = 'var(--primary-light)';
+          finalBox.style.borderColor = 'var(--primary)';
+        }
+      }
+
+      tbody.innerHTML = currentPartyStatementRows.map(r => {
+        const rowStyle = r.isOpening
+          ? 'background:#fefce8;'
+          : (r.isReturn ? 'background:#fef2f2;color:#b91c1c;' : '');
+        const debitStr = r.debit > 0
+          ? `${r.isReturn ? '-' : ''}${fmt(r.debit, dec)}`
+          : '—';
+        const creditStr = r.credit > 0
+          ? `${r.isReturn ? '-' : ''}${fmt(r.credit, dec)}`
+          : '—';
+        const amtColor = r.isReturn ? 'color:#b91c1c;' : '';
+        const balColor = r.balanceIsNegative ? 'color:#b91c1c;' : 'color:#0f2926;';
+        return `
+          <tr style="${rowStyle}">
+            <td class="text-xs num">${r.date}</td>
+            <td class="font-bold">${r.ref}</td>
+            <td class="${r.isReturn ? 'font-bold' : ''}" style="${amtColor}">${r.desc}</td>
+            <td class="num font-bold" style="${amtColor}">${debitStr}</td>
+            <td class="num font-bold" style="${amtColor}">${creditStr}</td>
+            <td class="font-bold" style="${balColor}">${r.balanceText}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذا الحساب</td></tr>`;
     }
 
     // =========================================================================
@@ -5278,6 +5498,9 @@
     span.num, div.num { font-variant-numeric: tabular-nums; direction: ltr; display: inline-block; }
     .bold { font-weight: 700; }
     .center { text-align: center; }
+    .text-danger { color: #b91c1c !important; }
+    tr.row-return td { color: #b91c1c !important; background: #fef2f2 !important; font-weight: 700; }
+    tr.row-opening td { background: #fefce8 !important; }
     .footer-note { margin-top: 12px; font-size: 11.5px; color: #64748b; text-align: center; }
     .signatures {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 26px; padding-top: 12px;
@@ -5290,7 +5513,7 @@
       .toolbar { display: none !important; }
       .sheet { box-shadow: none; border: none; border-radius: 0; padding: 0; max-width: 100%; }
       th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      tbody tr:nth-child(even), .meta-bar, .sum-box, .sum-accent {
+      tbody tr:nth-child(even), tr.row-return td, tr.row-opening td, .meta-bar, .sum-box, .sum-accent {
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
     }
@@ -5425,37 +5648,37 @@
       const party = state.parties.find(p => p.id === partyId);
       if (!party) return;
 
-      if (!currentPartyStatementRows.length) {
+      if (!currentPartyStatementRows.length || !currentPartyStatementSummary) {
+        renderPartyStatement();
+      }
+      if (!currentPartyStatementRows.length || !currentPartyStatementSummary) {
         toast('لا توجد حركات مسجلة لهذا الحساب لتصديرها', 'error');
         return;
       }
 
       const isCustomer = party.party_type === 'customer';
       const partyBranch = party.branch_id ? getBranchName(party.branch_id) : (userProfile.role === 'branch' ? getBranchName(userProfile.branch_id) : 'كافة الفروع');
-      const dec = party.currency === 'SYP' ? 0 : 2;
+      const sum = currentPartyStatementSummary;
+      const dec = sum.dec;
 
-      const openingVal = Number(party.opening_balance || 0);
-      const openingTypeTxt = party.opening_balance_type === 'credit' ? 'دائن' : 'مدين';
-      const openingDisplay = openingVal > 0 ? `${fmt(openingVal, dec)} (${openingTypeTxt})` : '0';
-
-      const totalInvoices = currentPartyStatementRows
-        .filter(r => r.ref.startsWith('فاتورة') && r.currency === party.currency)
-        .reduce((s, r) => s + Number(r.amount || 0), 0);
-      const totalVouchers = currentPartyStatementRows
-        .filter(r => r.ref.startsWith('سند') && r.currency === party.currency)
-        .reduce((s, r) => s + Number(r.amount || 0), 0);
-
-      const headers = ['#', 'التاريخ', 'المرجع', 'البيان', 'المبلغ', 'العملة'];
-      const rowsHtml = currentPartyStatementRows.map((r, i) => `
-        <tr>
-          <td class="center num">${i + 1}</td>
-          <td class="num">${escapeHtmlText(r.date)}</td>
-          <td class="bold">${escapeHtmlText(r.ref)}</td>
-          <td>${escapeHtmlText(r.desc)}</td>
-          <td class="num bold">${fmt(r.amount, r.currency === 'SYP' ? 0 : 2)}</td>
-          <td class="center">${escapeHtmlText(r.currency)}</td>
-        </tr>
-      `).join('');
+      const headers = ['#', 'التاريخ والوقت', 'المرجع', 'البيان', 'مدين (عليه)', 'دائن (له)', 'الرصيد'];
+      const rowsHtml = currentPartyStatementRows.map((r, i) => {
+        const trClass = r.isOpening ? 'row-opening' : (r.isReturn ? 'row-return' : '');
+        const debitStr = r.debit > 0 ? `${r.isReturn ? '-' : ''}${fmt(r.debit, dec)}` : '—';
+        const creditStr = r.credit > 0 ? `${r.isReturn ? '-' : ''}${fmt(r.credit, dec)}` : '—';
+        const balCls = r.balanceIsNegative ? 'bold text-danger' : 'bold';
+        return `
+          <tr class="${trClass}">
+            <td class="center num">${i + 1}</td>
+            <td class="num">${escapeHtmlText(r.date)}</td>
+            <td class="bold">${escapeHtmlText(r.ref)}</td>
+            <td>${escapeHtmlText(r.desc)}</td>
+            <td class="num bold">${escapeHtmlText(debitStr)}</td>
+            <td class="num bold">${escapeHtmlText(creditStr)}</td>
+            <td class="${balCls}">${escapeHtmlText(r.balanceText)}</td>
+          </tr>
+        `;
+      }).join('');
 
       openStyledPrintPdf({
         reportTitle: isCustomer ? 'كشف حساب زبون' : 'كشف حساب مورد',
@@ -5466,9 +5689,9 @@
           { label: 'الفرع', value: partyBranch }
         ],
         summaryBoxes: [
-          { label: `الرصيد الافتتاحي (${party.currency})`, value: openingDisplay, accent: openingVal > 0 },
-          { label: `إجمالي الفواتير (${party.currency})`, value: fmt(totalInvoices, dec), num: true },
-          { label: `إجمالي السندات (${party.currency})`, value: fmt(totalVouchers, dec), num: true }
+          { label: `الرصيد الافتتاحي (${sum.currency})`, value: sum.openingDisplay },
+          { label: `صافي الفواتير (${sum.currency})`, value: sum.netInvoicesDisplay, num: true },
+          { label: `صافي الرصيد النهائي (${sum.currency})`, value: sum.finalBalanceDisplay, accent: true }
         ],
         headers,
         rowsHtml,
@@ -5559,7 +5782,16 @@
         downloadSheet(rows, 'الحسابات', 'دليل_الزبائن_والموردين');
       } else if (kind === 'party_statement') {
         if (!currentPartyStatementRows.length) { toast('اختر حساباً يحتوي على حركات أولاً', 'error'); return; }
-        downloadSheet(currentPartyStatementRows, 'كشف_حساب', 'كشف_حساب_تفصيلي');
+        const rows = currentPartyStatementRows.map(r => ({
+          'التاريخ والوقت': r.date,
+          'المرجع': r.ref,
+          'البيان': r.desc,
+          'مدين (عليه)': r.debit > 0 ? (r.isReturn ? -r.debit : r.debit) : 0,
+          'دائن (له)': r.credit > 0 ? (r.isReturn ? -r.credit : r.credit) : 0,
+          'الرصيد': r.balanceText,
+          'العملة': r.currency
+        }));
+        downloadSheet(rows, 'كشف_حساب', 'كشف_حساب_تفصيلي');
       }
     }
 
