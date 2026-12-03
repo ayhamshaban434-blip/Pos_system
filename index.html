@@ -1714,7 +1714,18 @@
             <div class="tile-sub">تقرير الأرصدة والأسعار والبحث</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
+          <button type="button" class="tile-btn" onclick="openItemMovementPanel()">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="8" y="6" width="26" height="34" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M14 15H28M14 22H25M14 29H21" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="33" cy="32" r="8.5" fill="#f2faf7" stroke="#15803d" stroke-width="2.8"/>
+      <path d="M29.5 32H36.5M33.5 29L36.5 32L33.5 35" stroke="#15803d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">حركة مادة</div>
+            <div class="tile-sub">كشف حركة مادة والرصيد المدوّر</div>
+          </button>
+
+          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="#15803d" fill-opacity="0.2" stroke="#115e59" stroke-width="3" stroke-linejoin="round"/>
       <rect x="13" y="31" width="5" height="5" rx="1" fill="#0f766e"/>
@@ -1725,7 +1736,7 @@
             <div class="tile-sub">إنتاج مواد تامة من مواد أولية</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
+          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M10 17H36M30 11L37 17L30 23" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M38 31H12M18 25L11 31L18 37" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1799,6 +1810,81 @@
                   </tr>
                 </thead>
                 <tbody id="items-list-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Item Movement Card (كشف حركة مادة) -->
+        <div id="wh-movement" class="sub-panel hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>📋 كشف حركة مادة (بطاقة المادة)</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-outline btn-sm" onclick="fetchItemMovement()">🔄 تحديث</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="exportItemMovementPdf()">📄 تصدير PDF</button>
+                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('item_movement')">📥 تصدير Excel</button>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label>اختر المادة لعرض حركاتها</label>
+              <input type="text" id="im-item-search" placeholder="🔍 ابحث عن مادة بالاسم..." oninput="filterItemMovementItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+              <select id="im-item-select" onchange="fetchItemMovement()"></select>
+            </div>
+
+            <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
+              <div class="admin-or-purch">
+                <label>المستودع / الفرع</label>
+                <select id="im-warehouse" onchange="fetchItemMovement()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+              </div>
+              <div>
+                <label>من تاريخ (اختياري)</label>
+                <input type="date" id="im-date-from" onchange="fetchItemMovement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              </div>
+              <div>
+                <label>إلى تاريخ (اختياري)</label>
+                <input type="date" id="im-date-to" onchange="fetchItemMovement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              </div>
+            </div>
+
+            <div class="flex gap-1 flex-wrap mb-2">
+              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('today')">اليوم</button>
+              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('month')">هذا الشهر</button>
+              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('all')">الكل</button>
+            </div>
+
+            <div id="im-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
+              <div class="stat-box">
+                <div class="stat-label" id="im-opening-lbl">الرصيد المدوّر السابق</div>
+                <div class="stat-val num" id="im-opening" style="font-size:15px;">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label" id="im-io-lbl">حركة الفترة (وارد / صادر)</div>
+                <div class="stat-val text-xs" id="im-io" style="font-size:13px;line-height:1.5;">وارد: 0 • صادر: 0</div>
+              </div>
+              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                <div class="stat-label" id="im-final-lbl" style="color:var(--primary-dark);">الرصيد النهائي</div>
+                <div class="stat-val num" id="im-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ والوقت</th>
+                    <th>المرجع</th>
+                    <th>نوع الحركة</th>
+                    <th>البيان / الطرف</th>
+                    <th>وارد (+)</th>
+                    <th>صادر (-)</th>
+                    <th>الرصيد</th>
+                  </tr>
+                </thead>
+                <tbody id="im-table-body">
+                  <tr><td colspan="7" class="text-muted" style="text-align:center;">اختر مادة لعرض كشف حركتها</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
@@ -2664,6 +2750,9 @@
     let currentCashboxStatementSummary = null;
     let invoiceHistoryRows = [];
     let lastFilteredInvoiceHistoryRows = [];
+    let currentItemMovementRows = [];
+    let currentItemMovementSummary = null;
+    let itemMovementRpcWarned = false;
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     let pendingCompanyLogo = '';
 
@@ -3013,12 +3102,8 @@
         document.getElementById('cards-hub-menu').classList.remove('hidden');
         document.getElementById('cards-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-warehouse') {
-        if (userProfile?.role === 'purchasing') {
-          openWarehouseSubPanel('wh-inventory', 'موجودات المخازن والجرد');
-        } else {
-          document.getElementById('wh-menu').classList.remove('hidden');
-          document.getElementById('wh-detail-wrap').classList.add('hidden');
-        }
+        document.getElementById('wh-menu').classList.remove('hidden');
+        document.getElementById('wh-detail-wrap').classList.add('hidden');
       }
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3447,6 +3532,7 @@
       document.querySelectorAll('.purchase-tile').forEach(el => el.classList.toggle('hidden', isBranch));
       document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isPurch));
       document.querySelectorAll('.rep-sales-box').forEach(el => el.classList.toggle('hidden', isPurch));
+      document.querySelectorAll('.non-purch-tile').forEach(el => el.classList.toggle('hidden', isPurch));
 
       // Adjust labels & hints per role
       const invBrLbl = document.getElementById('inv-branch-label');
@@ -3655,6 +3741,14 @@
         invRepWh.innerHTML = `<option value="all">الكل</option>` + whOpts;
         if ([...invRepWh.options].some(o => o.value === prevWh)) invRepWh.value = prevWh;
       }
+
+      const imWh = document.getElementById('im-warehouse');
+      if (imWh) {
+        const prevImWh = imWh.value || 'all';
+        imWh.innerHTML = `<option value="all">كافة المستودعات</option>` + whOpts;
+        if ([...imWh.options].some(o => o.value === prevImWh)) imWh.value = prevImWh;
+      }
+      filterItemMovementItems(false);
 
       const invRepCat = document.getElementById('inv-report-category');
       if (invRepCat) {
@@ -6411,6 +6505,385 @@
       win.document.close();
     }
 
+    // =========================================================================
+    // ITEM MOVEMENT CARD (كشف حركة مادة)
+    // =========================================================================
+    function filterItemMovementItems(autoFetch = true) {
+      const sel = document.getElementById('im-item-select');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const q = (document.getElementById('im-item-search')?.value || '').trim().toLowerCase();
+      const list = state.items.filter(i => !q || (i.name || '').toLowerCase().includes(q));
+
+      if (q) {
+        sel.innerHTML = list.length
+          ? list.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+          : `<option value="">لا توجد مواد مطابقة</option>`;
+        if (list.some(i => String(i.id) === String(prevVal))) sel.value = prevVal;
+        else if (list.length) sel.value = String(list[0].id);
+        else sel.value = '';
+      } else {
+        sel.innerHTML = `<option value="">-- اختر مادة --</option>` +
+          list.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+        if (prevVal && list.some(i => String(i.id) === String(prevVal))) sel.value = prevVal;
+      }
+
+      if (autoFetch) fetchItemMovement();
+    }
+
+    function openItemMovementPanel(itemId = null, fromInventory = false) {
+      if (document.getElementById('sec-warehouse').classList.contains('hidden')) {
+        openSection('sec-warehouse', 'المخزن والتصنيع');
+      }
+      openWarehouseSubPanel('wh-movement', 'حركة مادة');
+
+      if (fromInventory) {
+        const repWh = document.getElementById('inv-report-warehouse')?.value;
+        const imWh = document.getElementById('im-warehouse');
+        if (repWh && imWh && [...imWh.options].some(o => o.value === repWh)) {
+          imWh.value = repWh;
+        }
+      }
+
+      if (itemId) {
+        const searchEl = document.getElementById('im-item-search');
+        if (searchEl) searchEl.value = '';
+        filterItemMovementItems(false);
+        const sel = document.getElementById('im-item-select');
+        if (sel) sel.value = String(itemId);
+        fetchItemMovement();
+      } else if (document.getElementById('im-item-select')?.value) {
+        fetchItemMovement();
+      }
+    }
+
+    function setItemMovementRange(mode) {
+      const fromEl = document.getElementById('im-date-from');
+      const toEl = document.getElementById('im-date-to');
+      if (!fromEl || !toEl) return;
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (mode === 'today') {
+        fromEl.value = today;
+        toEl.value = today;
+      } else if (mode === 'month') {
+        fromEl.value = today.slice(0, 8) + '01';
+        toEl.value = today;
+      } else {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      fetchItemMovement();
+    }
+
+    function computeLocalItemMovement(itemId, brFilter, dateFrom, dateTo) {
+      const matchBr = (bid) => brFilter === 'all' || Number(bid) === Number(brFilter);
+      const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
+      const activeWhs = realWhs.length ? realWhs : state.branches;
+
+      const currentStock = brFilter === 'all'
+        ? activeWhs.reduce((s, b) => s + getStockQty(b.id, itemId), 0)
+        : getStockQty(Number(brFilter), itemId);
+
+      const raw = [];
+      const invById = new Map(state.invoices.map(i => [i.id, i]));
+
+      // 1. Invoices
+      (state.invoiceItems || []).filter(li => Number(li.item_id) === Number(itemId)).forEach(li => {
+        const inv = invById.get(li.invoice_id);
+        if (!inv || !matchBr(inv.branch_id)) return;
+        const ts = inv.created_at || inv.posted_at || '';
+        const qty = Number(li.qty || 0) + Number(li.free_qty || 0);
+        if (qty <= 0) return;
+        const brTag = brFilter === 'all' ? `[${getBranchName(inv.branch_id)}] ` : '';
+        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
+        const isIn = inv.invoice_type === 'purchase' || inv.invoice_type === 'sale_return';
+        const typeMap = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
+        raw.push({
+          sortTs: ts, localDate: getLocalIsoDate(ts), sortId: Number(inv.id || 0), sortSub: 0,
+          date: formatStmtDateTime(ts), ref: `فاتورة #${inv.doc_no || inv.id}`,
+          movType: typeMap[inv.invoice_type] || inv.invoice_type,
+          desc: `${brTag}${party}${inv.return_reason ? ' — ' + inv.return_reason : (inv.notes ? ' — ' + inv.notes : '')}`,
+          inQty: isIn ? qty : 0, outQty: isIn ? 0 : qty
+        });
+      });
+
+      // 2. Manufacturing
+      (state.mfgOrders || []).filter(o => o.status === 'posted' && matchBr(o.branch_id)).forEach(o => {
+        const ts = o.created_at || o.doc_date || '';
+        const brTag = brFilter === 'all' ? `[${getBranchName(o.branch_id)}] ` : '';
+        if (Number(o.output_item_id) === Number(itemId) && Number(o.output_qty || 0) > 0) {
+          raw.push({
+            sortTs: ts, localDate: getLocalIsoDate(ts), sortId: Number(o.id || 0), sortSub: 1,
+            date: formatStmtDateTime(ts), ref: `تصنيع #${o.doc_no || o.id}`,
+            movType: 'إنتاج (تصنيع)',
+            desc: `${brTag}${o.notes || 'إنتاج وجبة تصنيع'}`,
+            inQty: Number(o.output_qty || 0), outQty: 0
+          });
+        }
+        (o.manufacturing_inputs || []).filter(mi => Number(mi.item_id) === Number(itemId)).forEach(mi => {
+          const q = Number(mi.qty || 0);
+          if (q <= 0) return;
+          raw.push({
+            sortTs: ts, localDate: getLocalIsoDate(ts), sortId: Number(o.id || 0), sortSub: 2,
+            date: formatStmtDateTime(ts), ref: `تصنيع #${o.doc_no || o.id}`,
+            movType: 'سحب للتصنيع',
+            desc: `${brTag}لإنتاج: ${getItemName(o.output_item_id)}`,
+            inQty: 0, outQty: q
+          });
+        });
+      });
+
+      // 3. Stock Transfers
+      (state.transfers || []).filter(t => t.transfer_type === 'stock').forEach(t => {
+        const lines = (t.transfer_items || []).filter(ti => Number(ti.item_id) === Number(itemId));
+        if (!lines.length) return;
+        const outTs = t.sent_at || t.created_at || '';
+        const inTs = t.received_at || t.resolved_at || t.updated_at || t.created_at || '';
+        const ref = `تحويل #${t.doc_no || t.id}`;
+        lines.forEach(ti => {
+          const q = Number(ti.qty || 0);
+          if (q <= 0) return;
+          if (matchBr(t.from_branch_id) && t.status !== 'rejected') {
+            raw.push({
+              sortTs: outTs, localDate: getLocalIsoDate(outTs), sortId: Number(t.id || 0), sortSub: 3,
+              date: formatStmtDateTime(outTs), ref, movType: 'تحويل صادر',
+              desc: `${brFilter === 'all' ? '[' + getBranchName(t.from_branch_id) + '] ' : ''}إلى: ${getBranchName(t.to_branch_id)}${t.notes ? ' — ' + t.notes : ''}`,
+              inQty: 0, outQty: q
+            });
+          }
+          if (matchBr(t.to_branch_id) && (t.status === 'received' || t.status === 'accepted')) {
+            raw.push({
+              sortTs: inTs, localDate: getLocalIsoDate(inTs), sortId: Number(t.id || 0), sortSub: 4,
+              date: formatStmtDateTime(inTs), ref, movType: 'تحويل وارد',
+              desc: `${brFilter === 'all' ? '[' + getBranchName(t.to_branch_id) + '] ' : ''}من: ${getBranchName(t.from_branch_id)}${t.notes ? ' — ' + t.notes : ''}`,
+              inQty: q, outQty: 0
+            });
+          }
+        });
+      });
+
+      raw.sort((a, b) => {
+        const tCmp = String(a.sortTs || '').localeCompare(String(b.sortTs || ''));
+        if (tCmp !== 0) return tCmp;
+        if (a.sortId !== b.sortId) return a.sortId - b.sortId;
+        return a.sortSub - b.sortSub;
+      });
+
+      let afterToNet = 0;
+      const periodRows = [];
+      for (const r of raw) {
+        if (dateTo && r.localDate && r.localDate > dateTo) {
+          afterToNet += (r.inQty - r.outQty);
+        } else if (!dateFrom || !r.localDate || r.localDate >= dateFrom) {
+          periodRows.push(r);
+        }
+      }
+
+      const endingBalance = Number((currentStock - afterToNet).toFixed(4));
+      const periodIn = Number(periodRows.reduce((s, r) => s + r.inQty, 0).toFixed(4));
+      const periodOut = Number(periodRows.reduce((s, r) => s + r.outQty, 0).toFixed(4));
+      const carriedBalance = Number((endingBalance - (periodIn - periodOut)).toFixed(4));
+
+      return {
+        carried_balance: carriedBalance,
+        period_in: periodIn,
+        period_out: periodOut,
+        ending_balance: endingBalance,
+        rows: periodRows.map(r => ({
+          mov_ts: r.sortTs,
+          ref: r.ref,
+          mov_type: r.movType,
+          description: r.desc,
+          in_qty: r.inQty,
+          out_qty: r.outQty
+        }))
+      };
+    }
+
+    async function fetchItemMovement() {
+      const itemId = Number(document.getElementById('im-item-select')?.value);
+      const tbody = document.getElementById('im-table-body');
+      const sumWrap = document.getElementById('im-summary');
+      currentItemMovementRows = [];
+      currentItemMovementSummary = null;
+
+      if (!itemId) {
+        if (sumWrap) sumWrap.classList.add('hidden');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">اختر مادة لعرض كشف حركتها</td></tr>`;
+        return;
+      }
+
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const isAdmin = userProfile?.role === 'admin';
+      const isPurch = userProfile?.role === 'purchasing';
+      const brFilter = (isAdmin || isPurch)
+        ? (document.getElementById('im-warehouse')?.value || 'all')
+        : String(userProfile?.branch_id || '');
+      const dateFrom = (document.getElementById('im-date-from')?.value || '').trim();
+      const dateTo = (document.getElementById('im-date-to')?.value || '').trim();
+      const scopeName = brFilter === 'all' ? 'كافة المستودعات' : getBranchName(Number(brFilter));
+
+      if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري تحميل حركة المادة...</td></tr>`;
+
+      let resData = null;
+      if (sb && navigator.onLine) {
+        try {
+          const { data, error } = await sb.rpc('rpc_get_item_movement', {
+            p_item_id: itemId,
+            p_branch_id: brFilter === 'all' ? null : Number(brFilter),
+            p_date_from: dateFrom || null,
+            p_date_to: dateTo || null
+          });
+          if (!error && data) {
+            resData = data;
+          } else if (error) {
+            if (!itemMovementRpcWarned) {
+              itemMovementRpcWarned = true;
+              toast('نفّذ كود دالة rpc_get_item_movement في Supabase لجلب الأرشيف الكامل والتسويات', 'info');
+            }
+            resData = computeLocalItemMovement(itemId, brFilter, dateFrom, dateTo);
+          }
+        } catch {
+          resData = computeLocalItemMovement(itemId, brFilter, dateFrom, dateTo);
+        }
+      } else {
+        resData = computeLocalItemMovement(itemId, brFilter, dateFrom, dateTo);
+      }
+
+      renderItemMovementResult(resData, item, scopeName, dateFrom, dateTo);
+    }
+
+    function renderItemMovementResult(res, item, scopeName, dateFrom, dateTo) {
+      const tbody = document.getElementById('im-table-body');
+      const sumWrap = document.getElementById('im-summary');
+      const unitName = state.units.find(u => u.id === item.unit_id)?.name || '';
+      const catName = state.categories.find(c => c.id === item.category_id)?.name || '-';
+
+      const carried = Number(res?.carried_balance || 0);
+      const periodIn = Number(res?.period_in || 0);
+      const periodOut = Number(res?.period_out || 0);
+      const ending = Number(res?.ending_balance || 0);
+      const rawRows = Array.isArray(res?.rows) ? res.rows : [];
+
+      const finalRows = [];
+      let runningBal = carried;
+
+      if (dateFrom || Math.abs(carried) >= 0.0001) {
+        finalRows.push({
+          date: dateFrom ? `قبل ${dateFrom}` : 'رصيد سابق',
+          ref: 'رصيد مدوّر',
+          movType: 'رصيد مدوّر',
+          typeBadge: '<span class="badge badge-warning">رصيد مدوّر</span>',
+          desc: dateFrom ? `الرصيد المدوّر السابق قبل ${dateFrom}` : 'الرصيد السابق قبل الحركات الظاهرة',
+          inQty: carried > 0 ? carried : 0,
+          outQty: carried < 0 ? Math.abs(carried) : 0,
+          balance: carried,
+          isCarried: true
+        });
+      }
+
+      const badgeForType = (t) => {
+        if (t.includes('شراء') && !t.includes('مرتجع')) return `<span class="badge badge-info">${t}</span>`;
+        if (t.includes('مرتجع شراء')) return `<span class="badge badge-danger">${t}</span>`;
+        if (t.includes('مرتجع بيع')) return `<span class="badge badge-warning">${t}</span>`;
+        if (t.includes('بيع')) return `<span class="badge badge-success">${t}</span>`;
+        if (t.includes('إنتاج') || t.includes('وارد') || t.includes('زيادة') || t.includes('افتتاحي')) return `<span class="badge badge-success">${t}</span>`;
+        if (t.includes('سحب') || t.includes('صادر') || t.includes('عجز') || t.includes('إخراج')) return `<span class="badge badge-danger">${t}</span>`;
+        return `<span class="badge badge-gray">${t}</span>`;
+      };
+
+      rawRows.forEach(r => {
+        const inQ = Number(r.in_qty || 0);
+        const outQ = Number(r.out_qty || 0);
+        runningBal = Number((runningBal + (inQ - outQ)).toFixed(4));
+        finalRows.push({
+          date: formatStmtDateTime(r.mov_ts),
+          ref: r.ref || '-',
+          movType: r.mov_type || '-',
+          typeBadge: badgeForType(r.mov_type || '-'),
+          desc: r.description || '-',
+          inQty: inQ,
+          outQty: outQ,
+          balance: runningBal,
+          isCarried: false
+        });
+      });
+
+      const periodText = (dateFrom && dateTo)
+        ? (dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`)
+        : (dateFrom ? `من ${dateFrom} حتى اليوم` : (dateTo ? `حتى تاريخ ${dateTo}` : 'كامل الحركات'));
+
+      currentItemMovementRows = finalRows;
+      currentItemMovementSummary = {
+        itemName: item.name, unitName, catName, scopeName, periodText,
+        carried, periodIn, periodOut, ending, hasDateFrom: Boolean(dateFrom)
+      };
+
+      if (sumWrap) {
+        sumWrap.classList.remove('hidden');
+        document.getElementById('im-opening-lbl').textContent = dateFrom ? 'الرصيد المدوّر السابق' : 'رصيد البداية';
+        document.getElementById('im-opening').textContent = `${fmt(carried, 3)} ${unitName}`;
+        document.getElementById('im-io').innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(periodIn, 3)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(periodOut, 3)}</span>`;
+        document.getElementById('im-final').textContent = `${fmt(ending, 3)} ${unitName}`;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = finalRows.map(r => `
+          <tr style="${r.isCarried ? 'background:#fefce8;' : ''}">
+            <td class="text-xs num">${r.date}</td>
+            <td class="num font-bold">${r.ref}</td>
+            <td>${r.typeBadge}</td>
+            <td class="text-xs">${r.desc}</td>
+            <td class="num font-bold" style="color:#15803d;">${r.inQty > 0 ? fmt(r.inQty, 3) : '—'}</td>
+            <td class="num font-bold" style="color:#b91c1c;">${r.outQty > 0 ? fmt(r.outQty, 3) : '—'}</td>
+            <td class="num font-bold">${fmt(r.balance, 3)}</td>
+          </tr>
+        `).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذه المادة في الفترة المحددة</td></tr>`;
+      }
+    }
+
+    function exportItemMovementPdf() {
+      if (!currentItemMovementSummary || !currentItemMovementRows.length) {
+        toast('اختر مادة تحتوي على حركات أولاً قبل التصدير', 'error');
+        return;
+      }
+      const sum = currentItemMovementSummary;
+      const headers = ['#', 'التاريخ والوقت', 'المرجع', 'نوع الحركة', 'البيان / الطرف', 'وارد (+)', 'صادر (-)', 'الرصيد'];
+      const rowsHtml = currentItemMovementRows.map((r, i) => `
+        <tr class="${r.isCarried ? 'row-opening' : ''}">
+          <td class="center num">${i + 1}</td>
+          <td class="num">${escapeHtmlText(r.date)}</td>
+          <td class="bold">${escapeHtmlText(r.ref)}</td>
+          <td>${escapeHtmlText(r.movType)}</td>
+          <td>${escapeHtmlText(r.desc)}</td>
+          <td class="num bold">${r.inQty > 0 ? fmt(r.inQty, 3) : '—'}</td>
+          <td class="num bold">${r.outQty > 0 ? fmt(r.outQty, 3) : '—'}</td>
+          <td class="num bold">${fmt(r.balance, 3)}</td>
+        </tr>
+      `).join('');
+
+      openStyledPrintPdf({
+        reportTitle: `كشف حركة مادة — ${sum.itemName}`,
+        metaItems: [
+          { label: 'المادة', value: sum.itemName },
+          { label: 'الصنف', value: sum.catName },
+          { label: 'الوحدة', value: sum.unitName || '-' },
+          { label: 'المستودع', value: sum.scopeName },
+          { label: 'الفترة', value: sum.periodText }
+        ],
+        summaryBoxes: [
+          { label: sum.hasDateFrom ? 'الرصيد المدوّر السابق' : 'رصيد البداية', value: `${fmt(sum.carried, 3)} ${sum.unitName}`, num: true },
+          { label: 'وارد / صادر الفترة', value: `+${fmt(sum.periodIn, 3)} / -${fmt(sum.periodOut, 3)}` },
+          { label: 'الرصيد النهائي', value: `${fmt(sum.ending, 3)} ${sum.unitName}`, num: true, accent: true }
+        ],
+        headers,
+        rowsHtml,
+        footerNote: 'بطاقة حركة مادة صادرة عن ' + getCompanyName() + '.'
+      });
+    }
+
     function exportStockReportPdf() {
       if (!lastFilteredStockRows.length) {
         renderItemsTable();
@@ -6642,6 +7115,21 @@
           'العملة': r.currency
         }));
         downloadSheet(rows, 'كشف_حساب', 'كشف_حساب_تفصيلي');
+      } else if (kind === 'item_movement') {
+        if (!currentItemMovementRows.length || !currentItemMovementSummary) {
+          toast('اختر مادة تحتوي على حركات أولاً', 'error');
+          return;
+        }
+        const rows = currentItemMovementRows.map(r => ({
+          'التاريخ والوقت': r.date,
+          'المرجع': r.ref,
+          'نوع الحركة': r.movType,
+          'البيان / الطرف': r.desc,
+          'وارد (+)': r.inQty || 0,
+          'صادر (-)': r.outQty || 0,
+          'الرصيد': r.balance
+        }));
+        downloadSheet(rows, 'حركة_مادة', `كشف_حركة_${currentItemMovementSummary.itemName}`);
       }
     }
 
@@ -6792,8 +7280,8 @@
               ? '<span class="badge badge-warning">ل.س ثابت</span>'
               : '<span class="badge badge-info">$ متغير</span>');
         return `
-          <tr>
-            <td class="font-bold">${it.name}</td>
+          <tr style="cursor:pointer;" title="اضغط لعرض كشف حركة المادة" onclick="openItemMovementPanel(${it.id}, true)">
+            <td class="font-bold" style="color:var(--primary-dark);">${it.name}</td>
             <td>${typeBadges[it.item_type] || it.item_type}</td>
             <td>${r.cat}</td>
             <td class="num admin-or-purch">$${fmt(it.avg_cost_usd, 4)}</td>
