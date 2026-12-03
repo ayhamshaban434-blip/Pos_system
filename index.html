@@ -1559,19 +1559,65 @@
             <div class="card">
               <div class="card-title">
                 <span>كشف حركة الصندوق والسندات</span>
-                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')">📥 تصدير Excel</button>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportCashboxStatementPdf()">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')">📥 تصدير Excel</button>
+                </div>
               </div>
+
+              <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
+                <div class="admin-only">
+                  <label>الصندوق / الفرع</label>
+                  <select id="cb-st-branch" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+                </div>
+                <div>
+                  <label>العملة</label>
+                  <select id="cb-st-currency" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                    <option value="SYP">ليرة سورية (SYP)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>من تاريخ (اختياري)</label>
+                  <input type="date" id="cb-st-date-from" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                </div>
+                <div>
+                  <label>إلى تاريخ (اختياري)</label>
+                  <input type="date" id="cb-st-date-to" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                </div>
+              </div>
+
+              <div class="flex gap-1 mb-2">
+                <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('today')">اليوم</button>
+                <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('all')">الكل</button>
+              </div>
+
+              <div id="cb-st-summary" class="grid grid-3 mb-2">
+                <div class="stat-box">
+                  <div class="stat-label" id="cb-st-opening-lbl">الرصيد المدوّر السابق</div>
+                  <div class="stat-val num" id="cb-st-opening" style="font-size:15px;">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" id="cb-st-io-lbl">حركة الفترة (وارد / صادر)</div>
+                  <div class="stat-val text-xs" id="cb-st-io" style="font-size:13px;line-height:1.5;">وارد: 0 • صادر: 0</div>
+                </div>
+                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                  <div class="stat-label" id="cb-st-final-lbl" style="color:var(--primary-dark);">الرصيد النهائي</div>
+                  <div class="stat-val num" id="cb-st-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
+                </div>
+              </div>
+
               <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>الرقم</th>
+                      <th>التاريخ والوقت</th>
+                      <th>المرجع</th>
                       <th>النوع</th>
-                      <th>الفرع</th>
-                      <th>الجهة</th>
-                      <th>المبلغ</th>
-                      <th>البيان</th>
-                      <th>الحالة</th>
+                      <th>الجهة / البيان</th>
+                      <th>وارد (+)</th>
+                      <th>صادر (-)</th>
+                      <th>الرصيد</th>
                       <th>إجراء</th>
                     </tr>
                   </thead>
@@ -2545,6 +2591,8 @@
     let adjLines = [];
     let currentPartyStatementRows = [];
     let currentPartyStatementSummary = null;
+    let currentCashboxStatementRows = [];
+    let currentCashboxStatementSummary = null;
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     let pendingCompanyLogo = '';
 
@@ -3322,6 +3370,12 @@
         const el = document.getElementById(id);
         if (el) el.innerHTML = brOpts;
       });
+      const cbStBr = document.getElementById('cb-st-branch');
+      if (cbStBr) {
+        const prevCbBr = cbStBr.value;
+        cbStBr.innerHTML = `<option value="all">كافة الصناديق</option>` + brOpts;
+        if (prevCbBr && [...cbStBr.options].some(o => o.value === prevCbBr)) cbStBr.value = prevCbBr;
+      }
       ['inv-branch', 'adj-branch', 'trf-stock-to'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = whOpts;
@@ -4041,6 +4095,322 @@
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم إلغاء السند بنجاح', 'success');
       await refreshAllData();
+    }
+
+    function setCashboxStatementRange(mode) {
+      const fromEl = document.getElementById('cb-st-date-from');
+      const toEl = document.getElementById('cb-st-date-to');
+      if (!fromEl || !toEl) return;
+      if (mode === 'today') {
+        const today = getLocalIsoDate(new Date().toISOString());
+        fromEl.value = today;
+        toEl.value = today;
+      } else {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      renderCashboxStatement();
+    }
+
+    function renderCashboxStatement() {
+      const tbody = document.getElementById('vouchers-list-body');
+      if (!tbody) return;
+
+      const isAdmin = userProfile?.role === 'admin';
+      const brVal = isAdmin ? (document.getElementById('cb-st-branch')?.value || 'all') : String(userProfile?.branch_id || '');
+      const curr = document.getElementById('cb-st-currency')?.value || 'SYP';
+      const dateFrom = (document.getElementById('cb-st-date-from')?.value || '').trim();
+      const dateTo = (document.getElementById('cb-st-date-to')?.value || '').trim();
+      const dec = curr === 'SYP' ? 0 : 2;
+      const matchBr = (bid) => brVal === 'all' || Number(bid) === Number(brVal);
+
+      // Authoritative current cashbox balance for selected scope & currency
+      const scopedCbs = state.cashboxes.filter(c => c.currency === curr && matchBr(c.branch_id));
+      const currentBalance = scopedCbs.reduce((s, c) => s + Number(c.balance || 0), 0);
+
+      const vchLabels = {
+        receipt: '<span class="badge badge-success">قبض</span>',
+        receipt_customer: '<span class="badge badge-success">قبض زبون</span>',
+        revenue: '<span class="badge badge-success">إيراد / رأس مال</span>',
+        payment: '<span class="badge badge-danger">صرف</span>',
+        payment_supplier: '<span class="badge badge-danger">دفع مورد</span>',
+        expense: '<span class="badge badge-danger">مصروف</span>',
+        exchange: '<span class="badge badge-info">تصريف</span>',
+        fx_exchange: '<span class="badge badge-info">تصريف عملة</span>',
+        asset_buy: '<span class="badge badge-warning">شراء أصل</span>',
+        asset_sell: '<span class="badge badge-info">بيع أصل</span>',
+        opening_cash: '<span class="badge badge-info">افتتاحي صندوق</span>',
+        cash_surplus: '<span class="badge badge-success">فائض صندوق</span>',
+        cash_shortage: '<span class="badge badge-danger">عجز صندوق</span>'
+      };
+      const vchPlainLabels = {
+        receipt: 'قبض', receipt_customer: 'قبض زبون', revenue: 'إيراد / رأس مال',
+        payment: 'صرف', payment_supplier: 'دفع مورد', expense: 'مصروف',
+        exchange: 'تصريف', fx_exchange: 'تصريف عملة', asset_buy: 'شراء أصل',
+        asset_sell: 'بيع أصل', opening_cash: 'افتتاحي صندوق',
+        cash_surplus: 'فائض صندوق', cash_shortage: 'عجز صندوق'
+      };
+
+      const rawMovements = [];
+
+      // 1. Posted Vouchers
+      state.vouchers.filter(v => v.status === 'posted' && matchBr(v.branch_id)).forEach(v => {
+        const ts = v.created_at || v.posted_at || '';
+        const localDate = getLocalIsoDate(ts);
+        const dateLbl = formatStmtDateTime(ts);
+        const ref = `سند #${v.doc_no || v.id}`;
+        const brTag = brVal === 'all' ? `[${getBranchName(v.branch_id)}] ` : '';
+
+        let targetName = '';
+        if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `#${v.party_id}`;
+        else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `#${v.account_id}`;
+        const descText = [brTag + targetName, v.notes].filter(x => x && x.trim()).join(' — ') || '-';
+
+        const vt = v.voucher_type;
+        if (vt === 'exchange' || vt === 'fx_exchange') {
+          if (v.currency === curr && Number(v.amount || 0) > 0) {
+            rawMovements.push({
+              sortTs: ts, localDate, sortId: Number(v.id || 0), sortSub: 0,
+              date: dateLbl, ref, typeBadge: vchLabels[vt], typePlain: vchPlainLabels[vt] || vt,
+              desc: `${brTag}تصريف خارج ← ${fmt(v.target_amount, v.target_currency === 'SYP' ? 0 : 2)} ${v.target_currency || ''}${v.notes ? ' — ' + v.notes : ''}`,
+              inAmt: 0, outAmt: Number(v.amount || 0), voucherId: v.id, docNo: v.doc_no || v.id
+            });
+          }
+          if (v.target_currency === curr && Number(v.target_amount || 0) > 0) {
+            rawMovements.push({
+              sortTs: ts, localDate, sortId: Number(v.id || 0), sortSub: 1,
+              date: dateLbl, ref, typeBadge: vchLabels[vt], typePlain: vchPlainLabels[vt] || vt,
+              desc: `${brTag}تصريف وارد ← ${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)} ${v.currency || ''}${v.notes ? ' — ' + v.notes : ''}`,
+              inAmt: Number(v.target_amount || 0), outAmt: 0, voucherId: v.id, docNo: v.doc_no || v.id
+            });
+          }
+          return;
+        }
+
+        if (v.currency !== curr) return;
+        const amt = Number(v.amount || 0);
+        if (amt <= 0) return;
+
+        const isIn = ['receipt', 'receipt_customer', 'revenue', 'cash_surplus', 'opening_cash'].includes(vt)
+          || (vt === 'asset_sell' && v.settlement_mode === 'cash');
+        const isOut = ['payment', 'payment_supplier', 'expense', 'cash_shortage'].includes(vt)
+          || (vt === 'asset_buy' && v.settlement_mode === 'cash');
+
+        if (isIn || isOut) {
+          rawMovements.push({
+            sortTs: ts, localDate, sortId: Number(v.id || 0), sortSub: 0,
+            date: dateLbl, ref, typeBadge: vchLabels[vt] || vt, typePlain: vchPlainLabels[vt] || vt,
+            desc: descText, inAmt: isIn ? amt : 0, outAmt: isOut ? amt : 0,
+            voucherId: v.id, docNo: v.doc_no || v.id
+          });
+        }
+      });
+
+      // 2. Cash portion of Invoices
+      state.invoices.forEach(i => {
+        const cashBrId = i.cash_branch_id || i.branch_id;
+        if (!matchBr(cashBrId)) return;
+        const ts = i.created_at || i.posted_at || '';
+        const localDate = getLocalIsoDate(ts);
+        const dateLbl = formatStmtDateTime(ts);
+        const ref = `فاتورة #${i.doc_no || i.id}`;
+        const brTag = brVal === 'all' ? `[${getBranchName(cashBrId)}] ` : '';
+        const partyName = i.party_id ? (state.parties.find(p => p.id === i.party_id)?.name || '') : 'نقدي مباشر';
+
+        let cashAmt = 0;
+        if (curr === 'SYP') {
+          cashAmt = i.invoice_type === 'sale'
+            ? Math.max(0, Number(i.paid_syp || 0) - Number(i.change_syp || 0))
+            : Number(i.paid_syp || 0);
+        } else {
+          cashAmt = Number(i.paid_usd || 0);
+        }
+        if (cashAmt <= 0) return;
+
+        const isIn = i.invoice_type === 'sale' || i.invoice_type === 'purchase_return';
+        const invTypeBadges = {
+          sale: '<span class="badge badge-success">مبيع نقدي</span>',
+          sale_return: '<span class="badge badge-warning">رد مرتجع بيع</span>',
+          purchase: '<span class="badge badge-danger">شراء نقدي</span>',
+          purchase_return: '<span class="badge badge-info">قبض مرتجع شراء</span>'
+        };
+        const invPlain = {
+          sale: 'مبيع نقدي', sale_return: 'رد مرتجع بيع',
+          purchase: 'شراء نقدي', purchase_return: 'قبض مرتجع شراء'
+        };
+
+        rawMovements.push({
+          sortTs: ts, localDate, sortId: Number(i.id || 0), sortSub: 2,
+          date: dateLbl, ref, typeBadge: invTypeBadges[i.invoice_type] || i.invoice_type,
+          typePlain: invPlain[i.invoice_type] || i.invoice_type,
+          desc: `${brTag}${partyName}${i.notes ? ' — ' + i.notes : ''}`,
+          inAmt: isIn ? cashAmt : 0, outAmt: isIn ? 0 : cashAmt,
+          voucherId: null, docNo: i.doc_no || i.id
+        });
+      });
+
+      // 3. Cash Transfers
+      state.transfers.filter(t => t.transfer_type === 'cash' && t.currency === curr).forEach(t => {
+        const amt = Number(t.amount || 0);
+        if (amt <= 0) return;
+        const ts = t.created_at || '';
+        const localDate = getLocalIsoDate(ts);
+        const dateLbl = formatStmtDateTime(ts);
+        const ref = `تحويل #${t.doc_no || t.id}`;
+
+        if (matchBr(t.from_branch_id) && t.status !== 'rejected') {
+          rawMovements.push({
+            sortTs: ts, localDate, sortId: Number(t.id || 0), sortSub: 3,
+            date: dateLbl, ref, typeBadge: '<span class="badge badge-danger">تحويل صادر</span>',
+            typePlain: 'تحويل صادر',
+            desc: `إلى: ${getBranchName(t.to_branch_id)}${t.notes ? ' — ' + t.notes : ''}`,
+            inAmt: 0, outAmt: amt, voucherId: null, docNo: t.doc_no || t.id
+          });
+        }
+        if (matchBr(t.to_branch_id) && (t.status === 'received' || t.status === 'accepted')) {
+          rawMovements.push({
+            sortTs: ts, localDate, sortId: Number(t.id || 0), sortSub: 4,
+            date: dateLbl, ref, typeBadge: '<span class="badge badge-success">تحويل وارد</span>',
+            typePlain: 'تحويل وارد',
+            desc: `من: ${getBranchName(t.from_branch_id)}${t.notes ? ' — ' + t.notes : ''}`,
+            inAmt: amt, outAmt: 0, voucherId: null, docNo: t.doc_no || t.id
+          });
+        }
+      });
+
+      // Sort chronologically ascending
+      rawMovements.sort((a, b) => {
+        const tCmp = String(a.sortTs || '').localeCompare(String(b.sortTs || ''));
+        if (tCmp !== 0) return tCmp;
+        if (a.sortId !== b.sortId) return a.sortId - b.sortId;
+        return a.sortSub - b.sortSub;
+      });
+
+      // Back-calculate exact ending balance at dateTo and carried-forward balance before dateFrom
+      let afterToNet = 0;
+      const periodRows = [];
+      for (const r of rawMovements) {
+        if (dateTo && r.localDate && r.localDate > dateTo) {
+          afterToNet += (r.inAmt - r.outAmt);
+        } else if (!dateFrom || !r.localDate || r.localDate >= dateFrom) {
+          periodRows.push(r);
+        }
+      }
+
+      const endingBalance = Number((currentBalance - afterToNet).toFixed(4));
+      const periodIn = periodRows.reduce((s, r) => s + r.inAmt, 0);
+      const periodOut = periodRows.reduce((s, r) => s + r.outAmt, 0);
+      const carriedBalance = Number((endingBalance - (periodIn - periodOut)).toFixed(4));
+
+      const finalRows = [];
+      let runningBal = carriedBalance;
+
+      if (dateFrom || Math.abs(carriedBalance) >= 0.0001) {
+        finalRows.push({
+          date: dateFrom ? `قبل ${dateFrom}` : 'رصيد سابق',
+          ref: 'رصيد مدوّر',
+          typeBadge: '<span class="badge badge-warning">رصيد مدوّر</span>',
+          typePlain: 'رصيد مدوّر سابق',
+          desc: dateFrom ? `الرصيد المدوّر السابق قبل ${dateFrom}` : 'الرصيد السابق قبل الحركات الظاهرة',
+          inAmt: carriedBalance > 0 ? carriedBalance : 0,
+          outAmt: carriedBalance < 0 ? Math.abs(carriedBalance) : 0,
+          balance: carriedBalance,
+          isCarried: true,
+          voucherId: null
+        });
+      }
+
+      periodRows.forEach(r => {
+        runningBal = Number((runningBal + (r.inAmt - r.outAmt)).toFixed(4));
+        finalRows.push({ ...r, balance: runningBal, isCarried: false });
+      });
+
+      const periodText = (dateFrom && dateTo)
+        ? (dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`)
+        : (dateFrom ? `من ${dateFrom} حتى اليوم` : (dateTo ? `حتى تاريخ ${dateTo}` : 'كامل الحركات'));
+
+      const scopeName = brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal));
+      const currUnit = curr === 'SYP' ? 'ل.س' : '$';
+
+      currentCashboxStatementRows = finalRows;
+      currentCashboxStatementSummary = {
+        scopeName, curr, currUnit, dec, periodText,
+        carriedBalance, periodIn, periodOut, endingBalance,
+        hasDateFrom: Boolean(dateFrom)
+      };
+
+      // Update summary strip
+      const opLbl = document.getElementById('cb-st-opening-lbl');
+      const opVal = document.getElementById('cb-st-opening');
+      const ioVal = document.getElementById('cb-st-io');
+      const finLbl = document.getElementById('cb-st-final-lbl');
+      const finVal = document.getElementById('cb-st-final');
+
+      if (opLbl) opLbl.textContent = dateFrom ? `الرصيد المدوّر السابق (${curr})` : `رصيد البداية (${curr})`;
+      if (opVal) opVal.textContent = `${fmt(carriedBalance, dec)} ${currUnit}`;
+      if (ioVal) ioVal.innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(periodIn, dec)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(periodOut, dec)}</span>`;
+      if (finLbl) finLbl.textContent = `الرصيد النهائي (${curr})`;
+      if (finVal) finVal.textContent = `${fmt(endingBalance, dec)} ${currUnit}`;
+
+      tbody.innerHTML = finalRows.map(r => {
+        const rowStyle = r.isCarried ? 'background:#fefce8;' : '';
+        const inStr = r.inAmt > 0 ? `${fmt(r.inAmt, dec)}` : '—';
+        const outStr = r.outAmt > 0 ? `${fmt(r.outAmt, dec)}` : '—';
+        const actionHtml = r.voucherId
+          ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${r.voucherId}, '${r.docNo}')">إلغاء</button>`
+          : '—';
+        return `
+          <tr style="${rowStyle}">
+            <td class="text-xs num">${r.date}</td>
+            <td class="num font-bold">${r.ref}</td>
+            <td>${r.typeBadge}</td>
+            <td class="text-xs">${r.desc}</td>
+            <td class="num font-bold" style="color:#15803d;">${inStr}</td>
+            <td class="num font-bold" style="color:#b91c1c;">${outStr}</td>
+            <td class="num font-bold">${fmt(r.balance, dec)}</td>
+            <td>${actionHtml}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة في الفترة المحددة</td></tr>`;
+    }
+
+    function exportCashboxStatementPdf() {
+      if (!currentCashboxStatementSummary) renderCashboxStatement();
+      const sum = currentCashboxStatementSummary;
+      if (!sum || !currentCashboxStatementRows.length) {
+        toast('لا توجد حركات في كشف الصندوق لتصديرها', 'error');
+        return;
+      }
+      const dec = sum.dec;
+      const headers = ['#', 'التاريخ والوقت', 'المرجع', 'النوع', 'الجهة / البيان', 'وارد (+)', 'صادر (-)', 'الرصيد'];
+      const rowsHtml = currentCashboxStatementRows.map((r, i) => `
+        <tr class="${r.isCarried ? 'row-opening' : ''}">
+          <td class="center num">${i + 1}</td>
+          <td class="num">${escapeHtmlText(r.date)}</td>
+          <td class="bold">${escapeHtmlText(r.ref)}</td>
+          <td>${escapeHtmlText(r.typePlain || '')}</td>
+          <td>${escapeHtmlText(r.desc)}</td>
+          <td class="num bold">${r.inAmt > 0 ? fmt(r.inAmt, dec) : '—'}</td>
+          <td class="num bold">${r.outAmt > 0 ? fmt(r.outAmt, dec) : '—'}</td>
+          <td class="num bold">${fmt(r.balance, dec)}</td>
+        </tr>
+      `).join('');
+
+      openStyledPrintPdf({
+        reportTitle: `كشف حركة الصندوق (${sum.curr})`,
+        metaItems: [
+          { label: 'الصندوق / الفرع', value: sum.scopeName },
+          { label: 'العملة', value: sum.curr },
+          { label: 'الفترة', value: sum.periodText }
+        ],
+        summaryBoxes: [
+          { label: sum.hasDateFrom ? `الرصيد المدوّر السابق (${sum.curr})` : `رصيد البداية (${sum.curr})`, value: `${fmt(sum.carriedBalance, dec)} ${sum.currUnit}`, num: true },
+          { label: `وارد / صادر (${sum.curr})`, value: `+${fmt(sum.periodIn, dec)} / -${fmt(sum.periodOut, dec)}` },
+          { label: `الرصيد النهائي (${sum.curr})`, value: `${fmt(sum.endingBalance, dec)} ${sum.currUnit}`, num: true, accent: true }
+        ],
+        headers,
+        rowsHtml,
+        footerNote: 'كشف حركة الصندوق التفصيلي صادر عن ' + getCompanyName() + '.'
+      });
     }
 
     async function submitCashTransfer() {
@@ -5951,16 +6321,19 @@
         }));
         downloadSheet(rows, 'الفواتير', 'سجل_الفواتير');
       } else if (kind === 'vouchers') {
-        const rows = state.vouchers.map(v => ({
-          'رقم السند': v.doc_no || v.id,
-          'النوع': v.voucher_type,
-          'الفرع': getBranchName(v.branch_id),
-          'المبلغ': v.amount,
-          'العملة': v.currency,
-          'البيان': v.notes || '',
-          'الحالة': v.status
+        if (!currentCashboxStatementRows.length) renderCashboxStatement();
+        const curr = currentCashboxStatementSummary?.curr || 'SYP';
+        const rows = currentCashboxStatementRows.map(r => ({
+          'التاريخ والوقت': r.date,
+          'المرجع': r.ref,
+          'النوع': r.typePlain || '',
+          'الجهة / البيان': r.desc,
+          'وارد (+)': r.inAmt || 0,
+          'صادر (-)': r.outAmt || 0,
+          'الرصيد': r.balance,
+          'العملة': curr
         }));
-        downloadSheet(rows, 'السندات', 'سجل_الصندوق_والسندات');
+        downloadSheet(rows, 'كشف_الصندوق', 'كشف_حركة_الصندوق');
       } else if (kind === 'inventory') {
         const rows = state.items.map(it => {
           const prices = getItemEffectivePrices(it);
@@ -6294,36 +6667,7 @@
           </tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
 
-      const vchLabels = {
-        receipt: '<span class="badge badge-success">قبض</span>',
-        receipt_customer: '<span class="badge badge-success">قبض زبون</span>',
-        revenue: '<span class="badge badge-success">إيراد / رأس مال</span>',
-        payment: '<span class="badge badge-danger">صرف</span>',
-        payment_supplier: '<span class="badge badge-danger">دفع مورد</span>',
-        expense: '<span class="badge badge-danger">مصروف</span>',
-        exchange: '<span class="badge badge-info">تصريف</span>',
-        fx_exchange: '<span class="badge badge-info">تصريف عملة</span>',
-        asset_buy: '<span class="badge badge-warning">شراء أصل</span>',
-        asset_sell: '<span class="badge badge-info">بيع أصل</span>',
-        opening_cash: '<span class="badge badge-info">افتتاحي صندوق</span>'
-      };
-      document.getElementById('vouchers-list-body').innerHTML = state.vouchers.map(v => {
-        let targetName = '-';
-        if (v.party_id) targetName = state.parties.find(p => p.id === v.party_id)?.name || `#${v.party_id}`;
-        else if (v.account_id) targetName = state.accounts.find(a => a.id === v.account_id)?.name || `#${v.account_id}`;
-        else if (v.voucher_type === 'exchange' || v.voucher_type === 'fx_exchange') targetName = `تصريف (${fmt(v.target_amount, 2)})`;
-        return `
-          <tr>
-            <td class="num font-bold">#${v.doc_no || v.id}</td>
-            <td>${vchLabels[v.voucher_type] || v.voucher_type}</td>
-            <td>${getBranchName(v.branch_id)}</td>
-            <td>${targetName}</td>
-            <td class="num font-bold">${fmt(v.amount, v.currency === 'SYP' ? 0 : 2)} ${v.currency}</td>
-            <td class="text-xs">${v.notes || '-'}</td>
-            <td>${v.status === 'posted' ? '<span class="badge badge-success">مُرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
-            <td>${v.status === 'posted' ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${v.id}, ${v.doc_no || v.id})">إلغاء</button>` : '-'}</td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد سندات</td></tr>`;
+      renderCashboxStatement();
 
       // Split Cash Transfers & Stock Transfers
       const renderTrfRows = (list, isCash) => list.map(t => {
