@@ -3123,7 +3123,7 @@
                   <input type="date" id="adj-ent-date" />
                 </div>
                 <div>
-                  <label>الفرع (اختياري)</label>
+                  <label>الفرع (إلزامي)</label>
                   <select id="adj-ent-branch"></select>
                 </div>
               </div>
@@ -4486,7 +4486,7 @@
       if (userProfile.role === 'branch') return userProfile.branch_id;
       if (userProfile.role === 'purchasing' && selectId !== 'inv-branch') return userProfile.branch_id;
       const el = document.getElementById(selectId);
-      return el && el.value ? Number(el.value) : (state.branches[0]?.id || null);
+      return el && el.value ? Number(el.value) : null;
     }
 
     function getBranchName(id) { return state.branches.find(b => b.id === id)?.name || `#${id}`; }
@@ -4516,25 +4516,29 @@
       const brOpts = state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
       const whOpts = (realWarehouses.length ? realWarehouses : state.branches).map(b => `<option value="${b.id}">${b.name}</option>`).join('');
 
-      ['vch-branch', 'trf-cash-to'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = brOpts;
-      });
+      const vchBr = document.getElementById('vch-branch');
+      if (vchBr) vchBr.innerHTML = `<option value="">-- اختر الفرع / الصندوق (إلزامي) --</option>` + brOpts;
+      const trfCashTo = document.getElementById('trf-cash-to');
+      if (trfCashTo) trfCashTo.innerHTML = `<option value="">-- اختر الصندوق المستلم (إلزامي) --</option>` + brOpts;
+
       const cbStBr = document.getElementById('cb-st-branch');
       if (cbStBr) {
         const prevCbBr = cbStBr.value;
         cbStBr.innerHTML = `<option value="all">كافة الصناديق</option>` + brOpts;
         if (prevCbBr && [...cbStBr.options].some(o => o.value === prevCbBr)) cbStBr.value = prevCbBr;
       }
-      ['inv-branch', 'adj-branch', 'trf-stock-to'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = whOpts;
-      });
+
+      const invBr = document.getElementById('inv-branch');
+      if (invBr) invBr.innerHTML = `<option value="">-- اختر الفرع / المستودع (إلزامي) --</option>` + whOpts;
+      const adjBr = document.getElementById('adj-branch');
+      if (adjBr) adjBr.innerHTML = `<option value="">-- اختر الفرع / المستودع (إلزامي) --</option>` + whOpts;
+      const trfStockTo = document.getElementById('trf-stock-to');
+      if (trfStockTo) trfStockTo.innerHTML = `<option value="">-- اختر المستودع المستلم (إلزامي) --</option>` + whOpts;
 
       const partyBr = document.getElementById('party-branch');
       if (partyBr) partyBr.innerHTML = `<option value="">مشترك لكل الفروع</option>` + whOpts;
       const adjEntBr = document.getElementById('adj-ent-branch');
-      if (adjEntBr) adjEntBr.innerHTML = `<option value="">عام (كافة الفروع)</option>` + whOpts;
+      if (adjEntBr) adjEntBr.innerHTML = `<option value="">-- اختر الفرع (إلزامي) --</option>` + whOpts;
 
       const repBr = document.getElementById('rep-branch-filter');
       if (repBr) {
@@ -4565,17 +4569,26 @@
         if ([...invHistType.options].some(o => o.value === prevHistType)) invHistType.value = prevHistType;
       }
 
-      ['trf-cash-from', 'trf-stock-from'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
+      const trfCashFrom = document.getElementById('trf-cash-from');
+      if (trfCashFrom) {
         if (isAdmin) {
-          el.innerHTML = brOpts;
-          el.disabled = false;
+          trfCashFrom.innerHTML = `<option value="">-- اختر الصندوق المرسل (إلزامي) --</option>` + brOpts;
+          trfCashFrom.disabled = false;
         } else {
-          el.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`;
-          el.disabled = true;
+          trfCashFrom.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`;
+          trfCashFrom.disabled = true;
         }
-      });
+      }
+      const trfStockFrom = document.getElementById('trf-stock-from');
+      if (trfStockFrom) {
+        if (isAdmin) {
+          trfStockFrom.innerHTML = `<option value="">-- اختر المستودع المرسل (إلزامي) --</option>` + whOpts;
+          trfStockFrom.disabled = false;
+        } else {
+          trfStockFrom.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`;
+          trfStockFrom.disabled = true;
+        }
+      }
 
       document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
@@ -4603,8 +4616,7 @@
         if ([...invRepCat.options].some(o => o.value === prevCat)) invRepCat.value = prevCat;
       }
 
-      const validAccounts = state.accounts.filter(a => a.is_active && (!isPurch || Number(a.group_no) === 3));
-      document.getElementById('vch-account').innerHTML = validAccounts.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
+      filterVchAccounts();
       filterRepAccounts(false);
 
       const allActiveItems = state.items.filter(i => i.is_active);
@@ -4776,7 +4788,7 @@
         return;
       }
 
-      document.getElementById('inv-item-stock-hint').textContent = `(المتوفر: ${fmt(getStockQty(brId, itemId), 3)})`;
+      document.getElementById('inv-item-stock-hint').textContent = brId ? `(المتوفر: ${fmt(getStockQty(brId, itemId), 3)})` : '(اختر الفرع لعرض المتوفر)';
       let priceVal = 0;
       if (type.startsWith('sale')) {
         const prices = getItemEffectivePrices(item);
@@ -5051,8 +5063,11 @@
       const returnReason = document.getElementById('inv-return-reason').value.trim() || null;
       if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
 
+      const branchId = getActiveBranchId('inv-branch');
+      if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
+
       const payload = {
-        p_branch_id: getActiveBranchId('inv-branch'),
+        p_branch_id: branchId,
         p_invoice_type: invType,
         p_party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
         p_currency: document.getElementById('inv-currency').value,
@@ -5165,10 +5180,18 @@
 
     function filterVchAccounts() {
       const vType = document.getElementById('vch-type')?.value || 'receipt';
+      const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
-      const allowedGroups = isPurch
-        ? [3]
-        : (vType === 'payment' ? [1, 2, 3, 5] : [1, 2, 4, 5]);
+      let allowedGroups = [3];
+      if (isAdmin) {
+        allowedGroups = vType === 'payment' ? [1, 2, 3, 5] : [1, 2, 4, 5];
+      } else if (isPurch) {
+        allowedGroups = [3];
+      } else {
+        // Branch users: strictly Group 3 (operating expenses) for payment, Group 4 (operating revenues) for receipt.
+        // Groups 1 (Fixed Assets), 2 (Capital/Drawings), and 5 (Liabilities/Accruals) are restricted to Admin only.
+        allowedGroups = vType === 'payment' ? [3] : [4];
+      }
       const validAccounts = state.accounts.filter(a => a.is_active && allowedGroups.includes(Number(a.group_no)));
       const sel = document.getElementById('vch-account');
       if (sel) {
@@ -5205,6 +5228,9 @@
       const vType = document.getElementById('vch-type').value;
       const isFx = vType === 'exchange';
       const mode = isFx ? 'fx' : document.getElementById('vch-mode').value;
+      const branchId = getActiveBranchId('vch-branch');
+      if (!branchId) { toast('يرجى اختيار الفرع / الصندوق أولاً', 'error'); return; }
+
       const amt = parseFormattedNum(document.getElementById('vch-amount').value);
       if (!amt || amt <= 0) { toast('يرجى إدخال مبلغ صحيح', 'error'); return; }
 
@@ -5224,6 +5250,10 @@
       } else {
         if (!accountId) { toast('يرجى اختيار الحساب أولاً', 'error'); return; }
         const acc = state.accounts.find(a => a.id === accountId);
+        if (userProfile?.role !== 'admin' && acc && [1, 2, 5].includes(Number(acc.group_no))) {
+          toast('حسابات الأصول ورأس المال والمطاليب مخصصة للمحاسب الرئيسي فقط', 'error');
+          return;
+        }
         if (acc && Number(acc.group_no) === 1) {
           rpcVoucherType = vType === 'receipt' ? 'asset_sell' : 'asset_buy';
         } else {
@@ -5232,7 +5262,7 @@
       }
 
       const payload = {
-        p_branch_id: getActiveBranchId('vch-branch'),
+        p_branch_id: branchId,
         p_voucher_type: rpcVoucherType,
         p_settlement_mode: 'cash',
         p_party_id: partyId,
@@ -5609,6 +5639,7 @@
       const amt = parseFormattedNum(document.getElementById('trf-cash-amount').value);
       const notes = document.getElementById('trf-cash-notes').value.trim() || null;
 
+      if (!fromBr || !toBr) { toast('يرجى اختيار الصندوق المرسل والصندوق المستلم أولاً', 'error'); return; }
       if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس الصندوق', 'error'); return; }
       if (!amt || amt <= 0) { toast('أدخل مبلغاً صحيحاً', 'error'); return; }
 
@@ -5904,6 +5935,7 @@
     async function submitStockTransfer() {
       const fromBr = Number(document.getElementById('trf-stock-from').value);
       const toBr = Number(document.getElementById('trf-stock-to').value);
+      if (!fromBr || !toBr) { toast('يرجى اختيار المستودع المرسل والمستودع المستلم أولاً', 'error'); return; }
       if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس المستودع', 'error'); return; }
       if (!trfLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
 
@@ -6221,6 +6253,7 @@
       if (!adjLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
 
       const branchId = Number(document.getElementById('adj-branch').value);
+      if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
       const adjType = document.getElementById('adj-type').value;
       const impactTarget = document.getElementById('adj-impact').value;
       const btn = document.getElementById('btn-post-adj');
@@ -7308,6 +7341,10 @@
       const amt = parseFormattedNum(document.getElementById('adj-ent-amount')?.value);
       const notes = (document.getElementById('adj-ent-notes')?.value || '').trim();
 
+      if (!brVal) {
+        toast('يرجى اختيار الفرع أولاً (إلزامي لضبط الميزانية على مستوى كل فرع)', 'error');
+        return;
+      }
       if (!debitId || !creditId) {
         toast('يرجى اختيار الحساب المدين والحساب الدائن أولاً (أضف حسابات المجموعة 5 من دليل الحسابات إذا لزم)', 'error');
         return;
