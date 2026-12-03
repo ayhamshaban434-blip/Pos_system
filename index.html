@@ -6576,13 +6576,15 @@
     }
 
     function computeLocalItemMovement(itemId, brFilter, dateFrom, dateTo) {
-      const matchBr = (bid) => brFilter === 'all' || Number(bid) === Number(brFilter);
+      const isRestrictedBranch = !(userProfile?.role === 'admin' || userProfile?.role === 'purchasing');
+      const effBrFilter = isRestrictedBranch ? String(userProfile?.branch_id || '') : brFilter;
+      const matchBr = (bid) => !isRestrictedBranch && effBrFilter === 'all' ? true : Number(bid) === Number(effBrFilter);
       const realWhs = state.branches.filter(b => !(b.code || '').toUpperCase().startsWith('PURCH'));
       const activeWhs = realWhs.length ? realWhs : state.branches;
 
-      const currentStock = brFilter === 'all'
+      const currentStock = (!isRestrictedBranch && effBrFilter === 'all')
         ? activeWhs.reduce((s, b) => s + getStockQty(b.id, itemId), 0)
-        : getStockQty(Number(brFilter), itemId);
+        : getStockQty(Number(effBrFilter), itemId);
 
       const raw = [];
       const invById = new Map(state.invoices.map(i => [i.id, i]));
@@ -6594,15 +6596,35 @@
         const ts = inv.created_at || inv.posted_at || '';
         const qty = Number(li.qty || 0) + Number(li.free_qty || 0);
         if (qty <= 0) return;
-        const brTag = brFilter === 'all' ? `[${getBranchName(inv.branch_id)}] ` : '';
-        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
+        const brTag = (!isRestrictedBranch && effBrFilter === 'all') ? `[${getBranchName(inv.branch_id)}] ` : '';
         const isIn = inv.invoice_type === 'purchase' || inv.invoice_type === 'sale_return';
-        const typeMap = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
+
+        let refLbl = `فاتورة #${inv.doc_no || inv.id}`;
+        let movTypeLbl = '';
+        let descLbl = '';
+
+        if (isRestrictedBranch && (inv.invoice_type === 'purchase' || inv.invoice_type === 'purchase_return')) {
+          if (inv.invoice_type === 'purchase') {
+            refLbl = `توريد #${inv.doc_no || inv.id}`;
+            movTypeLbl = 'توريد للمستودع';
+            descLbl = 'توريد بضاعة للمستودع';
+          } else {
+            refLbl = `إخراج #${inv.doc_no || inv.id}`;
+            movTypeLbl = 'إخراج توريد';
+            descLbl = 'إخراج بضاعة من المستودع';
+          }
+        } else {
+          const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
+          const typeMap = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
+          movTypeLbl = typeMap[inv.invoice_type] || inv.invoice_type;
+          descLbl = `${brTag}${party}${inv.return_reason ? ' — ' + inv.return_reason : (inv.notes ? ' — ' + inv.notes : '')}`;
+        }
+
         raw.push({
           sortTs: ts, localDate: getLocalIsoDate(ts), sortId: Number(inv.id || 0), sortSub: 0,
-          date: formatStmtDateTime(ts), ref: `فاتورة #${inv.doc_no || inv.id}`,
-          movType: typeMap[inv.invoice_type] || inv.invoice_type,
-          desc: `${brTag}${party}${inv.return_reason ? ' — ' + inv.return_reason : (inv.notes ? ' — ' + inv.notes : '')}`,
+          date: formatStmtDateTime(ts), ref: refLbl,
+          movType: movTypeLbl,
+          desc: descLbl,
           inQty: isIn ? qty : 0, outQty: isIn ? 0 : qty
         });
       });
@@ -6718,12 +6740,13 @@
 
       const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
-      const brFilter = (isAdmin || isPurch)
+      const canSelectAllWh = isAdmin || isPurch;
+      const brFilter = canSelectAllWh
         ? (document.getElementById('im-warehouse')?.value || 'all')
         : String(userProfile?.branch_id || '');
       const dateFrom = (document.getElementById('im-date-from')?.value || '').trim();
       const dateTo = (document.getElementById('im-date-to')?.value || '').trim();
-      const scopeName = brFilter === 'all' ? 'كافة المستودعات' : getBranchName(Number(brFilter));
+      const scopeName = (canSelectAllWh && brFilter === 'all') ? 'كافة المستودعات' : getBranchName(Number(brFilter));
 
       if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري تحميل حركة المادة...</td></tr>`;
 
@@ -6785,6 +6808,8 @@
       }
 
       const badgeForType = (t) => {
+        if (t.includes('توريد للمستودع')) return `<span class="badge badge-info">${t}</span>`;
+        if (t.includes('إخراج توريد')) return `<span class="badge badge-danger">${t}</span>`;
         if (t.includes('شراء') && !t.includes('مرتجع')) return `<span class="badge badge-info">${t}</span>`;
         if (t.includes('مرتجع شراء')) return `<span class="badge badge-danger">${t}</span>`;
         if (t.includes('مرتجع بيع')) return `<span class="badge badge-warning">${t}</span>`;
