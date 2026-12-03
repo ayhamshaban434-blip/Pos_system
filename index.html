@@ -4168,15 +4168,18 @@
 
         const vt = v.voucher_type;
         if (vt === 'exchange' || vt === 'fx_exchange') {
+          const targetCurr = v.target_currency
+            || state.cashboxes.find(c => Number(c.id) === Number(v.target_cashbox_id))?.currency
+            || (v.currency === 'SYP' ? 'USD' : 'SYP');
           if (v.currency === curr && Number(v.amount || 0) > 0) {
             rawMovements.push({
               sortTs: ts, localDate, sortId: Number(v.id || 0), sortSub: 0,
               date: dateLbl, ref, typeBadge: vchLabels[vt], typePlain: vchPlainLabels[vt] || vt,
-              desc: `${brTag}تصريف خارج ← ${fmt(v.target_amount, v.target_currency === 'SYP' ? 0 : 2)} ${v.target_currency || ''}${v.notes ? ' — ' + v.notes : ''}`,
+              desc: `${brTag}تصريف خارج ← ${fmt(v.target_amount, targetCurr === 'SYP' ? 0 : 2)} ${targetCurr}${v.notes ? ' — ' + v.notes : ''}`,
               inAmt: 0, outAmt: Number(v.amount || 0), voucherId: v.id, docNo: v.doc_no || v.id
             });
           }
-          if (v.target_currency === curr && Number(v.target_amount || 0) > 0) {
+          if (targetCurr === curr && Number(v.target_amount || 0) > 0) {
             rawMovements.push({
               sortTs: ts, localDate, sortId: Number(v.id || 0), sortSub: 1,
               date: dateLbl, ref, typeBadge: vchLabels[vt], typePlain: vchPlainLabels[vt] || vt,
