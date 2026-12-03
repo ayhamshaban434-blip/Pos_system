@@ -1221,6 +1221,17 @@
             <div class="tile-title">مرتجع شراء</div>
             <div class="tile-sub">إرجاع بضاعة لمورد</div>
           </button>
+
+          <button type="button" class="tile-btn" onclick="openInvoiceHistoryPanel()">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="34" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H29M15 29H22" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="33" cy="33" r="8" fill="#f2faf7" stroke="#15803d" stroke-width="2.8"/>
+      <path d="M33 29.2V33.2L35.8 34.8" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">سجل الفواتير</div>
+            <div class="tile-sub">مراجعة الفواتير السابقة بالتاريخ</div>
+          </button>
         </div>
 
         <!-- Step B: Dedicated Single-Type Invoice Form (shown only after picking an icon) -->
@@ -1354,12 +1365,68 @@
 
             <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
           </div>
+        </div>
+
+        <!-- Step C: Dedicated Invoice History Panel (Direct DB query by date range, default today) -->
+        <div id="inv-history-wrap" class="hidden">
+          <div class="sub-topbar" style="background:#eaf5f1;">
+            <div class="sub-title">📜 سجل الفواتير السابقة</div>
+            <button type="button" class="btn-outline btn-sm" onclick="backToInvoiceTypeMenu()">↩️ قوائم الفواتير</button>
+          </div>
 
           <div class="card">
             <div class="card-title">
-              <span id="inv-history-title">سجل الفواتير المُرحّلة</span>
-              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('invoices')">📥 تصدير Excel</button>
+              <span>تصفية ومراجعة الفواتير المُرحّلة</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-outline btn-sm" onclick="fetchInvoicesHistory()">🔄 تحديث</button>
+                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('invoices')">📥 تصدير Excel</button>
+              </div>
             </div>
+
+            <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
+              <div>
+                <label>من تاريخ</label>
+                <input type="date" id="inv-hist-date-from" onchange="fetchInvoicesHistory()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              </div>
+              <div>
+                <label>إلى تاريخ</label>
+                <input type="date" id="inv-hist-date-to" onchange="fetchInvoicesHistory()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              </div>
+              <div>
+                <label>نوع الفاتورة</label>
+                <select id="inv-hist-type" onchange="fetchInvoicesHistory()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+              </div>
+              <div class="admin-or-purch">
+                <label>الفرع / المستودع</label>
+                <select id="inv-hist-branch" onchange="fetchInvoicesHistory()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+              </div>
+            </div>
+
+            <div class="flex gap-1 flex-wrap mb-2">
+              <button type="button" class="btn-outline btn-sm" onclick="setInvoiceHistoryRange('today')">اليوم</button>
+              <button type="button" class="btn-outline btn-sm" onclick="setInvoiceHistoryRange('week')">آخر 7 أيام</button>
+              <button type="button" class="btn-outline btn-sm" onclick="setInvoiceHistoryRange('month')">هذا الشهر</button>
+            </div>
+
+            <div class="mb-2">
+              <input type="text" id="inv-hist-search" placeholder="🔍 ابحث برقم الفاتورة أو اسم الزبون / المورد..." oninput="renderInvoicesHistoryTable()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+            </div>
+
+            <div class="grid grid-3 mb-2" style="gap:8px;">
+              <div class="stat-box" style="padding:8px 10px;">
+                <div class="stat-label">عدد الفواتير</div>
+                <div class="stat-val num" id="inv-hist-count" style="font-size:15px;">0</div>
+              </div>
+              <div class="stat-box" style="padding:8px 10px;">
+                <div class="stat-label">إجمالي الفترة (ل.س)</div>
+                <div class="stat-val num" id="inv-hist-total-syp" style="font-size:15px;">0</div>
+              </div>
+              <div class="stat-box" style="padding:8px 10px;background:var(--primary-light);border-color:var(--primary);">
+                <div class="stat-label" style="color:var(--primary-dark);">إجمالي الفترة ($ USD)</div>
+                <div class="stat-val num" id="inv-hist-total-usd" style="font-size:15px;color:var(--primary-dark);">$0.00</div>
+              </div>
+            </div>
+
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1370,11 +1437,13 @@
                     <th>الطرف</th>
                     <th>الصافي</th>
                     <th>العملة</th>
-                    <th>التاريخ</th>
+                    <th>التاريخ والوقت</th>
                     <th>التفاصيل</th>
                   </tr>
                 </thead>
-                <tbody id="invoices-list-body"></tbody>
+                <tbody id="invoices-list-body">
+                  <tr><td colspan="8" class="text-muted" style="text-align:center;">اختر الفترة لعرض الفواتير</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
@@ -2593,6 +2662,8 @@
     let currentPartyStatementSummary = null;
     let currentCashboxStatementRows = [];
     let currentCashboxStatementSummary = null;
+    let invoiceHistoryRows = [];
+    let lastFilteredInvoiceHistoryRows = [];
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     let pendingCompanyLogo = '';
 
@@ -2843,8 +2914,8 @@
             purchase_return: 'مرتجع شراء'
           };
           document.getElementById('inv-active-form-title').textContent = titles[firstWithLines] || 'فاتورة';
-          document.getElementById('inv-history-title').textContent = `سجل ${titles[firstWithLines] || 'الفواتير'} المُرحّلة`;
           document.getElementById('inv-type-menu').classList.add('hidden');
+          document.getElementById('inv-history-wrap').classList.add('hidden');
           document.getElementById('inv-editor-wrap').classList.remove('hidden');
           onInvoiceTypeChange();
           applyTypeDraftToForm(firstWithLines);
@@ -2934,6 +3005,7 @@
         document.getElementById('inv-type').value = '';
         document.getElementById('inv-type-menu').classList.remove('hidden');
         document.getElementById('inv-editor-wrap').classList.add('hidden');
+        document.getElementById('inv-history-wrap').classList.add('hidden');
       } else if (secId === 'sec-cashbox') {
         document.getElementById('cb-menu').classList.remove('hidden');
         document.getElementById('cb-detail-wrap').classList.add('hidden');
@@ -3026,27 +3098,177 @@
       currentInvTypeKey = type;
       document.getElementById('inv-type').value = type;
       document.getElementById('inv-active-form-title').textContent = titles[type] || 'فاتورة';
-      document.getElementById('inv-history-title').textContent = `سجل ${titles[type] || 'الفواتير'} المُرحّلة`;
       document.getElementById('inv-type-menu').classList.add('hidden');
+      document.getElementById('inv-history-wrap').classList.add('hidden');
       document.getElementById('inv-editor-wrap').classList.remove('hidden');
       onInvoiceTypeChange();
       applyTypeDraftToForm(type);
       saveInvoiceDraft();
-      renderAllTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openInvoiceHistoryPanel() {
+      document.getElementById('inv-type').value = '';
+      document.getElementById('inv-type-menu').classList.add('hidden');
+      document.getElementById('inv-editor-wrap').classList.add('hidden');
+      document.getElementById('inv-history-wrap').classList.remove('hidden');
+
+      const fromEl = document.getElementById('inv-hist-date-from');
+      const toEl = document.getElementById('inv-hist-date-to');
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (fromEl && !fromEl.value) fromEl.value = today;
+      if (toEl && !toEl.value) toEl.value = today;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      fetchInvoicesHistory();
+    }
+
+    function setInvoiceHistoryRange(mode) {
+      const fromEl = document.getElementById('inv-hist-date-from');
+      const toEl = document.getElementById('inv-hist-date-to');
+      if (!fromEl || !toEl) return;
+      const now = new Date();
+      const today = getLocalIsoDate(now.toISOString());
+      if (mode === 'today') {
+        fromEl.value = today;
+        toEl.value = today;
+      } else if (mode === 'week') {
+        const start = new Date(now);
+        start.setDate(now.getDate() - 6);
+        fromEl.value = getLocalIsoDate(start.toISOString());
+        toEl.value = today;
+      } else if (mode === 'month') {
+        fromEl.value = today.slice(0, 8) + '01';
+        toEl.value = today;
+      }
+      fetchInvoicesHistory();
+    }
+
+    async function fetchInvoicesHistory() {
+      const tbody = document.getElementById('invoices-list-body');
+      if (!tbody) return;
+
+      const today = getLocalIsoDate(new Date().toISOString());
+      const dateFrom = (document.getElementById('inv-hist-date-from')?.value || today).trim();
+      const dateTo = (document.getElementById('inv-hist-date-to')?.value || today).trim();
+      const typeFilter = document.getElementById('inv-hist-type')?.value || 'all';
+      const role = userProfile?.role;
+      const isBranch = role === 'branch';
+      const isPurch = role === 'purchasing';
+      const brFilter = isBranch ? String(userProfile?.branch_id || '') : (document.getElementById('inv-hist-branch')?.value || 'all');
+
+      if (!sb || !navigator.onLine) {
+        invoiceHistoryRows = state.invoices.filter(inv => {
+          const d = getLocalIsoDate(inv.created_at || inv.posted_at);
+          if (dateFrom && d && d < dateFrom) return false;
+          if (dateTo && d && d > dateTo) return false;
+          if (isBranch && Number(inv.branch_id) !== Number(userProfile.branch_id)) return false;
+          if (isBranch && !['sale', 'sale_return'].includes(inv.invoice_type)) return false;
+          if (isPurch && !['purchase', 'purchase_return'].includes(inv.invoice_type)) return false;
+          if (typeFilter !== 'all' && inv.invoice_type !== typeFilter) return false;
+          if (brFilter !== 'all' && Number(inv.branch_id) !== Number(brFilter)) return false;
+          return true;
+        });
+        renderInvoicesHistoryTable();
+        return;
+      }
+
+      tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري تحميل الفواتير...</td></tr>`;
+
+      try {
+        let q = sb.from('invoices').select('*').order('id', { ascending: false }).limit(500);
+        if (dateFrom) q = q.gte('created_at', new Date(`${dateFrom}T00:00:00`).toISOString());
+        if (dateTo) q = q.lte('created_at', new Date(`${dateTo}T23:59:59.999`).toISOString());
+
+        if (isBranch) {
+          q = q.eq('branch_id', userProfile.branch_id);
+          if (typeFilter !== 'all') q = q.eq('invoice_type', typeFilter);
+          else q = q.in('invoice_type', ['sale', 'sale_return']);
+        } else if (isPurch) {
+          if (brFilter !== 'all') q = q.eq('branch_id', Number(brFilter));
+          if (typeFilter !== 'all') q = q.eq('invoice_type', typeFilter);
+          else q = q.in('invoice_type', ['purchase', 'purchase_return']);
+        } else {
+          if (brFilter !== 'all') q = q.eq('branch_id', Number(brFilter));
+          if (typeFilter !== 'all') q = q.eq('invoice_type', typeFilter);
+        }
+
+        const { data, error } = await q;
+        if (error) {
+          toast('تعذر تحميل سجل الفواتير: ' + error.message, 'error');
+          invoiceHistoryRows = [];
+        } else {
+          invoiceHistoryRows = data || [];
+        }
+      } catch (err) {
+        toast('تعذر الاتصال بالخادم لتحميل سجل الفواتير', 'error');
+        invoiceHistoryRows = [];
+      }
+
+      renderInvoicesHistoryTable();
+    }
+
+    function renderInvoicesHistoryTable() {
+      const tbody = document.getElementById('invoices-list-body');
+      if (!tbody) return;
+
+      const q = (document.getElementById('inv-hist-search')?.value || '').trim().toLowerCase();
+      const invTypeLabels = {
+        sale: '<span class="badge badge-success">مبيع</span>',
+        sale_return: '<span class="badge badge-warning">مرتجع مبيع</span>',
+        purchase: '<span class="badge badge-info">شراء</span>',
+        purchase_return: '<span class="badge badge-danger">مرتجع شراء</span>'
+      };
+
+      const filtered = invoiceHistoryRows.filter(inv => {
+        if (!q) return true;
+        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || '') : 'نقدي';
+        const docStr = String(inv.doc_no || inv.id || '').toLowerCase();
+        return docStr.includes(q) || party.toLowerCase().includes(q) || (inv.notes || '').toLowerCase().includes(q);
+      });
+
+      lastFilteredInvoiceHistoryRows = filtered;
+
+      const sumSyp = filtered.filter(i => i.currency === 'SYP').reduce((s, i) => s + Number(i.net_total || 0), 0);
+      const sumUsd = filtered.filter(i => i.currency === 'USD').reduce((s, i) => s + Number(i.net_total || 0), 0);
+      const cEl = document.getElementById('inv-hist-count');
+      const sypEl = document.getElementById('inv-hist-total-syp');
+      const usdEl = document.getElementById('inv-hist-total-usd');
+      if (cEl) cEl.textContent = fmt(filtered.length, 0);
+      if (sypEl) sypEl.textContent = `${fmt(sumSyp, 0)} ل.س`;
+      if (usdEl) usdEl.textContent = `$${fmt(sumUsd, 2)}`;
+
+      tbody.innerHTML = filtered.map(inv => {
+        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
+        return `
+          <tr style="cursor:pointer;" onclick="openInvoiceDetailModal(${inv.id})">
+            <td class="num font-bold">#${inv.doc_no || inv.id}</td>
+            <td>${invTypeLabels[inv.invoice_type] || inv.invoice_type}</td>
+            <td>${getBranchName(inv.branch_id)}</td>
+            <td>${party}</td>
+            <td class="num font-bold">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)}</td>
+            <td>${inv.currency}</td>
+            <td class="text-xs text-muted num">${formatStmtDateTime(inv.created_at || inv.posted_at)}</td>
+            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button></td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد فواتير في الفترة المحددة</td></tr>`;
     }
 
     function backToInvoiceTypeMenu() {
       document.getElementById('inv-type').value = '';
       document.getElementById('inv-editor-wrap').classList.add('hidden');
+      document.getElementById('inv-history-wrap').classList.add('hidden');
       document.getElementById('inv-type-menu').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function goHome() {
       const invSecOpen = !document.getElementById('sec-invoices').classList.contains('hidden');
-      const invEditorOpen = invSecOpen && !document.getElementById('inv-editor-wrap').classList.contains('hidden');
-      if (invEditorOpen) {
+      const invSubOpen = invSecOpen && (
+        !document.getElementById('inv-editor-wrap').classList.contains('hidden') ||
+        !document.getElementById('inv-history-wrap').classList.contains('hidden')
+      );
+      if (invSubOpen) {
         backToInvoiceTypeMenu();
         return;
       }
@@ -3079,7 +3301,10 @@
       const appVisible = !document.getElementById('app-screen').classList.contains('hidden');
       if (!appVisible) return;
       const invSecOpen = !document.getElementById('sec-invoices').classList.contains('hidden');
-      const invEditorOpen = invSecOpen && !document.getElementById('inv-editor-wrap').classList.contains('hidden');
+      const invEditorOpen = invSecOpen && (
+        !document.getElementById('inv-editor-wrap').classList.contains('hidden') ||
+        !document.getElementById('inv-history-wrap').classList.contains('hidden')
+      );
       if (invEditorOpen) {
         backToInvoiceTypeMenu();
         history.pushState({ view: 'section', secId: 'sec-invoices', titleText: '🧾 الفواتير' }, '', '#sec-invoices');
@@ -3387,6 +3612,28 @@
       const repBr = document.getElementById('rep-branch-filter');
       if (repBr) repBr.innerHTML = `<option value="all">كافة الفروع</option>` + whOpts;
 
+      const invHistBr = document.getElementById('inv-hist-branch');
+      if (invHistBr) {
+        const prevHistBr = invHistBr.value || 'all';
+        invHistBr.innerHTML = `<option value="all">كافة الفروع</option>` + whOpts;
+        if ([...invHistBr.options].some(o => o.value === prevHistBr)) invHistBr.value = prevHistBr;
+      }
+
+      const invHistType = document.getElementById('inv-hist-type');
+      if (invHistType) {
+        const prevHistType = invHistType.value || 'all';
+        let typeOpts = `<option value="all">كافة الأنواع</option>`;
+        if (isAdmin) {
+          typeOpts += `<option value="sale">فاتورة بيع</option><option value="sale_return">مرتجع بيع</option><option value="purchase">فاتورة شراء</option><option value="purchase_return">مرتجع شراء</option>`;
+        } else if (isPurch) {
+          typeOpts += `<option value="purchase">فاتورة شراء</option><option value="purchase_return">مرتجع شراء</option>`;
+        } else {
+          typeOpts += `<option value="sale">فاتورة بيع</option><option value="sale_return">مرتجع بيع</option>`;
+        }
+        invHistType.innerHTML = typeOpts;
+        if ([...invHistType.options].some(o => o.value === prevHistType)) invHistType.value = prevHistType;
+      }
+
       ['trf-cash-from', 'trf-stock-from'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -3678,7 +3925,7 @@
     let activeDetailLines = [];
 
     async function openInvoiceDetailModal(invoiceId) {
-      const inv = state.invoices.find(x => x.id === invoiceId);
+      const inv = invoiceHistoryRows.find(x => x.id === invoiceId) || state.invoices.find(x => x.id === invoiceId);
       if (!inv) return;
       activeDetailInvoice = inv;
 
@@ -6313,13 +6560,15 @@
     function exportTableExcel(kind) {
       const rate = Number(state.settings.exchange_rate || 1);
       if (kind === 'invoices') {
-        const rows = state.invoices.map(i => ({
+        const srcInvs = lastFilteredInvoiceHistoryRows.length ? lastFilteredInvoiceHistoryRows : state.invoices;
+        const rows = srcInvs.map(i => ({
           'رقم الفاتورة': i.doc_no || i.id,
           'النوع': i.invoice_type,
           'الفرع': getBranchName(i.branch_id),
+          'الطرف': i.party_id ? (state.parties.find(p => p.id === i.party_id)?.name || `#${i.party_id}`) : 'نقدي',
           'الصافي': i.net_total,
           'العملة': i.currency,
-          'التاريخ': (i.created_at || '').slice(0, 10)
+          'التاريخ والوقت': formatStmtDateTime(i.created_at || i.posted_at)
         }));
         downloadSheet(rows, 'الفواتير', 'سجل_الفواتير');
       } else if (kind === 'vouchers') {
@@ -6630,28 +6879,9 @@
       const isAdmin = userProfile.role === 'admin';
       const rate = Number(state.settings.exchange_rate || 1);
 
-      const invTypeLabels = {
-        sale: '<span class="badge badge-success">مبيع</span>',
-        sale_return: '<span class="badge badge-warning">مرتجع مبيع</span>',
-        purchase: '<span class="badge badge-info">شراء</span>',
-        purchase_return: '<span class="badge badge-danger">مرتجع شراء</span>'
-      };
-      const activeInvType = document.getElementById('inv-type')?.value || '';
-      const filteredInvs = activeInvType ? state.invoices.filter(x => x.invoice_type === activeInvType) : state.invoices;
-      document.getElementById('invoices-list-body').innerHTML = filteredInvs.map(inv => {
-        const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي';
-        return `
-          <tr style="cursor:pointer;" onclick="openInvoiceDetailModal(${inv.id})">
-            <td class="num font-bold">#${inv.doc_no || inv.id}</td>
-            <td>${invTypeLabels[inv.invoice_type] || inv.invoice_type}</td>
-            <td>${getBranchName(inv.branch_id)}</td>
-            <td>${party}</td>
-            <td class="num font-bold">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 2)}</td>
-            <td>${inv.currency}</td>
-            <td class="text-xs text-muted">${(inv.created_at || '').slice(0, 10)}</td>
-            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button></td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
+      if (!document.getElementById('inv-history-wrap')?.classList.contains('hidden')) {
+        fetchInvoicesHistory();
+      }
 
       document.getElementById('mfg-orders-body').innerHTML = state.mfgOrders.map(o => {
         const canVoid = !isAdmin && o.status === 'posted' && o.branch_id === userProfile.branch_id;
