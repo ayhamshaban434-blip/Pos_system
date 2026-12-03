@@ -2681,7 +2681,7 @@
                 <div>
                   <label>اختر المجموعة الرئيسية (الأصل) أو حساباً فرعياً</label>
                   <input type="text" id="rep-acc-search" placeholder="🔍 ابحث بالمجموعة أو باسم الحساب أو رمزه..." oninput="filterRepAccounts()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                  <select id="rep-acc-select" onchange="fetchAccountStatement()"></select>
+                  <select id="rep-acc-select" onchange="fetchAccountStatement()" style="font-size:13.5px;"></select>
                 </div>
                 <div>
                   <label>العملة / العرض</label>
@@ -7329,6 +7329,7 @@
       const prevVal = sel.value;
       const q = (document.getElementById('rep-acc-search')?.value || '').trim().toLowerCase();
       const grpShort = { 1: 'أصول', 2: 'رأس مال', 3: 'مصاريف', 4: 'إيرادات' };
+      const grpCompact = { 1: 'الأصول الثابتة', 2: 'رأس المال', 3: 'المصاريف', 4: 'الإيرادات' };
 
       const matchedGroups = ACCOUNT_GROUPS_META.filter(g =>
         !q || g.name.toLowerCase().includes(q) || g.short.toLowerCase().includes(q) || g.code === q || `مجموعة ${g.code}`.includes(q)
@@ -7338,11 +7339,11 @@
       );
 
       let html = '';
-      if (!q) html += `<option value="">-- اختر مجموعة رئيسية أو حساباً فرعياً --</option>`;
+      if (!q) html += `<option value="">-- اختر حساباً أو مجموعة --</option>`;
 
       if (matchedGroups.length) {
-        html += `<optgroup label="📂 المجموعات الرئيسية (الأصل مع فروعه)">` +
-          matchedGroups.map(g => `<option value="group:${g.no}">🌳 [${g.code}] كامل ${g.name} (الأصل مع فروعه)</option>`).join('') +
+        html += `<optgroup label="📂 المجموعات الرئيسية">` +
+          matchedGroups.map(g => `<option value="group:${g.no}">[${g.code}] ${grpCompact[g.no] || g.name} (الكل)</option>`).join('') +
           `</optgroup>`;
       }
       if (matchedSubs.length) {
@@ -7351,7 +7352,7 @@
           `</optgroup>`;
       }
       if (!matchedGroups.length && !matchedSubs.length) {
-        html = `<option value="">لا توجد حسابات أو مجموعات مطابقة</option>`;
+        html = `<option value="">لا توجد نتائج مطابقة</option>`;
       }
 
       sel.innerHTML = html;
