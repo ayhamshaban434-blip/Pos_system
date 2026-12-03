@@ -955,7 +955,7 @@
             <div class="tile-sub">البطاقات والدليل • كشف الحساب</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'التقارير والكشوفات')">
+          <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'المحاسبة والتقارير')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
       <rect x="11" y="25" width="6" height="15" rx="2" fill="#0f766e" fill-opacity="0.45"/>
@@ -963,8 +963,8 @@
       <rect x="31" y="11" width="6" height="29" rx="2" fill="#15803d"/>
       <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
-            <div class="tile-title">التقارير والكشوفات</div>
-            <div class="tile-sub">الأرباح • الدخل • الميزانية • المصاريف</div>
+            <div class="tile-title">المحاسبة والتقارير</div>
+            <div class="tile-sub">الشجرة • الأرباح • القوائم • كشف حساب</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات')">
@@ -977,13 +977,13 @@
             <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات والشجرة')">
+          <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.6" stroke-linejoin="round"/>
       <circle cx="24" cy="23.5" r="5.5" stroke="#15803d" stroke-width="2.8"/>
     </svg></div>
-            <div class="tile-title">الإعدادات والشجرة</div>
-            <div class="tile-sub">سعر الصرف • الشجرة • الإقفال</div>
+            <div class="tile-title">الإعدادات</div>
+            <div class="tile-sub">بطاقة الشركة • الصرف • الإقفال</div>
           </button>
         </div>
       </section>
@@ -2398,8 +2398,20 @@
            SECTION 6: REPORTS & EXCEL EXPORT (الكشوفات والتقارير)
       ========================================================== -->
       <section id="sec-reports" class="sec-panel hidden">
-        <!-- Admin Reports Hub Menu (4 Dedicated Tiles) -->
+        <!-- Admin Accounting & Reports Hub Menu (6 Dedicated Tiles) -->
         <div id="rep-admin-menu" class="home-grid admin-only">
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-accounts', 'دليل الحسابات (الشجرة)')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="17" y="6" width="14" height="9" rx="2.5" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="2.6"/>
+      <path d="M24 15V23M12 23H36M12 23V30M24 23V30M36 23V30" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="6" y="30" width="12" height="10" rx="2.5" fill="#15803d" fill-opacity="0.2" stroke="#15803d" stroke-width="2.4"/>
+      <rect x="18" y="30" width="12" height="10" rx="2.5" fill="#0f766e" fill-opacity="0.2" stroke="#0f766e" stroke-width="2.4"/>
+      <rect x="30" y="30" width="12" height="10" rx="2.5" fill="#15803d" fill-opacity="0.2" stroke="#15803d" stroke-width="2.4"/>
+    </svg></div>
+            <div class="tile-title">دليل الحسابات</div>
+            <div class="tile-sub">إضافة واستعراض شجرة الحسابات</div>
+          </button>
+
           <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-summary', 'الأرباح والحركة')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
@@ -2443,6 +2455,17 @@
             <div class="tile-title">كشف المصاريف</div>
             <div class="tile-sub">المصاريف التشغيلية بالليرة السورية</div>
           </button>
+
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-account-stmt', 'كشف حركة حساب (الشجرة)')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="8" y="6" width="26" height="36" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M14 15H28M14 22H25M14 29H21" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="33" cy="33" r="8.5" fill="#f2faf7" stroke="#15803d" stroke-width="2.8"/>
+      <path d="M33 29.5V36.5M29.5 33H36.5" stroke="#15803d" stroke-width="2.3" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">كشف حركة حساب</div>
+            <div class="tile-sub">دفتر أستاذ مبسّط لحسابات الشجرة</div>
+          </button>
         </div>
 
         <!-- Reports Detail Wrapper -->
@@ -2452,26 +2475,64 @@
             <button type="button" class="btn-outline btn-sm" onclick="backToReportsMenu()">↩️ قوائم التقارير</button>
           </div>
 
-          <!-- Shared Date & Branch Filter Bar (Default: كافة الفروع) -->
-          <div class="card" style="padding:12px 14px;">
+          <!-- Shared Date & Branch Filter Bar (Default: كافة الفروع, hidden in Chart of Accounts) -->
+          <div id="rep-shared-filter-card" class="card" style="padding:12px 14px;">
             <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
               <div>
                 <label>من تاريخ</label>
-                <input type="date" id="rep-date-from" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <input type="date" id="rep-date-from" onchange="onReportsFilterChange()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
               </div>
               <div>
                 <label>إلى تاريخ</label>
-                <input type="date" id="rep-date-to" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <input type="date" id="rep-date-to" onchange="onReportsFilterChange()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
               </div>
               <div class="admin-or-purch">
                 <label>الفرع / المستودع</label>
-                <select id="rep-branch-filter" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;"></select>
+                <select id="rep-branch-filter" onchange="onReportsFilterChange()" style="min-height:38px;padding:6px 10px;font-size:13.5px;"></select>
               </div>
             </div>
             <div class="flex gap-1 flex-wrap">
               <button type="button" class="btn-outline btn-sm" onclick="setReportsDateRange('today')">اليوم</button>
               <button type="button" class="btn-outline btn-sm" onclick="setReportsDateRange('month')">هذا الشهر</button>
               <button type="button" class="btn-outline btn-sm" onclick="setReportsDateRange('all')">الكل</button>
+            </div>
+          </div>
+
+          <!-- Panel 0: Chart of Accounts (دليل الحسابات المبسّط) -->
+          <div id="rep-panel-accounts" class="rep-sub-panel admin-only hidden">
+            <div class="card">
+              <div class="card-title">
+                <span>🌳 دليل الحسابات المبسّط (المجموعات 1 – 4)</span>
+                <span class="text-xs text-muted">اضغط على أي حساب لعرض كشف حركته</span>
+              </div>
+              <div class="grid grid-4 mb-2">
+                <div>
+                  <label>المجموعة</label>
+                  <select id="acc-group">
+                    <option value="1">1 - الأصول الثابتة</option>
+                    <option value="2">2 - رأس المال والمسحوبات</option>
+                    <option value="3">3 - المصاريف التشغيلية</option>
+                    <option value="4">4 - الإيرادات التشغيلية</option>
+                  </select>
+                </div>
+                <div>
+                  <label>رمز الحساب</label>
+                  <input type="text" id="acc-code" placeholder="مثال: 301" />
+                </div>
+                <div>
+                  <label>اسم الحساب</label>
+                  <input type="text" id="acc-name" placeholder="مثال: كهرباء وماء..." />
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()">➕ إضافة حساب</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>الرمز</th><th>اسم الحساب</th><th>المجموعة</th><th>كشف الحركة</th></tr></thead>
+                  <tbody id="accounts-list-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -2599,6 +2660,76 @@
                     </tr>
                   </thead>
                   <tbody id="expenses-stmt-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 5: Account Ledger Statement (كشف حركة حساب من الشجرة) -->
+          <div id="rep-panel-account-stmt" class="rep-sub-panel admin-only hidden">
+            <div class="card">
+              <div class="card-title">
+                <span>📒 كشف حركة حساب (الشجرة)</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchAccountStatement()">🔄 تحديث</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportAccountStatementPdf()">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('account_stmt')">📥 تصدير Excel</button>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
+                <div>
+                  <label>اختر المجموعة الرئيسية (الأصل) أو حساباً فرعياً</label>
+                  <input type="text" id="rep-acc-search" placeholder="🔍 ابحث بالمجموعة أو باسم الحساب أو رمزه..." oninput="filterRepAccounts()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                  <select id="rep-acc-select" onchange="fetchAccountStatement()"></select>
+                </div>
+                <div>
+                  <label>العملة / العرض</label>
+                  <select id="rep-acc-currency" onchange="fetchAccountStatement()" style="min-height:44px;padding:6px 10px;font-size:13.5px;">
+                    <option value="ALL_SYP">كافة العملات (مقوّمة بالليرة السورية)</option>
+                    <option value="SYP">حركات الليرة السورية فقط (SYP)</option>
+                    <option value="USD">حركات الدولار الأمريكي فقط (USD)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="rep-acc-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
+                <div class="stat-box">
+                  <div class="stat-label" id="rep-acc-opening-lbl">الرصيد المدوّر السابق</div>
+                  <div class="stat-val" id="rep-acc-opening" style="font-size:15px;">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">حركة الفترة (مدين / دائن)</div>
+                  <div class="stat-val text-xs" id="rep-acc-io" style="font-size:13px;line-height:1.5;">مدين: 0 • دائن: 0</div>
+                </div>
+                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                  <div class="stat-label" id="rep-acc-final-lbl" style="color:var(--primary-dark);">صافي الرصيد النهائي</div>
+                  <div class="stat-val" id="rep-acc-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" id="rep-acc-row-search" placeholder="🔍 ابحث داخل حركات الكشف (باسم الحساب الفرعي، رقم السند، الفرع، أو البيان)..." oninput="renderAccountStatementTable()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>التاريخ والوقت</th>
+                      <th>المرجع</th>
+                      <th>الفرع</th>
+                      <th>النوع</th>
+                      <th>البيان</th>
+                      <th>المبلغ الأصلي</th>
+                      <th>مدين (+)</th>
+                      <th>دائن (-)</th>
+                      <th>الرصيد</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-acc-body">
+                    <tr><td colspan="9" class="text-muted" style="text-align:center;">اختر حساباً من الدليل لعرض حركته</td></tr>
+                  </tbody>
                 </table>
               </div>
             </div>
@@ -2739,37 +2870,6 @@
           <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ التقريب وتاريخ الإقفال</button>
         </div>
 
-        <div class="card admin-only">
-          <div class="card-title"><span>دليل الحسابات المبسّط (المجموعات 1 – 4)</span></div>
-          <div class="grid grid-4 mb-2">
-            <div>
-              <label>المجموعة</label>
-              <select id="acc-group">
-                <option value="1">1 - الأصول الثابتة</option>
-                <option value="2">2 - رأس المال والمسحوبات</option>
-                <option value="3">3 - المصاريف التشغيلية</option>
-                <option value="4">4 - الإيرادات التشغيلية</option>
-              </select>
-            </div>
-            <div>
-              <label>رمز الحساب</label>
-              <input type="text" id="acc-code" placeholder="مثال: 301" />
-            </div>
-            <div>
-              <label>اسم الحساب</label>
-              <input type="text" id="acc-name" placeholder="مثال: كهرباء وماء..." />
-            </div>
-            <div style="display:flex;align-items:flex-end;">
-              <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()">إضافة حساب</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>الرمز</th><th>اسم الحساب</th><th>المجموعة</th></tr></thead>
-              <tbody id="accounts-list-body"></tbody>
-            </table>
-          </div>
-        </div>
       </section>
 
     </main>
@@ -2860,6 +2960,8 @@
     let currentItemMovementSummary = null;
     let itemMovementRpcWarned = false;
     let lastFinancialReportSnapshot = null;
+    let currentAccountStatementRows = [];
+    let currentAccountStatementSummary = null;
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     let pendingCompanyLogo = '';
 
@@ -3221,6 +3323,8 @@
         } else {
           document.getElementById('rep-admin-menu').classList.add('hidden');
           document.getElementById('rep-detail-wrap').classList.remove('hidden');
+          const filterCard = document.getElementById('rep-shared-filter-card');
+          if (filterCard) filterCard.classList.remove('hidden');
           document.querySelectorAll('#sec-reports .rep-sub-panel').forEach(p => p.classList.add('hidden'));
           document.getElementById('rep-panel-summary').classList.remove('hidden');
         }
@@ -3325,14 +3429,44 @@
       document.querySelectorAll('#sec-reports .rep-sub-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(panelId);
       if (target) target.classList.remove('hidden');
-      renderDailySummary();
+
+      // Hide shared date/branch filter card when viewing Chart of Accounts
+      const filterCard = document.getElementById('rep-shared-filter-card');
+      if (filterCard) filterCard.classList.toggle('hidden', panelId === 'rep-panel-accounts');
+
+      if (panelId === 'rep-panel-account-stmt') {
+        filterRepAccounts(false);
+        fetchAccountStatement();
+      } else if (panelId !== 'rep-panel-accounts') {
+        renderDailySummary();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAccountStatementPanel(accountId) {
+      openReportSubPanel('rep-panel-account-stmt', 'كشف حركة حساب (الشجرة)');
+      const searchEl = document.getElementById('rep-acc-search');
+      if (searchEl) searchEl.value = '';
+      filterRepAccounts(false);
+      const sel = document.getElementById('rep-acc-select');
+      if (sel && accountId) {
+        sel.value = String(accountId);
+        fetchAccountStatement();
+      }
     }
 
     function backToReportsMenu() {
       document.getElementById('rep-detail-wrap').classList.add('hidden');
       document.getElementById('rep-admin-menu').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onReportsFilterChange() {
+      renderDailySummary();
+      const accStmtPanel = document.getElementById('rep-panel-account-stmt');
+      if (accStmtPanel && !accStmtPanel.classList.contains('hidden')) {
+        fetchAccountStatement();
+      }
     }
 
     function setReportsDateRange(mode) {
@@ -3350,7 +3484,7 @@
         fromEl.value = '';
         toEl.value = '';
       }
-      renderDailySummary();
+      onReportsFilterChange();
     }
 
     function openInvoiceTypeForm(type) {
@@ -3622,7 +3756,7 @@
       const repAdminDetailOpen = repSecOpen && userProfile?.role === 'admin' && !document.getElementById('rep-detail-wrap').classList.contains('hidden');
       if (repAdminDetailOpen) {
         backToReportsMenu();
-        history.pushState({ view: 'section', secId: 'sec-reports', titleText: 'التقارير والكشوفات' }, '', '#sec-reports');
+        history.pushState({ view: 'section', secId: 'sec-reports', titleText: 'المحاسبة والتقارير' }, '', '#sec-reports');
         return;
       }
       const inSubScreen = !document.getElementById('sub-screen-bar').classList.contains('hidden');
@@ -3999,6 +4133,7 @@
 
       const validAccounts = state.accounts.filter(a => a.is_active && (!isPurch || Number(a.group_no) === 3));
       document.getElementById('vch-account').innerHTML = validAccounts.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
+      filterRepAccounts(false);
 
       const allActiveItems = state.items.filter(i => i.is_active);
       document.getElementById('adj-item').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
@@ -7178,6 +7313,354 @@
       });
     }
 
+    // =========================================================================
+    // ACCOUNT LEDGER STATEMENT (كشف حركة حساب من الشجرة)
+    // =========================================================================
+    const ACCOUNT_GROUPS_META = [
+      { no: 1, code: '1', name: 'الأصول الثابتة', short: 'أصول' },
+      { no: 2, code: '2', name: 'رأس المال والمسحوبات', short: 'رأس مال' },
+      { no: 3, code: '3', name: 'المصاريف التشغيلية', short: 'مصاريف' },
+      { no: 4, code: '4', name: 'الإيرادات التشغيلية', short: 'إيرادات' }
+    ];
+
+    function filterRepAccounts(autoFetch = true) {
+      const sel = document.getElementById('rep-acc-select');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const q = (document.getElementById('rep-acc-search')?.value || '').trim().toLowerCase();
+      const grpShort = { 1: 'أصول', 2: 'رأس مال', 3: 'مصاريف', 4: 'إيرادات' };
+
+      const matchedGroups = ACCOUNT_GROUPS_META.filter(g =>
+        !q || g.name.toLowerCase().includes(q) || g.short.toLowerCase().includes(q) || g.code === q || `مجموعة ${g.code}`.includes(q)
+      );
+      const matchedSubs = state.accounts.filter(a =>
+        !q || (a.name || '').toLowerCase().includes(q) || String(a.code || '').toLowerCase().includes(q)
+      );
+
+      let html = '';
+      if (!q) html += `<option value="">-- اختر مجموعة رئيسية أو حساباً فرعياً --</option>`;
+
+      if (matchedGroups.length) {
+        html += `<optgroup label="📂 المجموعات الرئيسية (الأصل مع فروعه)">` +
+          matchedGroups.map(g => `<option value="group:${g.no}">🌳 [${g.code}] كامل ${g.name} (الأصل مع فروعه)</option>`).join('') +
+          `</optgroup>`;
+      }
+      if (matchedSubs.length) {
+        html += `<optgroup label="📄 الحسابات الفرعية">` +
+          matchedSubs.map(a => `<option value="${a.id}">[${a.code}] ${a.name} (${grpShort[a.group_no] || a.group_no})</option>`).join('') +
+          `</optgroup>`;
+      }
+      if (!matchedGroups.length && !matchedSubs.length) {
+        html = `<option value="">لا توجد حسابات أو مجموعات مطابقة</option>`;
+      }
+
+      sel.innerHTML = html;
+
+      const allVals = [...sel.options].map(o => o.value).filter(Boolean);
+      if (prevVal && allVals.includes(String(prevVal))) {
+        sel.value = prevVal;
+      } else if (q && allVals.length) {
+        sel.value = allVals[0];
+      } else {
+        sel.value = '';
+      }
+
+      if (autoFetch) fetchAccountStatement();
+    }
+
+    function formatAccRunningBalance(bal, dec, currUnit) {
+      if (Math.abs(bal) < 0.0001) return '0 (متوازن)';
+      const absStr = fmt(Math.abs(bal), dec);
+      const dir = bal > 0 ? 'مدين' : 'دائن';
+      return currUnit === '$' ? `$${absStr} (${dir})` : `${absStr} ${currUnit} (${dir})`;
+    }
+
+    async function fetchAccountStatement() {
+      const rawVal = (document.getElementById('rep-acc-select')?.value || '').trim();
+      const tbody = document.getElementById('rep-acc-body');
+      const sumWrap = document.getElementById('rep-acc-summary');
+      currentAccountStatementRows = [];
+      currentAccountStatementSummary = null;
+
+      if (!rawVal) {
+        if (sumWrap) sumWrap.classList.add('hidden');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">اختر مجموعة رئيسية أو حساباً فرعياً لعرض حركته</td></tr>`;
+        return;
+      }
+
+      const isGroup = rawVal.startsWith('group:');
+      let targetAccIds = [];
+      let accCode = '';
+      let accName = '';
+      let accGroupLabel = '';
+      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال والمسحوبات', 3: '3 - المصاريف التشغيلية', 4: '4 - الإيرادات التشغيلية' };
+
+      if (isGroup) {
+        const grpNo = Number(rawVal.split(':')[1]);
+        const grpMeta = ACCOUNT_GROUPS_META.find(g => g.no === grpNo);
+        if (!grpMeta) return;
+        targetAccIds = state.accounts.filter(a => Number(a.group_no) === grpNo).map(a => a.id);
+        accCode = grpMeta.code;
+        accName = `كامل ${grpMeta.name} (الأصل مع فروعه)`;
+        accGroupLabel = grpNames[grpNo] || String(grpNo);
+      } else {
+        const accId = Number(rawVal);
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return;
+        targetAccIds = [accId];
+        accCode = acc.code;
+        accName = acc.name;
+        accGroupLabel = grpNames[acc.group_no] || String(acc.group_no);
+      }
+
+      const dateFrom = (document.getElementById('rep-date-from')?.value || '').trim();
+      const dateTo = (document.getElementById('rep-date-to')?.value || '').trim();
+      const brFilter = document.getElementById('rep-branch-filter')?.value || 'all';
+      const currMode = document.getElementById('rep-acc-currency')?.value || 'ALL_SYP';
+
+      if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">جاري تحميل حركات الحساب...</td></tr>`;
+
+      let rawVouchers = [];
+      if (targetAccIds.length) {
+        if (sb && navigator.onLine) {
+          try {
+            let q = sb.from('vouchers')
+              .select('*')
+              .eq('status', 'posted')
+              .order('id', { ascending: true })
+              .limit(1500);
+            if (isGroup) q = q.in('account_id', targetAccIds);
+            else q = q.eq('account_id', targetAccIds[0]);
+            if (brFilter !== 'all') q = q.eq('branch_id', Number(brFilter));
+            if (currMode === 'SYP' || currMode === 'USD') q = q.eq('currency', currMode);
+            const { data, error } = await q;
+            if (error) {
+              toast('تعذر تحميل حركات الحساب: ' + error.message, 'error');
+              rawVouchers = state.vouchers.filter(v => v.status === 'posted' && targetAccIds.includes(Number(v.account_id)));
+            } else {
+              rawVouchers = data || [];
+            }
+          } catch {
+            rawVouchers = state.vouchers.filter(v => v.status === 'posted' && targetAccIds.includes(Number(v.account_id)));
+          }
+        } else {
+          rawVouchers = state.vouchers.filter(v =>
+            v.status === 'posted'
+            && targetAccIds.includes(Number(v.account_id))
+            && (brFilter === 'all' || Number(v.branch_id) === Number(brFilter))
+            && (currMode === 'ALL_SYP' || v.currency === currMode)
+          );
+        }
+      }
+
+      const rateFallback = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const dec = currMode === 'USD' ? 2 : 0;
+      const currUnit = currMode === 'USD' ? '$' : 'ل.س';
+      const currLabel = currMode === 'USD' ? 'USD' : 'SYP';
+      const accById = new Map(state.accounts.map(a => [Number(a.id), a]));
+
+      const vchTypeMap = {
+        expense: { label: 'مصروف', badge: '<span class="badge badge-danger">مصروف</span>', side: 'debit' },
+        payment: { label: 'دفع / صرف', badge: '<span class="badge badge-danger">دفع / صرف</span>', side: 'debit' },
+        asset_buy: { label: 'شراء أصل', badge: '<span class="badge badge-warning">شراء أصل</span>', side: 'debit' },
+        revenue: { label: 'إيراد / رأس مال', badge: '<span class="badge badge-success">إيراد / رأس مال</span>', side: 'credit' },
+        receipt: { label: 'قبض', badge: '<span class="badge badge-success">قبض</span>', side: 'credit' },
+        asset_sell: { label: 'بيع أصل', badge: '<span class="badge badge-info">بيع أصل</span>', side: 'credit' }
+      };
+
+      const normalized = rawVouchers.map(v => {
+        const ts = v.created_at || v.posted_at || '';
+        const localDate = getLocalIsoDate(ts);
+        const rawAmt = Number(v.amount || 0);
+        const vRate = Math.max(1, Number(v.exchange_rate || v.custom_rate || rateFallback));
+        const evalAmt = currMode === 'ALL_SYP'
+          ? (v.currency === 'USD' ? roundSyp(rawAmt * vRate) : rawAmt)
+          : rawAmt;
+        const meta = vchTypeMap[v.voucher_type] || { label: v.voucher_type || '-', badge: `<span class="badge badge-gray">${v.voucher_type || '-'}</span>`, side: 'debit' };
+        const subAcc = accById.get(Number(v.account_id));
+        const subAccLabel = subAcc ? `[${subAcc.code}] ${subAcc.name}` : '-';
+        const noteTxt = (v.notes || '').trim();
+        const descCombined = isGroup
+          ? (noteTxt ? `${subAccLabel} — ${noteTxt}` : subAccLabel)
+          : (noteTxt || '-');
+
+        return {
+          sortTs: ts,
+          localDate,
+          sortId: Number(v.id || 0),
+          date: formatStmtDateTime(ts),
+          ref: `سند #${v.doc_no || v.id}`,
+          branch: getBranchName(v.branch_id),
+          subAccLabel,
+          typePlain: meta.label,
+          typeBadge: meta.badge,
+          desc: descCombined,
+          origAmtText: v.currency === 'USD' ? `$${fmt(rawAmt, 2)}` : `${fmt(rawAmt, 0)} ل.س`,
+          debit: meta.side === 'debit' ? evalAmt : 0,
+          credit: meta.side === 'credit' ? evalAmt : 0
+        };
+      }).sort((a, b) => {
+        const tCmp = String(a.sortTs || '').localeCompare(String(b.sortTs || ''));
+        return tCmp !== 0 ? tCmp : (a.sortId - b.sortId);
+      });
+
+      let carriedBalance = 0;
+      const periodMovements = [];
+      for (const r of normalized) {
+        if (dateFrom && r.localDate && r.localDate < dateFrom) {
+          carriedBalance = Number((carriedBalance + (r.debit - r.credit)).toFixed(4));
+        } else if (!dateTo || !r.localDate || r.localDate <= dateTo) {
+          periodMovements.push(r);
+        }
+      }
+
+      const finalRows = [];
+      let runningBal = carriedBalance;
+      if (dateFrom || Math.abs(carriedBalance) >= 0.0001) {
+        finalRows.push({
+          date: dateFrom ? `قبل ${dateFrom}` : 'رصيد سابق',
+          ref: 'رصيد مدوّر',
+          branch: brFilter === 'all' ? 'كافة الفروع' : getBranchName(Number(brFilter)),
+          subAccLabel: isGroup ? accName : `[${accCode}] ${accName}`,
+          typePlain: 'رصيد مدوّر سابق',
+          typeBadge: '<span class="badge badge-warning">رصيد مدوّر</span>',
+          desc: dateFrom ? `الرصيد المدوّر السابق قبل ${dateFrom}` : 'الرصيد السابق',
+          origAmtText: '—',
+          debit: carriedBalance > 0 ? carriedBalance : 0,
+          credit: carriedBalance < 0 ? Math.abs(carriedBalance) : 0,
+          balance: carriedBalance,
+          balanceText: formatAccRunningBalance(carriedBalance, dec, currUnit),
+          isCarried: true
+        });
+      }
+
+      let periodDebit = 0;
+      let periodCredit = 0;
+      periodMovements.forEach(r => {
+        periodDebit += r.debit;
+        periodCredit += r.credit;
+        runningBal = Number((runningBal + (r.debit - r.credit)).toFixed(4));
+        finalRows.push({
+          ...r,
+          balance: runningBal,
+          balanceText: formatAccRunningBalance(runningBal, dec, currUnit),
+          isCarried: false
+        });
+      });
+
+      const periodText = (dateFrom && dateTo)
+        ? (dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`)
+        : (dateFrom ? `من ${dateFrom} حتى اليوم` : (dateTo ? `حتى تاريخ ${dateTo}` : 'كامل الحركات'));
+      const scopeName = brFilter === 'all' ? 'كافة الفروع (إجمالي)' : getBranchName(Number(brFilter));
+
+      currentAccountStatementRows = finalRows;
+      currentAccountStatementSummary = {
+        isGroup,
+        accCode,
+        accName,
+        accGroup: accGroupLabel,
+        scopeName, periodText, currLabel, currUnit, dec,
+        carriedBalance,
+        carriedDisplay: formatAccRunningBalance(carriedBalance, dec, currUnit),
+        periodDebit, periodCredit,
+        finalBalance: runningBal,
+        finalDisplay: formatAccRunningBalance(runningBal, dec, currUnit),
+        hasDateFrom: Boolean(dateFrom)
+      };
+
+      if (sumWrap) {
+        sumWrap.classList.remove('hidden');
+        document.getElementById('rep-acc-opening-lbl').textContent = dateFrom ? `الرصيد المدوّر السابق (${currLabel})` : `رصيد البداية (${currLabel})`;
+        document.getElementById('rep-acc-opening').textContent = currentAccountStatementSummary.carriedDisplay;
+        document.getElementById('rep-acc-io').innerHTML = `<span style="color:#b91c1c;font-weight:800;">مدين: ${fmt(periodDebit, dec)}</span> • <span style="color:#15803d;font-weight:800;">دائن: ${fmt(periodCredit, dec)}</span>`;
+        document.getElementById('rep-acc-final-lbl').textContent = `صافي الرصيد النهائي (${currLabel})`;
+        document.getElementById('rep-acc-final').textContent = currentAccountStatementSummary.finalDisplay;
+      }
+
+      renderAccountStatementTable();
+    }
+
+    function getFilteredAccountStatementRows() {
+      const q = (document.getElementById('rep-acc-row-search')?.value || '').trim().toLowerCase();
+      if (!q) return currentAccountStatementRows;
+      return currentAccountStatementRows.filter(r =>
+        (r.ref || '').toLowerCase().includes(q)
+        || (r.branch || '').toLowerCase().includes(q)
+        || (r.typePlain || '').toLowerCase().includes(q)
+        || (r.desc || '').toLowerCase().includes(q)
+        || (r.subAccLabel || '').toLowerCase().includes(q)
+        || (r.date || '').toLowerCase().includes(q)
+      );
+    }
+
+    function renderAccountStatementTable() {
+      const tbody = document.getElementById('rep-acc-body');
+      if (!tbody) return;
+      if (!currentAccountStatementSummary) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">اختر مجموعة رئيسية أو حساباً فرعياً لعرض حركته</td></tr>`;
+        return;
+      }
+      const dec = currentAccountStatementSummary.dec;
+      const rows = getFilteredAccountStatementRows();
+      tbody.innerHTML = rows.map(r => `
+        <tr style="${r.isCarried ? 'background:#fefce8;' : ''}">
+          <td class="text-xs num">${r.date}</td>
+          <td class="num font-bold">${r.ref}</td>
+          <td>${r.branch}</td>
+          <td>${r.typeBadge}</td>
+          <td class="text-xs">${r.desc}</td>
+          <td class="num text-xs text-muted">${r.origAmtText}</td>
+          <td class="num font-bold" style="color:#b91c1c;">${r.debit > 0 ? fmt(r.debit, dec) : '—'}</td>
+          <td class="num font-bold" style="color:#15803d;">${r.credit > 0 ? fmt(r.credit, dec) : '—'}</td>
+          <td class="font-bold">${r.balanceText}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد حركات مطابقة للبحث في الفترة المحددة</td></tr>`;
+    }
+
+    function exportAccountStatementPdf() {
+      const rows = getFilteredAccountStatementRows();
+      if (!currentAccountStatementSummary || !rows.length) {
+        toast('اختر حساباً أو مجموعة تحتوي على حركات أولاً قبل التصدير', 'error');
+        return;
+      }
+      const sum = currentAccountStatementSummary;
+      const dec = sum.dec;
+      const headers = ['#', 'التاريخ والوقت', 'المرجع', 'الفرع', 'النوع', 'البيان', 'الأصلي', 'مدين (+)', 'دائن (-)', 'الرصيد'];
+      const rowsHtml = rows.map((r, i) => `
+        <tr class="${r.isCarried ? 'row-opening' : ''}">
+          <td class="center num">${i + 1}</td>
+          <td class="num">${escapeHtmlText(r.date)}</td>
+          <td class="bold">${escapeHtmlText(r.ref)}</td>
+          <td>${escapeHtmlText(r.branch)}</td>
+          <td>${escapeHtmlText(r.typePlain)}</td>
+          <td>${escapeHtmlText(r.desc)}</td>
+          <td class="num">${escapeHtmlText(r.origAmtText)}</td>
+          <td class="num bold">${r.debit > 0 ? fmt(r.debit, dec) : '—'}</td>
+          <td class="num bold">${r.credit > 0 ? fmt(r.credit, dec) : '—'}</td>
+          <td class="bold">${escapeHtmlText(r.balanceText)}</td>
+        </tr>
+      `).join('');
+
+      openStyledPrintPdf({
+        reportTitle: sum.isGroup ? `كشف حساب مجموعة — ${sum.accName}` : `كشف حركة حساب — [${sum.accCode}] ${sum.accName}`,
+        metaItems: [
+          { label: sum.isGroup ? 'المجموعة الرئيسية' : 'الحساب', value: sum.isGroup ? sum.accName : `[${sum.accCode}] ${sum.accName}` },
+          { label: 'التصنيف', value: sum.accGroup },
+          { label: 'النطاق / الفرع', value: sum.scopeName },
+          { label: 'الفترة', value: sum.periodText },
+          { label: 'عملة التقييم', value: sum.currLabel }
+        ],
+        summaryBoxes: [
+          { label: sum.hasDateFrom ? `الرصيد المدوّر (${sum.currLabel})` : `رصيد البداية (${sum.currLabel})`, value: sum.carriedDisplay },
+          { label: `حركة الفترة (${sum.currLabel})`, value: `مدين: ${fmt(sum.periodDebit, dec)} / دائن: ${fmt(sum.periodCredit, dec)}` },
+          { label: `الرصيد النهائي (${sum.currLabel})`, value: sum.finalDisplay, accent: true }
+        ],
+        headers,
+        rowsHtml,
+        footerNote: 'كشف حركة حساب (دفتر أستاذ مبسّط) صادر عن ' + getCompanyName() + '.'
+      });
+    }
+
     function exportAdminReportPdf(kind) {
       renderDailySummary();
       const snap = lastFinancialReportSnapshot;
@@ -7590,6 +8073,26 @@
           'المبلغ (ل.س)': r.amtSyp
         }));
         downloadSheet(rows, 'المصاريف', 'كشف_المصاريف_التشغيلية');
+      } else if (kind === 'account_stmt') {
+        const filteredRows = getFilteredAccountStatementRows();
+        if (!filteredRows.length || !currentAccountStatementSummary) {
+          toast('اختر حساباً أو مجموعة تحتوي على حركات أولاً', 'error');
+          return;
+        }
+        const sum = currentAccountStatementSummary;
+        const rows = filteredRows.map(r => ({
+          'التاريخ والوقت': r.date,
+          'المرجع': r.ref,
+          'الفرع': r.branch,
+          'الحساب الفرعي': r.subAccLabel || '',
+          'النوع': r.typePlain,
+          'البيان': r.desc,
+          'المبلغ الأصلي': r.origAmtText,
+          [`مدين (${sum.currLabel})`]: r.debit || 0,
+          [`دائن (${sum.currLabel})`]: r.credit || 0,
+          'الرصيد': r.balanceText
+        }));
+        downloadSheet(rows, 'حركة_حساب', `كشف_حساب_${sum.accCode}_${sum.accName}`);
       }
     }
 
@@ -7934,7 +8437,12 @@
       }
       const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات' };
       document.getElementById('accounts-list-body').innerHTML = state.accounts.map(a => `
-        <tr><td class="num font-bold">${a.code}</td><td class="font-bold">${a.name}</td><td>${grpNames[a.group_no] || a.group_no}</td></tr>`).join('');
+        <tr style="cursor:pointer;" onclick="openAccountStatementPanel(${a.id})">
+          <td class="num font-bold">${a.code}</td>
+          <td class="font-bold" style="color:var(--primary-dark);">${a.name}</td>
+          <td>${grpNames[a.group_no] || a.group_no}</td>
+          <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openAccountStatementPanel(${a.id})">📒 كشف</button></td>
+        </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد حسابات مسجلة</td></tr>`;
     }
 
 
