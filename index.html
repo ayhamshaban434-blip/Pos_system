@@ -882,26 +882,14 @@
             <div class="tile-sub">دفع • مصاريف طريق • تصريف • سلف</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-parties', 'دليل الموردين')">
+          <button type="button" class="tile-btn" onclick="openSection('sec-parties', 'الموردون')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M7 22L15.5 14.5C17.3 12.9 20 13 21.7 14.7L25 18L21 22.5C19.6 24 17.2 24 15.8 22.6L14 20.8" stroke="#115e59" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M41 22L32.5 14.5C30.7 12.9 28 13 26.3 14.7L20 21L26.5 27.5L31 23L35.5 27.5L41 22Z" fill="#15803d" fill-opacity="0.2" stroke="#15803d" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="M18 29L24 35L30 29" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">الموردون</div>
-            <div class="tile-sub">إضافة موردين • قائمة الموردين</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'كشف المشتريات والموردين')">
-            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
-      <rect x="11" y="25" width="6" height="15" rx="2" fill="#0f766e" fill-opacity="0.45"/>
-      <rect x="21" y="18" width="6" height="22" rx="2" fill="#0f766e" fill-opacity="0.72"/>
-      <rect x="31" y="11" width="6" height="29" rx="2" fill="#15803d"/>
-      <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">كشف الموردين</div>
-            <div class="tile-sub">ملخص المشتريات وكشف حساب مورد</div>
+            <div class="tile-sub">فتح بطاقة مورد • كشف حساب مورد</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'سعر الصرف')">
@@ -964,7 +952,7 @@
       <path d="M18 29L24 35L30 29" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">الزبائن والموردون</div>
-            <div class="tile-sub">فتح الحسابات وكشوفات الذمم</div>
+            <div class="tile-sub">البطاقات والدليل • كشف الحساب</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'التقارير و Excel')">
@@ -2282,7 +2270,39 @@
            SECTION 5: PARTIES (الزبائن والموردون)
       ========================================================== -->
       <section id="sec-parties" class="sec-panel hidden">
-        <div class="card admin-or-purch">
+        <!-- Step A: Two Icon Tiles (Cards/Directory & Account Statement) -->
+        <div id="parties-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openPartiesSubPanel('parties-cards-panel')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="10" width="34" height="28" rx="5" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <circle cx="18" cy="21" r="4.5" fill="#15803d" fill-opacity="0.25" stroke="#15803d" stroke-width="2.4"/>
+      <path d="M12 31C12.8 28 15.1 26.5 18 26.5C20.9 26.5 23.2 28 24 31" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M27 19H36M27 25H34M27 31H33" stroke="#115e59" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title" id="parties-tile-cards-title">فتح البطاقة والدليل</div>
+            <div class="tile-sub" id="parties-tile-cards-sub">إضافة وتعديل الحسابات والدليل</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openPartiesSubPanel('parties-statement-panel')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="10" y="6" width="28" height="36" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M16 15H32M16 22H32M16 29H24" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M27 33L30.5 36.5L36.5 30" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title" id="parties-tile-stmt-title">كشف الحساب</div>
+            <div class="tile-sub" id="parties-tile-stmt-sub">كشف حساب تفصيلي والرصيد المدوّر</div>
+          </button>
+        </div>
+
+        <!-- Step B: Dedicated Sub-Panel View -->
+        <div id="parties-detail-wrap" class="hidden">
+          <div class="sub-topbar" style="background:#eaf5f1;">
+            <div class="sub-title" id="parties-detail-title">الحسابات</div>
+            <button type="button" class="btn-outline btn-sm" id="btn-back-parties-menu" onclick="backToPartiesMenu()">↩️ رجوع للقائمة</button>
+          </div>
+
+          <div id="parties-cards-panel" class="sub-panel hidden">
+            <div class="card admin-or-purch">
           <div class="card-title">
             <span id="party-form-title">➕ إضافة زبون أو مورد جديد</span>
             <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="resetPartyForm()">جديد / إلغاء التعديل</button>
@@ -2364,6 +2384,12 @@
               </thead>
               <tbody id="parties-list-body"></tbody>
             </table>
+          </div>
+        </div>
+          </div>
+
+          <div id="parties-statement-panel" class="sub-panel hidden">
+            <div id="parties-statement-slot"></div>
           </div>
         </div>
       </section>
@@ -2500,9 +2526,9 @@
         </div>
 
         <!-- Party Statement Lookup -->
-        <div class="card">
+        <div id="party-statement-card" class="card">
           <div class="card-title">
-            <span>👤 كشف حساب زبون أو مورد</span>
+            <span id="party-stmt-card-title">👤 كشف حساب زبون أو مورد</span>
             <div class="flex items-center gap-1 flex-wrap">
               <button type="button" class="btn-secondary btn-sm" onclick="exportPartyStatementPdf()">📄 تصدير PDF</button>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('party_statement')">📥 تصدير الكشف Excel</button>
@@ -3104,6 +3130,9 @@
       } else if (secId === 'sec-warehouse') {
         document.getElementById('wh-menu').classList.remove('hidden');
         document.getElementById('wh-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-parties') {
+        document.getElementById('parties-menu').classList.remove('hidden');
+        document.getElementById('parties-detail-wrap').classList.add('hidden');
       }
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3167,6 +3196,33 @@
     function backToWarehouseMenu() {
       document.getElementById('wh-detail-wrap').classList.add('hidden');
       document.getElementById('wh-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPartiesSubPanel(panelId) {
+      const isPurch = userProfile?.role === 'purchasing';
+      document.getElementById('parties-menu').classList.add('hidden');
+      document.getElementById('parties-detail-wrap').classList.remove('hidden');
+      document.querySelectorAll('#sec-parties .sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(panelId).classList.remove('hidden');
+      const titleEl = document.getElementById('parties-detail-title');
+      if (titleEl) {
+        if (panelId === 'parties-statement-panel') {
+          titleEl.textContent = isPurch ? 'كشف حساب مورد' : 'كشف حساب زبون أو مورد';
+        } else {
+          titleEl.textContent = isPurch ? 'فتح بطاقة مورد والدليل' : 'البطاقات والدليل';
+        }
+      }
+      if (panelId === 'parties-statement-panel') {
+        filterRepParties(false);
+        renderPartyStatement();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToPartiesMenu() {
+      document.getElementById('parties-detail-wrap').classList.add('hidden');
+      document.getElementById('parties-menu').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3375,6 +3431,12 @@
         backToWarehouseMenu();
         return;
       }
+      const partiesSecOpen = !document.getElementById('sec-parties').classList.contains('hidden');
+      const partiesDetailOpen = partiesSecOpen && !document.getElementById('parties-detail-wrap').classList.contains('hidden');
+      if (partiesDetailOpen) {
+        backToPartiesMenu();
+        return;
+      }
       if (history.state && history.state.view === 'section') {
         history.back();
       } else {
@@ -3414,6 +3476,13 @@
       if (whDetailOpen) {
         backToWarehouseMenu();
         history.pushState({ view: 'section', secId: 'sec-warehouse', titleText: '📦 المخزن' }, '', '#sec-warehouse');
+        return;
+      }
+      const partiesSecOpen = !document.getElementById('sec-parties').classList.contains('hidden');
+      const partiesDetailOpen = partiesSecOpen && !document.getElementById('parties-detail-wrap').classList.contains('hidden');
+      if (partiesDetailOpen) {
+        backToPartiesMenu();
+        history.pushState({ view: 'section', secId: 'sec-parties', titleText: 'الحسابات' }, '', '#sec-parties');
         return;
       }
       const inSubScreen = !document.getElementById('sub-screen-bar').classList.contains('hidden');
@@ -3548,6 +3617,32 @@
 
       const partyFormTitle = document.getElementById('party-form-title');
       if (partyFormTitle) partyFormTitle.textContent = isPurch ? '➕ إضافة مورد جديد' : '➕ إضافة زبون أو مورد جديد';
+
+      // Move Party Statement card into Parties section for Admin & Purchasing (remove from Reports)
+      const psCard = document.getElementById('party-statement-card');
+      const psSlot = document.getElementById('parties-statement-slot');
+      if (psCard && psSlot && (isAdmin || isPurch)) {
+        psSlot.appendChild(psCard);
+      }
+      const psCardTitle = document.getElementById('party-stmt-card-title');
+      if (psCardTitle) {
+        psCardTitle.textContent = isPurch ? '👤 كشف حساب مورد' : (isBranch ? '👤 كشف حساب زبون' : '👤 كشف حساب زبون أو مورد');
+      }
+      const ptCardsTitle = document.getElementById('parties-tile-cards-title');
+      const ptCardsSub = document.getElementById('parties-tile-cards-sub');
+      const ptStmtTitle = document.getElementById('parties-tile-stmt-title');
+      const ptStmtSub = document.getElementById('parties-tile-stmt-sub');
+      if (isPurch) {
+        if (ptCardsTitle) ptCardsTitle.textContent = 'فتح بطاقة مورد';
+        if (ptCardsSub) ptCardsSub.textContent = 'إضافة مورد جديد ودليل الموردين';
+        if (ptStmtTitle) ptStmtTitle.textContent = 'كشف حساب مورد';
+        if (ptStmtSub) ptStmtSub.textContent = 'كشف حركات المورد والرصيد المدوّر';
+      } else {
+        if (ptCardsTitle) ptCardsTitle.textContent = 'فتح البطاقة والدليل';
+        if (ptCardsSub) ptCardsSub.textContent = 'إضافة وتعديل الزبائن والموردين';
+        if (ptStmtTitle) ptStmtTitle.textContent = 'كشف الزبائن والموردين';
+        if (ptStmtSub) ptStmtSub.textContent = 'كشف حساب تفصيلي والرصيد المدوّر';
+      }
 
       if (isPurch) {
         const ptEl = document.getElementById('party-type');
