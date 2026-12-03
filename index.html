@@ -601,6 +601,172 @@
       transform: translateY(-4px) scale(1.04);
       box-shadow: 0 8px 20px rgba(15, 118, 110, 0.34);
     }
+    /* Executive Financial Statement Layout (Compact & Connected on Mobile & Desktop) */
+    .fin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .fin-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+    }
+    .fin-kpi-card {
+      background: #f7fcfa;
+      border: 1.5px solid #c5e3d9;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fin-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fin-kpi-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .fin-kpi-pct {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      direction: ltr;
+    }
+    .fin-kpi-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .fin-stmt-list {
+      border: 1.5px solid #b7dcd0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f7fcfa;
+    }
+    .fin-stmt-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .fin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-bottom: 1px solid #d5ebe4;
+      background: #f7fcfa;
+      transition: background-color 0.15s ease;
+    }
+    .fin-row:last-child { border-bottom: none; }
+    .fin-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fin-row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    .fin-sign {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+    .fin-sign-plus { background: #dcfce7; color: #15803d; }
+    .fin-sign-minus { background: #fee2e2; color: #b91c1c; }
+    .fin-sign-eq { background: #ccfbf1; color: #0f766e; }
+    .fin-row-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .fin-row-amt {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .fin-row-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      direction: ltr;
+    }
+    .fin-row-subtotal {
+      background: #e6f4ef;
+      border-top: 1.5px solid #99d1bf;
+      border-bottom: 1.5px solid #99d1bf;
+    }
+    .fin-row-final-pos {
+      background: #dcfce7;
+      border-top: 2px solid #15803d;
+    }
+    .fin-row-final-neg {
+      background: #fee2e2;
+      border-top: 2px solid #b91c1c;
+    }
+    .fin-row-clickable {
+      cursor: pointer;
+    }
+    .fin-row-clickable:hover {
+      background: #eef8f4;
+    }
+    .fin-exp-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      margin-right: 4px;
+    }
+    .fin-exp-breakdown {
+      background: #f0f9f5;
+      border-bottom: 1px solid #c5e3d9;
+      padding: 6px 14px 8px 14px;
+    }
+    .fin-exp-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-bottom: 1px dashed #c5e3d9;
+      font-size: 12.5px;
+    }
+    .fin-exp-subrow:last-child { border-bottom: none; }
+
     .bnav-center .bnav-ico {
       width: 24px;
       height: 24px;
@@ -2587,16 +2753,39 @@
                   <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('income_stmt')">📥 تصدير Excel</button>
                 </div>
               </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>البند</th>
-                      <th>المبلغ الإجمالي (ل.س)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="income-stmt-body"></tbody>
-                </table>
+
+              <!-- 3-KPI Profitability Summary Strip -->
+              <div class="fin-kpi-grid">
+                <div class="fin-kpi-card">
+                  <div class="fin-kpi-top">
+                    <span class="fin-kpi-lbl">صافي المبيعات</span>
+                    <span class="fin-kpi-pct">100%</span>
+                  </div>
+                  <div class="fin-kpi-val num" id="inc-kpi-sales">0 ل.س</div>
+                </div>
+                <div class="fin-kpi-card" style="background:#eaf5f1;border-color:#99d1bf;">
+                  <div class="fin-kpi-top">
+                    <span class="fin-kpi-lbl" style="color:var(--primary-dark);">مجمل الربح</span>
+                    <span class="fin-kpi-pct" id="inc-kpi-gross-pct" style="background:#ccfbf1;color:#0f766e;">0%</span>
+                  </div>
+                  <div class="fin-kpi-val num" id="inc-kpi-gross">0 ل.س</div>
+                </div>
+                <div class="fin-kpi-card" id="inc-kpi-net-card" style="background:#dcfce7;border-color:#15803d;">
+                  <div class="fin-kpi-top">
+                    <span class="fin-kpi-lbl" id="inc-kpi-net-lbl" style="color:#14532d;">صافي الربح</span>
+                    <span class="fin-kpi-pct" id="inc-kpi-net-pct" style="background:#bbf7d0;color:#14532d;">0%</span>
+                  </div>
+                  <div class="fin-kpi-val num" id="inc-kpi-net" style="color:#14532d;">0 ل.س</div>
+                </div>
+              </div>
+
+              <!-- Connected Sequential Equation Statement -->
+              <div class="fin-stmt-list">
+                <div class="fin-stmt-hdr">
+                  <span>البند المحاسبي</span>
+                  <span>المبلغ (ل.س) / % من المبيعات</span>
+                </div>
+                <div id="income-stmt-body"></div>
               </div>
             </div>
           </div>
@@ -6165,28 +6354,139 @@
 
       if (!isAdmin) return;
 
-      // 1. Income Statement Table (Combined in SYP)
+      // 1. Income Statement (Sequential Equation + Margins + Expandable Expenses Breakdown)
+      const calcSalesPct = (val) => (combinedNetSalesSyp > 0 ? Number(((val / combinedNetSalesSyp) * 100).toFixed(1)) : null);
+      const fmtPctBadge = (p) => (p === null ? '—' : `${p}%`);
+
+      const grossMarginPct = calcSalesPct(grossProfitSyp);
+      const netMarginPct = calcSalesPct(netProfitSyp);
+
+      // Group operating expenses by account for expandable drill-down
+      const expGroupMap = new Map();
+      for (const v of expVchs) {
+        const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
+        const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
+        const cur = expGroupMap.get(accName) || { account: accName, count: 0, amtSyp: 0 };
+        cur.count += 1;
+        cur.amtSyp += amtSyp;
+        expGroupMap.set(accName, cur);
+      }
+      const expBreakdown = [...expGroupMap.values()]
+        .map(g => ({
+          ...g,
+          sharePct: combinedExpSyp > 0 ? Number(((g.amtSyp / combinedExpSyp) * 100).toFixed(1)) : 0
+        }))
+        .sort((a, b) => b.amtSyp - a.amtSyp);
+
       const incomeRows = [
-        { label: 'صافي المبيعات الإجمالي', value: combinedNetSalesSyp, style: 'bold' },
-        { label: 'تكلفة البضاعة المباعة', value: cogsSyp, style: 'normal' },
-        { label: 'مجمل الربح التشغيلي', value: grossProfitSyp, style: 'subtotal' },
-        { label: 'الإيرادات التشغيلية الإضافية', value: combinedRevSyp, style: 'normal' },
-        { label: 'المصاريف التشغيلية', value: combinedExpSyp, style: 'normal' },
-        { label: 'صافي الربح / الخسارة الإجمالي', value: netProfitSyp, style: 'final' }
+        { key: 'sales', sign: '+', signType: 'plus', label: 'صافي المبيعات الإجمالي', value: combinedNetSalesSyp, pctOfSales: combinedNetSalesSyp > 0 ? 100 : null, style: 'bold' },
+        { key: 'cogs', sign: '−', signType: 'minus', label: 'تكلفة البضاعة المباعة', value: cogsSyp, pctOfSales: calcSalesPct(cogsSyp), style: 'minus' },
+        { key: 'gross', sign: '=', signType: 'eq', label: 'مجمل الربح التشغيلي', value: grossProfitSyp, pctOfSales: grossMarginPct, style: 'subtotal' },
+        { key: 'rev', sign: '+', signType: 'plus', label: 'الإيرادات التشغيلية الإضافية', value: combinedRevSyp, pctOfSales: calcSalesPct(combinedRevSyp), style: 'plus' },
+        { key: 'exp', sign: '−', signType: 'minus', label: 'المصاريف التشغيلية', value: combinedExpSyp, pctOfSales: calcSalesPct(combinedExpSyp), style: 'minus', expandable: true },
+        { key: 'net', sign: '=', signType: 'eq', label: netProfitSyp >= 0 ? 'صافي الربح الإجمالي' : 'صافي الخسارة الإجمالية', value: netProfitSyp, pctOfSales: netMarginPct, style: 'final' }
       ];
+
+      // Update 3-KPI Strip
+      const kpiSalesEl = document.getElementById('inc-kpi-sales');
+      const kpiGrossEl = document.getElementById('inc-kpi-gross');
+      const kpiGrossPctEl = document.getElementById('inc-kpi-gross-pct');
+      const kpiNetEl = document.getElementById('inc-kpi-net');
+      const kpiNetPctEl = document.getElementById('inc-kpi-net-pct');
+      const kpiNetCard = document.getElementById('inc-kpi-net-card');
+      const kpiNetLbl = document.getElementById('inc-kpi-net-lbl');
+
+      if (kpiSalesEl) kpiSalesEl.textContent = `${fmt(combinedNetSalesSyp, 0)} ل.س`;
+      if (kpiGrossEl) {
+        kpiGrossEl.textContent = `${grossProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(grossProfitSyp), 0)} ل.س`;
+        kpiGrossEl.style.color = grossProfitSyp >= 0 ? '#0f766e' : '#b91c1c';
+      }
+      if (kpiGrossPctEl) kpiGrossPctEl.textContent = fmtPctBadge(grossMarginPct);
+      if (kpiNetEl) {
+        kpiNetEl.textContent = `${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س`;
+        kpiNetEl.style.color = netProfitSyp >= 0 ? '#14532d' : '#b91c1c';
+      }
+      if (kpiNetLbl) {
+        kpiNetLbl.textContent = netProfitSyp >= 0 ? 'صافي الربح' : 'صافي الخسارة';
+        kpiNetLbl.style.color = netProfitSyp >= 0 ? '#14532d' : '#991b1b';
+      }
+      if (kpiNetPctEl) {
+        kpiNetPctEl.textContent = fmtPctBadge(netMarginPct);
+        kpiNetPctEl.style.background = netProfitSyp >= 0 ? '#bbf7d0' : '#fecaca';
+        kpiNetPctEl.style.color = netProfitSyp >= 0 ? '#14532d' : '#991b1b';
+      }
+      if (kpiNetCard) {
+        kpiNetCard.style.background = netProfitSyp >= 0 ? '#dcfce7' : '#fee2e2';
+        kpiNetCard.style.borderColor = netProfitSyp >= 0 ? '#15803d' : '#b91c1c';
+      }
 
       const incBody = document.getElementById('income-stmt-body');
       document.getElementById('inc-stmt-scope').textContent = `${periodLabel} • ${scopeLabel}`;
       if (incBody) {
         incBody.innerHTML = incomeRows.map(r => {
           const valStr = `${r.value < 0 ? '-' : ''}${fmt(Math.abs(r.value), 0)} ل.س`;
-          if (r.style === 'final') {
-            return `<tr style="background:#dcfce7;"><td class="font-bold">${r.label}</td><td class="num font-bold" style="color:${r.value >= 0 ? '#14532d' : '#b91c1c'};">${valStr}</td></tr>`;
-          }
+          const pctStr = r.pctOfSales === null ? '—' : `${r.pctOfSales}%`;
+          const signCls = r.signType === 'minus' ? 'fin-sign-minus' : (r.signType === 'plus' ? 'fin-sign-plus' : 'fin-sign-eq');
+
+          let rowCls = 'fin-row';
+          let amtColor = 'var(--secondary)';
+          let amtSize = '14.5px';
           if (r.style === 'subtotal') {
-            return `<tr style="background:#eaf5f1;"><td class="font-bold">${r.label}</td><td class="num font-bold">${valStr}</td></tr>`;
+            rowCls += ' fin-row-subtotal';
+            amtColor = r.value >= 0 ? '#0f766e' : '#b91c1c';
+          } else if (r.style === 'final') {
+            rowCls += r.value >= 0 ? ' fin-row-final-pos' : ' fin-row-final-neg';
+            amtColor = r.value >= 0 ? '#14532d' : '#b91c1c';
+            amtSize = '16px';
+          } else if (r.style === 'minus') {
+            amtColor = '#b91c1c';
+          } else if (r.style === 'plus') {
+            amtColor = '#15803d';
           }
-          return `<tr><td class="${r.style === 'bold' ? 'font-bold' : ''}">${r.label}</td><td class="num ${r.style === 'bold' ? 'font-bold' : ''}">${valStr}</td></tr>`;
+
+          if (r.expandable && expBreakdown.length > 0) {
+            const subRowsHtml = expBreakdown.map(g => `
+              <div class="fin-exp-subrow">
+                <div>
+                  <span class="font-bold" style="color:var(--secondary);">${g.account}</span>
+                  <span class="text-xs text-muted"> (${g.count})</span>
+                </div>
+                <div style="text-align:left;">
+                  <span class="num font-bold" style="color:#b91c1c;">${fmt(g.amtSyp, 0)} ل.س</span>
+                  <span class="text-xs text-muted num"> (${g.sharePct}%)</span>
+                </div>
+              </div>
+            `).join('');
+
+            return `
+              <div class="${rowCls} fin-row-clickable" onclick="toggleIncomeExpensesBreakdown()">
+                <div class="fin-row-left">
+                  <span class="fin-sign ${signCls}">${r.sign}</span>
+                  <div>
+                    <div class="fin-row-title">${r.label} <span class="fin-exp-toggle-pill" id="inc-exp-pill">▾ تفاصيل (${expBreakdown.length})</span></div>
+                  </div>
+                </div>
+                <div class="fin-row-right">
+                  <span class="fin-row-amt num" style="color:${amtColor};font-size:${amtSize};">${valStr}</span>
+                  <span class="fin-row-pct">${pctStr} من المبيعات</span>
+                </div>
+              </div>
+              <div id="inc-exp-breakdown" class="fin-exp-breakdown hidden">${subRowsHtml}</div>
+            `;
+          }
+
+          return `
+            <div class="${rowCls}">
+              <div class="fin-row-left">
+                <span class="fin-sign ${signCls}">${r.sign}</span>
+                <div class="fin-row-title" style="${r.style === 'final' ? 'font-size:15px;font-weight:800;' : ''}">${r.label}</div>
+              </div>
+              <div class="fin-row-right">
+                <span class="fin-row-amt num" style="color:${amtColor};font-size:${amtSize};">${valStr}</span>
+                <span class="fin-row-pct">${pctStr} من المبيعات</span>
+              </div>
+            </div>
+          `;
         }).join('');
       }
 
@@ -6314,10 +6614,24 @@
         periodLabel, scopeLabel, rate,
         netSalesSyp, netSalesUsd, purchSyp, purchUsd,
         combinedNetSalesSyp, cogsSyp, grossProfitSyp, combinedRevSyp, combinedExpSyp, netProfitSyp,
+        grossMarginPct, netMarginPct, expBreakdown,
         incomeRows,
         bsCurr, bsUnit, bsDec, bsAssetsRows, bsLiabRows, bsTotalVal, bsTotalFormatted: fmtBs(bsTotalVal),
         expenseRows
       };
+    }
+
+    function toggleIncomeExpensesBreakdown() {
+      const box = document.getElementById('inc-exp-breakdown');
+      const pill = document.getElementById('inc-exp-pill');
+      if (!box) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willShow);
+      if (pill) {
+        const countMatch = pill.textContent.match(/\(\d+\)/);
+        const cnt = countMatch ? countMatch[0] : '';
+        pill.textContent = willShow ? `▴ إخفاء ${cnt}` : `▾ تفاصيل ${cnt}`;
+      }
     }
 
     function formatStmtDateTime(isoStr) {
@@ -7708,28 +8022,46 @@
           footerNote: 'تقرير الأرباح والحركة صادر عن ' + getCompanyName() + '.'
         });
       } else if (kind === 'income') {
-        const rowsHtml = snap.incomeRows.map((r, i) => {
+        const rowsParts = [];
+        snap.incomeRows.forEach(r => {
           const valStr = `${r.value < 0 ? '-' : ''}${fmt(Math.abs(r.value), 0)} ل.س`;
+          const pctStr = r.pctOfSales === null ? '—' : `${r.pctOfSales}%`;
           const cls = r.style === 'final' ? 'row-opening' : '';
-          return `
+          rowsParts.push(`
             <tr class="${cls}">
-              <td class="center num">${i + 1}</td>
-              <td class="${r.style !== 'normal' ? 'bold' : ''}">${escapeHtmlText(r.label)}</td>
-              <td class="num bold ${r.value < 0 ? 'text-danger' : ''}">${escapeHtmlText(valStr)}</td>
+              <td class="center bold">${escapeHtmlText(r.sign || '')}</td>
+              <td class="${r.style !== 'normal' ? 'bold' : ''}" style="text-align:right;">${escapeHtmlText(r.label)}</td>
+              <td class="num bold ${r.value < 0 || r.style === 'minus' ? 'text-danger' : ''}">${escapeHtmlText(valStr)}</td>
+              <td class="num">${escapeHtmlText(pctStr)}</td>
             </tr>
-          `;
-        }).join('');
+          `);
+          if (r.key === 'exp' && snap.expBreakdown && snap.expBreakdown.length) {
+            snap.expBreakdown.forEach(g => {
+              rowsParts.push(`
+                <tr style="background:#f8fafc;font-size:11.5px;color:#475569;">
+                  <td class="center">↳</td>
+                  <td style="text-align:right;padding-right:18px;">${escapeHtmlText(g.account)} (${g.count})</td>
+                  <td class="num">${fmt(g.amtSyp, 0)} ل.س</td>
+                  <td class="num">${g.sharePct}% من المصاريف</td>
+                </tr>
+              `);
+            });
+          }
+        });
+
+        const gPctTxt = snap.grossMarginPct === null ? '' : ` (${snap.grossMarginPct}%)`;
+        const nPctTxt = snap.netMarginPct === null ? '' : ` (${snap.netMarginPct}%)`;
 
         openStyledPrintPdf({
           reportTitle: 'قائمة الدخل المبسطة (بالليرة السورية)',
           metaItems: commonMeta,
           summaryBoxes: [
             { label: 'صافي المبيعات الإجمالي', value: `${fmt(snap.combinedNetSalesSyp, 0)} ل.س`, num: true },
-            { label: 'مجمل الربح التشغيلي', value: `${snap.grossProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.grossProfitSyp), 0)} ل.س`, num: true },
-            { label: 'صافي الربح / الخسارة', value: `${snap.netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.netProfitSyp), 0)} ل.س`, num: true, accent: true }
+            { label: `مجمل الربح التشغيلي${gPctTxt}`, value: `${snap.grossProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.grossProfitSyp), 0)} ل.س`, num: true },
+            { label: `صافي الربح / الخسارة${nPctTxt}`, value: `${snap.netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.netProfitSyp), 0)} ل.س`, num: true, accent: true }
           ],
-          headers: ['#', 'البند', 'المبلغ الإجمالي (ل.س)'],
-          rowsHtml,
+          headers: ['الإشارة', 'البند المحاسبي', 'المبلغ الإجمالي (ل.س)', '% من المبيعات'],
+          rowsHtml: rowsParts.join(''),
           footerNote: 'قائمة الدخل المبسطة صادرة عن ' + getCompanyName() + '.'
         });
       } else if (kind === 'balance') {
@@ -8045,8 +8377,10 @@
         const snap = lastFinancialReportSnapshot;
         if (!snap) return;
         const rows = snap.incomeRows.map(r => ({
+          'الإشارة': r.sign || '',
           'البند': r.label,
           'المبلغ الإجمالي (ل.س)': r.value,
+          'النسبة من المبيعات (%)': r.pctOfSales === null ? '' : `${r.pctOfSales}%`,
           'الفرع / النطاق': snap.scopeLabel,
           'الفترة': snap.periodLabel
         }));
