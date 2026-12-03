@@ -955,7 +955,7 @@
             <div class="tile-sub">البطاقات والدليل • كشف الحساب</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'التقارير و Excel')">
+          <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'التقارير والكشوفات')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
       <rect x="11" y="25" width="6" height="15" rx="2" fill="#0f766e" fill-opacity="0.45"/>
@@ -963,8 +963,8 @@
       <rect x="31" y="11" width="6" height="29" rx="2" fill="#15803d"/>
       <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
-            <div class="tile-title">التقارير و Excel</div>
-            <div class="tile-sub">الأرباح • المبيعات • التصدير الشامل</div>
+            <div class="tile-title">التقارير والكشوفات</div>
+            <div class="tile-sub">الأرباح • الدخل • الميزانية • المصاريف</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات')">
@@ -2398,129 +2398,209 @@
            SECTION 6: REPORTS & EXCEL EXPORT (الكشوفات والتقارير)
       ========================================================== -->
       <section id="sec-reports" class="sec-panel hidden">
-        <!-- Profit & Summary Card -->
-        <div class="card">
-          <div class="card-title">
-            <span id="rep-summary-heading">📊 الأرباح والحركة (<span id="rep-today-date"></span>)</span>
-            <button type="button" class="btn-excel btn-sm admin-only" onclick="exportFullWorkbookExcel()">📥 نسخة احتياطية شاملة Excel</button>
-          </div>
+        <!-- Admin Reports Hub Menu (4 Dedicated Tiles) -->
+        <div id="rep-admin-menu" class="home-grid admin-only">
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-summary', 'الأرباح والحركة')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
+      <rect x="11" y="25" width="6" height="15" rx="2" fill="#0f766e" fill-opacity="0.45"/>
+      <rect x="21" y="18" width="6" height="22" rx="2" fill="#0f766e" fill-opacity="0.72"/>
+      <rect x="31" y="11" width="6" height="29" rx="2" fill="#15803d"/>
+      <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">الأرباح والحركة</div>
+            <div class="tile-sub">المبيعات • المشتريات • الأرباح • Excel</div>
+          </button>
 
-          <!-- Date Range & Branch Filter -->
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>من تاريخ</label>
-              <input type="date" id="rep-date-from" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
-            </div>
-            <div>
-              <label>إلى تاريخ</label>
-              <input type="date" id="rep-date-to" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
-            </div>
-            <div class="admin-or-purch">
-              <label>الفرع / المستودع</label>
-              <select id="rep-branch-filter" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;"></select>
-            </div>
-          </div>
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-income', 'قائمة الدخل المبسطة')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="30" height="36" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M15 15H33M15 22H33M15 29H25" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M27 33L30.5 36.5L36.5 30" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">قائمة الدخل</div>
+            <div class="tile-sub">قائمة الدخل المبسطة بالليرة</div>
+          </button>
 
-          <!-- Combined Net Profit in SYP Only (Admin Only — hidden from POS & Purchasing) -->
-          <div class="mb-2 admin-only" id="rep-profit-wrap">
-            <div class="stat-box" style="background:#dcfce7;border-color:#15803d;text-align:center;">
-              <div class="stat-label" style="color:#14532d;font-size:13px;">صافي الربح التشغيلي الإجمالي (بالليرة السورية)</div>
-              <div class="stat-val num" style="color:#14532d;font-size:23px;" id="rep-profit-syp">0 ل.س</div>
-            </div>
-          </div>
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-balance', 'الميزانية المبسطة')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 9V39M12 16H36" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
+      <path d="M12 16L7.5 26H16.5L12 16Z" fill="#15803d" fill-opacity="0.3" stroke="#15803d" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M36 16L31.5 26H40.5L36 16Z" fill="#0f766e" fill-opacity="0.3" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M17 39H31" stroke="#115e59" stroke-width="3.2" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">الميزانية المبسطة</div>
+            <div class="tile-sub">المركز المالي (ليرة / دولار)</div>
+          </button>
 
-          <div class="grid grid-4">
-            <div class="stat-box rep-sales-box" style="background:#f0fdf4;border-color:#bbf7d0;">
-              <div class="stat-label" style="color:#166534;">صافي المبيعات (ل.س)</div>
-              <div class="stat-val num" style="color:#166534;" id="rep-sales-syp">0</div>
-            </div>
-            <div class="stat-box rep-sales-box" style="background:#f0fdf4;border-color:#bbf7d0;">
-              <div class="stat-label" style="color:#166534;">صافي المبيعات ($)</div>
-              <div class="stat-val num" style="color:#166534;" id="rep-sales-usd">$0.00</div>
-            </div>
-            <div class="stat-box admin-or-purch">
-              <div class="stat-label">المشتريات (ل.س)</div>
-              <div class="stat-val num" id="rep-purch-syp">0</div>
-            </div>
-            <div class="stat-box admin-or-purch">
-              <div class="stat-label">المشتريات ($)</div>
-              <div class="stat-val num" id="rep-purch-usd">$0.00</div>
-            </div>
-          </div>
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-expenses', 'كشف المصاريف التشغيلية')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="6" y="13" width="32" height="22" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#115e59" stroke-width="2.8"/>
+      <circle cx="22" cy="24" r="5.5" stroke="#115e59" stroke-width="2.5"/>
+      <circle cx="37" cy="14" r="7.5" fill="#f2faf7" stroke="#b91c1c" stroke-width="2.5"/>
+      <path d="M34 14H40" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">كشف المصاريف</div>
+            <div class="tile-sub">المصاريف التشغيلية بالليرة السورية</div>
+          </button>
         </div>
 
-        <!-- Admin Financial Statements: Income Statement, Simplified Balance Sheet, Expenses Statement -->
-        <div class="admin-only">
-          <!-- 1. قائمة الدخل المبسطة (Income Statement - Combined in SYP) -->
-          <div class="card">
-            <div class="card-title">
-              <span>📑 قائمة الدخل المبسطة (بالليرة السورية)</span>
-              <span class="text-xs text-muted" id="inc-stmt-scope"></span>
+        <!-- Reports Detail Wrapper -->
+        <div id="rep-detail-wrap">
+          <div id="rep-admin-backbar" class="sub-topbar admin-only" style="background:#eaf5f1;">
+            <div class="sub-title" id="rep-detail-title">التقرير</div>
+            <button type="button" class="btn-outline btn-sm" onclick="backToReportsMenu()">↩️ قوائم التقارير</button>
+          </div>
+
+          <!-- Shared Date & Branch Filter Bar (Default: كافة الفروع) -->
+          <div class="card" style="padding:12px 14px;">
+            <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
+              <div>
+                <label>من تاريخ</label>
+                <input type="date" id="rep-date-from" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+              </div>
+              <div>
+                <label>إلى تاريخ</label>
+                <input type="date" id="rep-date-to" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+              </div>
+              <div class="admin-or-purch">
+                <label>الفرع / المستودع</label>
+                <select id="rep-branch-filter" onchange="renderDailySummary()" style="min-height:38px;padding:6px 10px;font-size:13.5px;"></select>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>البند</th>
-                    <th>المبلغ الإجمالي (ل.س)</th>
-                  </tr>
-                </thead>
-                <tbody id="income-stmt-body"></tbody>
-              </table>
+            <div class="flex gap-1 flex-wrap">
+              <button type="button" class="btn-outline btn-sm" onclick="setReportsDateRange('today')">اليوم</button>
+              <button type="button" class="btn-outline btn-sm" onclick="setReportsDateRange('month')">هذا الشهر</button>
+              <button type="button" class="btn-outline btn-sm" onclick="setReportsDateRange('all')">الكل</button>
             </div>
           </div>
 
-          <!-- 2. قائمة الميزانية المبسطة (Simplified Balance Sheet with Currency Switcher) -->
-          <div class="card">
-            <div class="card-title">
-              <span>⚖️ قائمة الميزانية المبسطة (المركز المالي)</span>
-              <div class="flex items-center gap-2">
-                <select id="bs-currency" onchange="renderDailySummary()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;">
-                  <option value="SYP">بالليرة السورية (ل.س)</option>
-                  <option value="USD">بالدولار الأمريكي ($ USD)</option>
-                </select>
-                <span class="badge badge-info" id="bs-balance-status">متوازنة</span>
+          <!-- Panel 1: Profit & Movement Summary -->
+          <div id="rep-panel-summary" class="rep-sub-panel">
+            <div class="card">
+              <div class="card-title">
+                <span id="rep-summary-heading">📊 الأرباح والحركة (<span id="rep-today-date"></span>)</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-secondary btn-sm admin-only" onclick="exportAdminReportPdf('summary')">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportFullWorkbookExcel()">📥 نسخة احتياطية شاملة Excel</button>
+                </div>
+              </div>
+
+              <!-- Combined Net Profit in SYP Only (Admin Only — hidden from POS & Purchasing) -->
+              <div class="mb-2 admin-only" id="rep-profit-wrap">
+                <div class="stat-box" style="background:#dcfce7;border-color:#15803d;text-align:center;">
+                  <div class="stat-label" style="color:#14532d;font-size:13px;">صافي الربح التشغيلي الإجمالي (بالليرة السورية)</div>
+                  <div class="stat-val num" style="color:#14532d;font-size:23px;" id="rep-profit-syp">0 ل.س</div>
+                </div>
+              </div>
+
+              <div class="grid grid-4">
+                <div class="stat-box rep-sales-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+                  <div class="stat-label" style="color:#166534;">صافي المبيعات (ل.س)</div>
+                  <div class="stat-val num" style="color:#166534;" id="rep-sales-syp">0</div>
+                </div>
+                <div class="stat-box rep-sales-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+                  <div class="stat-label" style="color:#166534;">صافي المبيعات ($)</div>
+                  <div class="stat-val num" style="color:#166534;" id="rep-sales-usd">$0.00</div>
+                </div>
+                <div class="stat-box admin-or-purch">
+                  <div class="stat-label">المشتريات (ل.س)</div>
+                  <div class="stat-val num" id="rep-purch-syp">0</div>
+                </div>
+                <div class="stat-box admin-or-purch">
+                  <div class="stat-label">المشتريات ($)</div>
+                  <div class="stat-val num" id="rep-purch-usd">$0.00</div>
+                </div>
               </div>
             </div>
-            <div class="grid grid-2">
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>الموجودات (الأصول)</th><th id="bs-assets-col-hdr">القيمة (ل.س)</th></tr>
-                  </thead>
-                  <tbody id="bs-assets-body"></tbody>
-                </table>
+          </div>
+
+          <!-- Panel 2: Income Statement (Admin Only) -->
+          <div id="rep-panel-income" class="rep-sub-panel admin-only">
+            <div class="card">
+              <div class="card-title">
+                <span>📑 قائمة الدخل المبسطة (بالليرة السورية)</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="text-xs text-muted" id="inc-stmt-scope"></span>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportAdminReportPdf('income')">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('income_stmt')">📥 تصدير Excel</button>
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المطاليب وحقوق الملكية</th><th id="bs-liab-col-hdr">القيمة (ل.س)</th></tr>
+                    <tr>
+                      <th>البند</th>
+                      <th>المبلغ الإجمالي (ل.س)</th>
+                    </tr>
                   </thead>
-                  <tbody id="bs-liab-body"></tbody>
+                  <tbody id="income-stmt-body"></tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <!-- 3. كشف المصاريف (Expenses Statement in SYP) -->
-          <div class="card">
-            <div class="card-title">
-              <span>💸 كشف المصاريف التشغيلية (بالليرة السورية)</span>
-              <span class="font-bold text-sm num" id="exp-stmt-total">الإجمالي: 0 ل.س</span>
+          <!-- Panel 3: Simplified Balance Sheet (Admin Only) -->
+          <div id="rep-panel-balance" class="rep-sub-panel admin-only">
+            <div class="card">
+              <div class="card-title">
+                <span>⚖️ قائمة الميزانية المبسطة (المركز المالي)</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <select id="bs-currency" onchange="renderDailySummary()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;">
+                    <option value="SYP">بالليرة السورية (ل.س)</option>
+                    <option value="USD">بالدولار الأمريكي ($ USD)</option>
+                  </select>
+                  <span class="badge badge-info" id="bs-balance-status">متوازنة</span>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportAdminReportPdf('balance')">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('balance_sheet')">📥 تصدير Excel</button>
+                </div>
+              </div>
+              <div class="grid grid-2">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>الموجودات (الأصول)</th><th id="bs-assets-col-hdr">القيمة (ل.س)</th></tr>
+                    </thead>
+                    <tbody id="bs-assets-body"></tbody>
+                  </table>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>المطاليب وحقوق الملكية</th><th id="bs-liab-col-hdr">القيمة (ل.س)</th></tr>
+                    </thead>
+                    <tbody id="bs-liab-body"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>التاريخ</th>
-                    <th>الفرع</th>
-                    <th>البند / الحساب</th>
-                    <th>البيان</th>
-                    <th>المبلغ (ل.س)</th>
-                  </tr>
-                </thead>
-                <tbody id="expenses-stmt-body"></tbody>
-              </table>
+          </div>
+
+          <!-- Panel 4: Operating Expenses Statement (Admin Only) -->
+          <div id="rep-panel-expenses" class="rep-sub-panel admin-only">
+            <div class="card">
+              <div class="card-title">
+                <span>💸 كشف المصاريف التشغيلية (بالليرة السورية)</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="font-bold text-sm num" id="exp-stmt-total">الإجمالي: 0 ل.س</span>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportAdminReportPdf('expenses')">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('expenses_stmt')">📥 تصدير Excel</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th>
+                      <th>الفرع</th>
+                      <th>البند / الحساب</th>
+                      <th>البيان</th>
+                      <th>المبلغ (ل.س)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expenses-stmt-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -2779,6 +2859,7 @@
     let currentItemMovementRows = [];
     let currentItemMovementSummary = null;
     let itemMovementRpcWarned = false;
+    let lastFinancialReportSnapshot = null;
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     let pendingCompanyLogo = '';
 
@@ -3133,6 +3214,17 @@
       } else if (secId === 'sec-parties') {
         document.getElementById('parties-menu').classList.remove('hidden');
         document.getElementById('parties-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-reports') {
+        if (userProfile?.role === 'admin') {
+          document.getElementById('rep-admin-menu').classList.remove('hidden');
+          document.getElementById('rep-detail-wrap').classList.add('hidden');
+        } else {
+          document.getElementById('rep-admin-menu').classList.add('hidden');
+          document.getElementById('rep-detail-wrap').classList.remove('hidden');
+          document.querySelectorAll('#sec-reports .rep-sub-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('rep-panel-summary').classList.remove('hidden');
+        }
+        renderDailySummary();
       }
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3224,6 +3316,41 @@
       document.getElementById('parties-detail-wrap').classList.add('hidden');
       document.getElementById('parties-menu').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openReportSubPanel(panelId, titleText) {
+      document.getElementById('rep-admin-menu').classList.add('hidden');
+      document.getElementById('rep-detail-wrap').classList.remove('hidden');
+      document.getElementById('rep-detail-title').textContent = titleText;
+      document.querySelectorAll('#sec-reports .rep-sub-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(panelId);
+      if (target) target.classList.remove('hidden');
+      renderDailySummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToReportsMenu() {
+      document.getElementById('rep-detail-wrap').classList.add('hidden');
+      document.getElementById('rep-admin-menu').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setReportsDateRange(mode) {
+      const fromEl = document.getElementById('rep-date-from');
+      const toEl = document.getElementById('rep-date-to');
+      if (!fromEl || !toEl) return;
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (mode === 'today') {
+        fromEl.value = today;
+        toEl.value = today;
+      } else if (mode === 'month') {
+        fromEl.value = today.slice(0, 8) + '01';
+        toEl.value = today;
+      } else {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      renderDailySummary();
     }
 
     function openInvoiceTypeForm(type) {
@@ -3437,6 +3564,12 @@
         backToPartiesMenu();
         return;
       }
+      const repSecOpen = !document.getElementById('sec-reports').classList.contains('hidden');
+      const repAdminDetailOpen = repSecOpen && userProfile?.role === 'admin' && !document.getElementById('rep-detail-wrap').classList.contains('hidden');
+      if (repAdminDetailOpen) {
+        backToReportsMenu();
+        return;
+      }
       if (history.state && history.state.view === 'section') {
         history.back();
       } else {
@@ -3483,6 +3616,13 @@
       if (partiesDetailOpen) {
         backToPartiesMenu();
         history.pushState({ view: 'section', secId: 'sec-parties', titleText: 'الحسابات' }, '', '#sec-parties');
+        return;
+      }
+      const repSecOpen = !document.getElementById('sec-reports').classList.contains('hidden');
+      const repAdminDetailOpen = repSecOpen && userProfile?.role === 'admin' && !document.getElementById('rep-detail-wrap').classList.contains('hidden');
+      if (repAdminDetailOpen) {
+        backToReportsMenu();
+        history.pushState({ view: 'section', secId: 'sec-reports', titleText: 'التقارير والكشوفات' }, '', '#sec-reports');
         return;
       }
       const inSubScreen = !document.getElementById('sub-screen-bar').classList.contains('hidden');
@@ -3791,7 +3931,11 @@
       if (partyBr) partyBr.innerHTML = `<option value="">مشترك لكل الفروع</option>` + whOpts;
 
       const repBr = document.getElementById('rep-branch-filter');
-      if (repBr) repBr.innerHTML = `<option value="all">كافة الفروع</option>` + whOpts;
+      if (repBr) {
+        const prevRepBr = repBr.value || 'all';
+        repBr.innerHTML = `<option value="all">كافة الفروع (تقرير إجمالي)</option>` + whOpts;
+        if ([...repBr.options].some(o => o.value === prevRepBr)) repBr.value = prevRepBr;
+      }
 
       const invHistBr = document.getElementById('inv-hist-branch');
       if (invHistBr) {
@@ -5797,14 +5941,10 @@
     }
 
     function renderDailySummary() {
-      const today = new Date().toISOString().slice(0, 10);
       const fromEl = document.getElementById('rep-date-from');
       const toEl = document.getElementById('rep-date-to');
-      if (fromEl && !fromEl.value) fromEl.value = today;
-      if (toEl && !toEl.value) toEl.value = today;
-
-      const dateFrom = fromEl?.value || today;
-      const dateTo = toEl?.value || today;
+      const dateFrom = (fromEl?.value || '').trim();
+      const dateTo = (toEl?.value || '').trim();
 
       const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
@@ -5812,14 +5952,19 @@
         ? (document.getElementById('rep-branch-filter')?.value || 'all')
         : String(userProfile.branch_id);
 
-      const periodLabel = dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`;
-      const scopeLabel = selectedBr === 'all' ? 'كافة الفروع' : getBranchName(Number(selectedBr));
+      const periodLabel = (dateFrom && dateTo)
+        ? (dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`)
+        : (dateFrom ? `من ${dateFrom} حتى اليوم` : (dateTo ? `حتى تاريخ ${dateTo}` : 'كامل الفترة'));
+      const scopeLabel = selectedBr === 'all' ? 'كافة الفروع (إجمالي)' : getBranchName(Number(selectedBr));
       document.getElementById('rep-today-date').textContent = `${periodLabel} • ${scopeLabel}`;
 
       const inPeriod = (isoStr) => {
+        if (!dateFrom && !dateTo) return true;
         const d = (isoStr || '').slice(0, 10);
         if (!d) return false;
-        return d >= dateFrom && d <= dateTo;
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo && d > dateTo) return false;
+        return true;
       };
       const inBranch = (brId) => selectedBr === 'all' || Number(brId) === Number(selectedBr);
 
@@ -5837,10 +5982,8 @@
       const purchSyp = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
       const purchUsd = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
 
-      // Combined net sales in SYP (converting any USD sales at exchange rate)
       const combinedNetSalesSyp = roundSyp(netSalesSyp + (netSalesUsd * rate));
 
-      // Compute COGS from invoice_items
       const invIdsSet = new Set(invs.map(i => i.id));
       let cogsUsd = 0;
       if (state.invoiceItems && state.invoiceItems.length) {
@@ -5857,7 +6000,6 @@
       cogsUsd = Math.max(0, cogsUsd);
       const cogsSyp = roundSyp(cogsUsd * rate);
 
-      // Operating expenses & revenues from vouchers (group 3 & 4 accounts or payment without party)
       const vchs = state.vouchers.filter(v => v.status === 'posted' && inPeriod(v.created_at) && inBranch(v.branch_id));
       const expAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 3).map(a => a.id));
       const revAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 4).map(a => a.id));
@@ -5873,7 +6015,6 @@
       const revUsdRaw = revVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
       const combinedRevSyp = roundSyp(revSypRaw + (revUsdRaw * rate));
 
-      // Combined Net Operating Profit in SYP only
       const grossProfitSyp = combinedNetSalesSyp - cogsSyp;
       const netProfitSyp = (combinedNetSalesSyp + combinedRevSyp) - (cogsSyp + combinedExpSyp);
       const netProfitUsdEquiv = netProfitSyp / rate;
@@ -5890,17 +6031,28 @@
       if (!isAdmin) return;
 
       // 1. Income Statement Table (Combined in SYP)
+      const incomeRows = [
+        { label: 'صافي المبيعات الإجمالي', value: combinedNetSalesSyp, style: 'bold' },
+        { label: 'تكلفة البضاعة المباعة', value: cogsSyp, style: 'normal' },
+        { label: 'مجمل الربح التشغيلي', value: grossProfitSyp, style: 'subtotal' },
+        { label: 'الإيرادات التشغيلية الإضافية', value: combinedRevSyp, style: 'normal' },
+        { label: 'المصاريف التشغيلية', value: combinedExpSyp, style: 'normal' },
+        { label: 'صافي الربح / الخسارة الإجمالي', value: netProfitSyp, style: 'final' }
+      ];
+
       const incBody = document.getElementById('income-stmt-body');
       document.getElementById('inc-stmt-scope').textContent = `${periodLabel} • ${scopeLabel}`;
       if (incBody) {
-        incBody.innerHTML = `
-          <tr><td class="font-bold">صافي المبيعات الإجمالي</td><td class="num font-bold">${fmt(combinedNetSalesSyp, 0)} ل.س</td></tr>
-          <tr><td>تكلفة البضاعة المباعة</td><td class="num">${fmt(cogsSyp, 0)} ل.س</td></tr>
-          <tr style="background:#eaf5f1;"><td class="font-bold">مجمل الربح التشغيلي</td><td class="num font-bold">${fmt(grossProfitSyp, 0)} ل.س</td></tr>
-          <tr><td>الإيرادات التشغيلية الإضافية</td><td class="num">${fmt(combinedRevSyp, 0)} ل.س</td></tr>
-          <tr><td>المصاريف التشغيلية</td><td class="num">${fmt(combinedExpSyp, 0)} ل.س</td></tr>
-          <tr style="background:#dcfce7;"><td class="font-bold">صافي الربح / الخسارة الإجمالي</td><td class="num font-bold" style="color:${netProfitSyp >= 0 ? '#14532d' : '#b91c1c'};">${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س</td></tr>
-        `;
+        incBody.innerHTML = incomeRows.map(r => {
+          const valStr = `${r.value < 0 ? '-' : ''}${fmt(Math.abs(r.value), 0)} ل.س`;
+          if (r.style === 'final') {
+            return `<tr style="background:#dcfce7;"><td class="font-bold">${r.label}</td><td class="num font-bold" style="color:${r.value >= 0 ? '#14532d' : '#b91c1c'};">${valStr}</td></tr>`;
+          }
+          if (r.style === 'subtotal') {
+            return `<tr style="background:#eaf5f1;"><td class="font-bold">${r.label}</td><td class="num font-bold">${valStr}</td></tr>`;
+          }
+          return `<tr><td class="${r.style === 'bold' ? 'font-bold' : ''}">${r.label}</td><td class="num ${r.style === 'bold' ? 'font-bold' : ''}">${valStr}</td></tr>`;
+        }).join('');
       }
 
       // 2. Simplified Balance Sheet (Selectable Currency: SYP or USD)
@@ -5916,7 +6068,6 @@
         return sum + (qty * Number(it.avg_cost_usd || 0));
       }, 0);
 
-      // Opening receivables (debit) & payables (credit) from parties
       const scopedParties = selectedBr === 'all'
         ? state.parties
         : state.parties.filter(p => !p.branch_id || Number(p.branch_id) === Number(selectedBr));
@@ -5935,80 +6086,103 @@
       const assetsBody = document.getElementById('bs-assets-body');
       const liabBody = document.getElementById('bs-liab-body');
 
-      if (assetsBody && liabBody) {
-        if (bsCurr === 'SYP') {
-          if (assetsColHdr) assetsColHdr.textContent = 'القيمة (ل.س)';
-          if (liabColHdr) liabColHdr.textContent = 'القيمة (ل.س)';
+      const bsAssetsRows = [];
+      const bsLiabRows = [];
+      let bsTotalVal = 0;
+      const bsUnit = bsCurr === 'SYP' ? 'ل.س' : '$';
+      const bsDec = bsCurr === 'SYP' ? 0 : 2;
+      const fmtBs = (v) => bsCurr === 'SYP'
+        ? `${v < 0 ? '-' : ''}${fmt(Math.abs(v), 0)} ل.س`
+        : `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 2)}`;
 
-          const cashSypVal = roundSyp(cashSypRaw);
-          const cashUsdInSyp = roundSyp(cashUsdRaw * rate);
-          const stockValSyp = roundSyp(stockValUsd * rate);
-          const recSyp = roundSyp(openingReceivablesSyp);
-          const paySyp = roundSyp(openingPayablesSyp);
-          const totalAssetsSyp = cashSypVal + cashUsdInSyp + stockValSyp + recSyp;
-          const capitalSyp = totalAssetsSyp - paySyp - netProfitSyp;
+      if (bsCurr === 'SYP') {
+        if (assetsColHdr) assetsColHdr.textContent = 'القيمة (ل.س)';
+        if (liabColHdr) liabColHdr.textContent = 'القيمة (ل.س)';
 
-          assetsBody.innerHTML = `
-            <tr><td>صناديق الليرة السورية</td><td class="num font-bold">${fmt(cashSypVal, 0)} ل.س</td></tr>
-            <tr><td>صناديق الدولار (مقوّمة بالليرة)</td><td class="num font-bold">${fmt(cashUsdInSyp, 0)} ل.س</td></tr>
-            <tr><td>تقييم المخزون (مقوّماً بالليرة)</td><td class="num font-bold">${fmt(stockValSyp, 0)} ل.س</td></tr>
-            ${recSyp > 0 ? `<tr><td>ذمم افتتاحية مدينة (لنا)</td><td class="num font-bold">${fmt(recSyp, 0)} ل.س</td></tr>` : ''}
-            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">${fmt(totalAssetsSyp, 0)} ل.س</td></tr>
-          `;
-          liabBody.innerHTML = `
-            ${paySyp > 0 ? `<tr><td>ذمم افتتاحية دائنة (علينا)</td><td class="num font-bold">${fmt(paySyp, 0)} ل.س</td></tr>` : ''}
-            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">${capitalSyp < 0 ? '-' : ''}${fmt(Math.abs(capitalSyp), 0)} ل.س</td></tr>
-            <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">${netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(netProfitSyp), 0)} ل.س</td></tr>
-            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">${fmt(totalAssetsSyp, 0)} ل.س</td></tr>
-          `;
-        } else {
-          if (assetsColHdr) assetsColHdr.textContent = 'القيمة ($ USD)';
-          if (liabColHdr) liabColHdr.textContent = 'القيمة ($ USD)';
+        const cashSypVal = roundSyp(cashSypRaw);
+        const cashUsdInSyp = roundSyp(cashUsdRaw * rate);
+        const stockValSyp = roundSyp(stockValUsd * rate);
+        const recSyp = roundSyp(openingReceivablesSyp);
+        const paySyp = roundSyp(openingPayablesSyp);
+        bsTotalVal = cashSypVal + cashUsdInSyp + stockValSyp + recSyp;
+        const capitalSyp = bsTotalVal - paySyp - netProfitSyp;
 
-          const cashSypInUsd = cashSypRaw / rate;
-          const recUsd = openingReceivablesSyp / rate;
-          const payUsd = openingPayablesSyp / rate;
-          const totalAssetsUsd = cashUsdRaw + cashSypInUsd + stockValUsd + recUsd;
-          const capitalUsd = totalAssetsUsd - payUsd - netProfitUsdEquiv;
+        bsAssetsRows.push({ label: 'صناديق الليرة السورية', value: cashSypVal });
+        bsAssetsRows.push({ label: 'صناديق الدولار (مقوّمة بالليرة)', value: cashUsdInSyp });
+        bsAssetsRows.push({ label: 'تقييم المخزون (مقوّماً بالليرة)', value: stockValSyp });
+        if (recSyp > 0) bsAssetsRows.push({ label: 'ذمم افتتاحية مدينة (لنا)', value: recSyp });
 
-          assetsBody.innerHTML = `
-            <tr><td>صناديق الدولار ($ USD)</td><td class="num font-bold">$${fmt(cashUsdRaw, 2)}</td></tr>
-            <tr><td>صناديق الليرة (مقوّمة بالدولار)</td><td class="num font-bold">$${fmt(cashSypInUsd, 2)}</td></tr>
-            <tr><td>تقييم المخزون بالمتوسط المرجّح</td><td class="num font-bold">$${fmt(stockValUsd, 2)}</td></tr>
-            ${recUsd > 0 ? `<tr><td>ذمم افتتاحية مدينة (لنا)</td><td class="num font-bold">$${fmt(recUsd, 2)}</td></tr>` : ''}
-            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
-          `;
-          liabBody.innerHTML = `
-            ${payUsd > 0 ? `<tr><td>ذمم افتتاحية دائنة (علينا)</td><td class="num font-bold">$${fmt(payUsd, 2)}</td></tr>` : ''}
-            <tr><td>رأس المال والأرصدة الافتتاحية</td><td class="num font-bold">${capitalUsd < 0 ? '-' : ''}$${fmt(Math.abs(capitalUsd), 2)}</td></tr>
-            <tr><td>صافي أرباح / خسائر الفترة</td><td class="num font-bold">${netProfitUsdEquiv < 0 ? '-' : ''}$${fmt(Math.abs(netProfitUsdEquiv), 2)}</td></tr>
-            <tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">$${fmt(totalAssetsUsd, 2)}</td></tr>
-          `;
-        }
+        if (paySyp > 0) bsLiabRows.push({ label: 'ذمم افتتاحية دائنة (علينا)', value: paySyp });
+        bsLiabRows.push({ label: 'رأس المال والأرصدة الافتتاحية', value: capitalSyp });
+        bsLiabRows.push({ label: 'صافي أرباح / خسائر الفترة', value: netProfitSyp });
+      } else {
+        if (assetsColHdr) assetsColHdr.textContent = 'القيمة ($ USD)';
+        if (liabColHdr) liabColHdr.textContent = 'القيمة ($ USD)';
+
+        const cashSypInUsd = cashSypRaw / rate;
+        const recUsd = openingReceivablesSyp / rate;
+        const payUsd = openingPayablesSyp / rate;
+        bsTotalVal = cashUsdRaw + cashSypInUsd + stockValUsd + recUsd;
+        const capitalUsd = bsTotalVal - payUsd - netProfitUsdEquiv;
+
+        bsAssetsRows.push({ label: 'صناديق الدولار ($ USD)', value: cashUsdRaw });
+        bsAssetsRows.push({ label: 'صناديق الليرة (مقوّمة بالدولار)', value: cashSypInUsd });
+        bsAssetsRows.push({ label: 'تقييم المخزون بالمتوسط المرجّح', value: stockValUsd });
+        if (recUsd > 0) bsAssetsRows.push({ label: 'ذمم افتتاحية مدينة (لنا)', value: recUsd });
+
+        if (payUsd > 0) bsLiabRows.push({ label: 'ذمم افتتاحية دائنة (علينا)', value: payUsd });
+        bsLiabRows.push({ label: 'رأس المال والأرصدة الافتتاحية', value: capitalUsd });
+        bsLiabRows.push({ label: 'صافي أرباح / خسائر الفترة', value: netProfitUsdEquiv });
+      }
+
+      if (assetsBody) {
+        assetsBody.innerHTML = bsAssetsRows.map(r => `<tr><td>${r.label}</td><td class="num font-bold">${fmtBs(r.value)}</td></tr>`).join('')
+          + `<tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">${fmtBs(bsTotalVal)}</td></tr>`;
+      }
+      if (liabBody) {
+        liabBody.innerHTML = bsLiabRows.map(r => `<tr><td>${r.label}</td><td class="num font-bold">${fmtBs(r.value)}</td></tr>`).join('')
+          + `<tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">${fmtBs(bsTotalVal)}</td></tr>`;
       }
 
       // 3. Expenses Statement Table (Always in SYP)
+      const expenseRows = expVchs.map(v => {
+        const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
+        const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
+        const origHint = v.currency === 'USD' ? ` ($${fmt(v.amount, 2)})` : '';
+        return {
+          date: (v.created_at || '').slice(0, 10),
+          branch: getBranchName(v.branch_id),
+          account: accName,
+          notes: (v.notes || '-') + origHint,
+          amtSyp
+        };
+      });
+
       const expBody = document.getElementById('expenses-stmt-body');
       const expTotalEl = document.getElementById('exp-stmt-total');
       if (expTotalEl) {
         expTotalEl.textContent = `الإجمالي: ${fmt(combinedExpSyp, 0)} ل.س`;
       }
       if (expBody) {
-        expBody.innerHTML = expVchs.map(v => {
-          const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
-          const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
-          const origHint = v.currency === 'USD' ? ` ($${fmt(v.amount, 2)})` : '';
-          return `
-            <tr>
-              <td class="text-xs">${(v.created_at || '').slice(0, 10)}</td>
-              <td>${getBranchName(v.branch_id)}</td>
-              <td class="font-bold">${accName}</td>
-              <td class="text-xs">${(v.notes || '-') + origHint}</td>
-              <td class="num font-bold">${fmt(amtSyp, 0)} ل.س</td>
-            </tr>
-          `;
-        }).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مصاريف مسجلة في هذه الفترة</td></tr>`;
+        expBody.innerHTML = expenseRows.map(r => `
+          <tr>
+            <td class="text-xs">${r.date}</td>
+            <td>${r.branch}</td>
+            <td class="font-bold">${r.account}</td>
+            <td class="text-xs">${r.notes}</td>
+            <td class="num font-bold">${fmt(r.amtSyp, 0)} ل.س</td>
+          </tr>
+        `).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مصاريف مسجلة في هذه الفترة</td></tr>`;
       }
+
+      lastFinancialReportSnapshot = {
+        periodLabel, scopeLabel, rate,
+        netSalesSyp, netSalesUsd, purchSyp, purchUsd,
+        combinedNetSalesSyp, cogsSyp, grossProfitSyp, combinedRevSyp, combinedExpSyp, netProfitSyp,
+        incomeRows,
+        bsCurr, bsUnit, bsDec, bsAssetsRows, bsLiabRows, bsTotalVal, bsTotalFormatted: fmtBs(bsTotalVal),
+        expenseRows
+      };
     }
 
     function formatStmtDateTime(isoStr) {
@@ -7004,6 +7178,138 @@
       });
     }
 
+    function exportAdminReportPdf(kind) {
+      renderDailySummary();
+      const snap = lastFinancialReportSnapshot;
+      if (!snap) {
+        toast('لا توجد بيانات تقرير جاهزة للتصدير', 'error');
+        return;
+      }
+
+      const commonMeta = [
+        { label: 'النطاق / الفرع', value: snap.scopeLabel },
+        { label: 'الفترة', value: snap.periodLabel },
+        { label: 'سعر الصرف المعتمد', value: `${fmt(snap.rate, 0)} ل.س` }
+      ];
+
+      if (kind === 'summary') {
+        const rows = [
+          { lbl: 'صافي المبيعات (ليرة سورية)', val: `${fmt(snap.netSalesSyp, 0)} ل.س` },
+          { lbl: 'صافي المبيعات (دولار أمريكي)', val: `$${fmt(snap.netSalesUsd, 2)}` },
+          { lbl: 'إجمالي المبيعات مقوّمة بالليرة', val: `${fmt(snap.combinedNetSalesSyp, 0)} ل.س` },
+          { lbl: 'المشتريات (ليرة سورية)', val: `${fmt(snap.purchSyp, 0)} ل.س` },
+          { lbl: 'المشتريات (دولار أمريكي)', val: `$${fmt(snap.purchUsd, 2)}` },
+          { lbl: 'تكلفة البضاعة المباعة', val: `${fmt(snap.cogsSyp, 0)} ل.س` },
+          { lbl: 'المصاريف التشغيلية', val: `${fmt(snap.combinedExpSyp, 0)} ل.س` },
+          { lbl: 'صافي الربح التشغيلي الإجمالي (ل.س)', val: `${snap.netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.netProfitSyp), 0)} ل.س`, highlight: true }
+        ];
+        const rowsHtml = rows.map((r, i) => `
+          <tr class="${r.highlight ? 'row-opening' : ''}">
+            <td class="center num">${i + 1}</td>
+            <td class="bold">${escapeHtmlText(r.lbl)}</td>
+            <td class="num bold">${escapeHtmlText(r.val)}</td>
+          </tr>
+        `).join('');
+
+        openStyledPrintPdf({
+          reportTitle: 'تقرير الأرباح والحركة الإجمالي',
+          metaItems: commonMeta,
+          summaryBoxes: [
+            { label: 'صافي المبيعات (ل.س)', value: `${fmt(snap.combinedNetSalesSyp, 0)} ل.س`, num: true },
+            { label: 'المصاريف التشغيلية (ل.س)', value: `${fmt(snap.combinedExpSyp, 0)} ل.س`, num: true },
+            { label: 'صافي الربح التشغيلي (ل.س)', value: `${snap.netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.netProfitSyp), 0)} ل.س`, num: true, accent: true }
+          ],
+          headers: ['#', 'البند', 'القيمة'],
+          rowsHtml,
+          footerNote: 'تقرير الأرباح والحركة صادر عن ' + getCompanyName() + '.'
+        });
+      } else if (kind === 'income') {
+        const rowsHtml = snap.incomeRows.map((r, i) => {
+          const valStr = `${r.value < 0 ? '-' : ''}${fmt(Math.abs(r.value), 0)} ل.س`;
+          const cls = r.style === 'final' ? 'row-opening' : '';
+          return `
+            <tr class="${cls}">
+              <td class="center num">${i + 1}</td>
+              <td class="${r.style !== 'normal' ? 'bold' : ''}">${escapeHtmlText(r.label)}</td>
+              <td class="num bold ${r.value < 0 ? 'text-danger' : ''}">${escapeHtmlText(valStr)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        openStyledPrintPdf({
+          reportTitle: 'قائمة الدخل المبسطة (بالليرة السورية)',
+          metaItems: commonMeta,
+          summaryBoxes: [
+            { label: 'صافي المبيعات الإجمالي', value: `${fmt(snap.combinedNetSalesSyp, 0)} ل.س`, num: true },
+            { label: 'مجمل الربح التشغيلي', value: `${snap.grossProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.grossProfitSyp), 0)} ل.س`, num: true },
+            { label: 'صافي الربح / الخسارة', value: `${snap.netProfitSyp < 0 ? '-' : ''}${fmt(Math.abs(snap.netProfitSyp), 0)} ل.س`, num: true, accent: true }
+          ],
+          headers: ['#', 'البند', 'المبلغ الإجمالي (ل.س)'],
+          rowsHtml,
+          footerNote: 'قائمة الدخل المبسطة صادرة عن ' + getCompanyName() + '.'
+        });
+      } else if (kind === 'balance') {
+        const fmtVal = (v) => snap.bsCurr === 'SYP'
+          ? `${v < 0 ? '-' : ''}${fmt(Math.abs(v), 0)} ل.س`
+          : `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 2)}`;
+        const combinedRows = [
+          ...snap.bsAssetsRows.map(r => ({ side: 'الموجودات (الأصول)', label: r.label, val: fmtVal(r.value), total: false })),
+          { side: 'الموجودات (الأصول)', label: 'إجمالي الموجودات', val: snap.bsTotalFormatted, total: true },
+          ...snap.bsLiabRows.map(r => ({ side: 'المطاليب وحقوق الملكية', label: r.label, val: fmtVal(r.value), total: false })),
+          { side: 'المطاليب وحقوق الملكية', label: 'إجمالي المطاليب وحقوق الملكية', val: snap.bsTotalFormatted, total: true }
+        ];
+        const rowsHtml = combinedRows.map((r, i) => `
+          <tr class="${r.total ? 'row-opening' : ''}">
+            <td class="center num">${i + 1}</td>
+            <td class="bold">${escapeHtmlText(r.side)}</td>
+            <td class="${r.total ? 'bold' : ''}">${escapeHtmlText(r.label)}</td>
+            <td class="num bold">${escapeHtmlText(r.val)}</td>
+          </tr>
+        `).join('');
+
+        openStyledPrintPdf({
+          reportTitle: `قائمة الميزانية المبسطة (${snap.bsCurr})`,
+          metaItems: [...commonMeta, { label: 'عملة التقييم', value: snap.bsCurr }],
+          summaryBoxes: [
+            { label: 'إجمالي الموجودات', value: snap.bsTotalFormatted, num: true },
+            { label: 'إجمالي المطاليب وحقوق الملكية', value: snap.bsTotalFormatted, num: true },
+            { label: 'حالة الميزانية', value: 'متوازنة', accent: true }
+          ],
+          headers: ['#', 'الجانب', 'البند', `القيمة (${snap.bsCurr})`],
+          rowsHtml,
+          footerNote: 'قائمة المركز المالي المبسطة صادرة عن ' + getCompanyName() + '.'
+        });
+      } else if (kind === 'expenses') {
+        if (!snap.expenseRows.length) {
+          toast('لا توجد مصاريف مسجلة في هذه الفترة لتصديرها', 'error');
+          return;
+        }
+        const rowsHtml = snap.expenseRows.map((r, i) => `
+          <tr>
+            <td class="center num">${i + 1}</td>
+            <td class="num">${escapeHtmlText(r.date)}</td>
+            <td>${escapeHtmlText(r.branch)}</td>
+            <td class="bold">${escapeHtmlText(r.account)}</td>
+            <td>${escapeHtmlText(r.notes)}</td>
+            <td class="num bold">${fmt(r.amtSyp, 0)} ل.س</td>
+          </tr>
+        `).join('');
+
+        openStyledPrintPdf({
+          reportTitle: 'كشف المصاريف التشغيلية (بالليرة السورية)',
+          metaItems: commonMeta,
+          summaryBoxes: [
+            { label: 'عدد القيود', value: fmt(snap.expenseRows.length, 0), num: true },
+            { label: 'النطاق / الفرع', value: snap.scopeLabel },
+            { label: 'إجمالي المصاريف (ل.س)', value: `${fmt(snap.combinedExpSyp, 0)} ل.س`, num: true, accent: true }
+          ],
+          headers: ['#', 'التاريخ', 'الفرع', 'البند / الحساب', 'البيان', 'المبلغ (ل.س)'],
+          rowsHtml,
+          footerNote: 'كشف المصاريف التشغيلية صادر عن ' + getCompanyName() + '.'
+        });
+      }
+    }
+
     function exportStockReportPdf() {
       if (!lastFilteredStockRows.length) {
         renderItemsTable();
@@ -7250,6 +7556,40 @@
           'الرصيد': r.balance
         }));
         downloadSheet(rows, 'حركة_مادة', `كشف_حركة_${currentItemMovementSummary.itemName}`);
+      } else if (kind === 'income_stmt') {
+        renderDailySummary();
+        const snap = lastFinancialReportSnapshot;
+        if (!snap) return;
+        const rows = snap.incomeRows.map(r => ({
+          'البند': r.label,
+          'المبلغ الإجمالي (ل.س)': r.value,
+          'الفرع / النطاق': snap.scopeLabel,
+          'الفترة': snap.periodLabel
+        }));
+        downloadSheet(rows, 'قائمة_الدخل', 'قائمة_الدخل_المبسطة');
+      } else if (kind === 'balance_sheet') {
+        renderDailySummary();
+        const snap = lastFinancialReportSnapshot;
+        if (!snap) return;
+        const rows = [
+          ...snap.bsAssetsRows.map(r => ({ 'الجانب': 'الموجودات', 'البند': r.label, [`القيمة (${snap.bsCurr})`]: Number(r.value.toFixed(snap.bsDec)) })),
+          { 'الجانب': 'الموجودات', 'البند': 'إجمالي الموجودات', [`القيمة (${snap.bsCurr})`]: Number(snap.bsTotalVal.toFixed(snap.bsDec)) },
+          ...snap.bsLiabRows.map(r => ({ 'الجانب': 'المطاليب وحقوق الملكية', 'البند': r.label, [`القيمة (${snap.bsCurr})`]: Number(r.value.toFixed(snap.bsDec)) })),
+          { 'الجانب': 'المطاليب وحقوق الملكية', 'البند': 'إجمالي المطاليب وحقوق الملكية', [`القيمة (${snap.bsCurr})`]: Number(snap.bsTotalVal.toFixed(snap.bsDec)) }
+        ];
+        downloadSheet(rows, 'الميزانية', 'قائمة_الميزانية_المبسطة');
+      } else if (kind === 'expenses_stmt') {
+        renderDailySummary();
+        const snap = lastFinancialReportSnapshot;
+        if (!snap || !snap.expenseRows.length) { toast('لا توجد مصاريف مسجلة لتصديرها', 'error'); return; }
+        const rows = snap.expenseRows.map(r => ({
+          'التاريخ': r.date,
+          'الفرع': r.branch,
+          'البند / الحساب': r.account,
+          'البيان': r.notes,
+          'المبلغ (ل.س)': r.amtSyp
+        }));
+        downloadSheet(rows, 'المصاريف', 'كشف_المصاريف_التشغيلية');
       }
     }
 
