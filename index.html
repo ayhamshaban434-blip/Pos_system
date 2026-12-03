@@ -1542,7 +1542,7 @@
             </div>
 
             <div class="card">
-              <div class="card-title"><span>التحويلات النقدية الواردة والصادرة</span></div>
+              <div class="card-title"><span>التحويلات النقدية بالطريق (بانتظار الاستلام)</span></div>
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -4253,15 +4253,14 @@
       state.transfers.filter(t => t.transfer_type === 'cash' && t.currency === curr).forEach(t => {
         const amt = Number(t.amount || 0);
         if (amt <= 0) return;
-        const ts = t.created_at || '';
-        const localDate = getLocalIsoDate(ts);
-        const dateLbl = formatStmtDateTime(ts);
+        const outTs = t.sent_at || t.created_at || '';
+        const inTs = t.received_at || t.resolved_at || t.updated_at || t.created_at || '';
         const ref = `تحويل #${t.doc_no || t.id}`;
 
         if (matchBr(t.from_branch_id) && t.status !== 'rejected') {
           rawMovements.push({
-            sortTs: ts, localDate, sortId: Number(t.id || 0), sortSub: 3,
-            date: dateLbl, ref, typeBadge: '<span class="badge badge-danger">تحويل صادر</span>',
+            sortTs: outTs, localDate: getLocalIsoDate(outTs), sortId: Number(t.id || 0), sortSub: 3,
+            date: formatStmtDateTime(outTs), ref, typeBadge: '<span class="badge badge-danger">تحويل صادر</span>',
             typePlain: 'تحويل صادر',
             desc: `إلى: ${getBranchName(t.to_branch_id)}${t.notes ? ' — ' + t.notes : ''}`,
             inAmt: 0, outAmt: amt, voucherId: null, docNo: t.doc_no || t.id
@@ -4269,8 +4268,8 @@
         }
         if (matchBr(t.to_branch_id) && (t.status === 'received' || t.status === 'accepted')) {
           rawMovements.push({
-            sortTs: ts, localDate, sortId: Number(t.id || 0), sortSub: 4,
-            date: dateLbl, ref, typeBadge: '<span class="badge badge-success">تحويل وارد</span>',
+            sortTs: inTs, localDate: getLocalIsoDate(inTs), sortId: Number(t.id || 0), sortSub: 4,
+            date: formatStmtDateTime(inTs), ref, typeBadge: '<span class="badge badge-success">تحويل وارد</span>',
             typePlain: 'تحويل وارد',
             desc: `من: ${getBranchName(t.from_branch_id)}${t.notes ? ' — ' + t.notes : ''}`,
             inAmt: amt, outAmt: 0, voucherId: null, docNo: t.doc_no || t.id
@@ -6701,7 +6700,10 @@
           </tr>`;
       }).join('') || `<tr><td colspan="${isCash ? 6 : 7}" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
-      document.getElementById('cash-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'cash'), true);
+      const pendingCashTransfers = state.transfers.filter(t => t.transfer_type === 'cash' && (t.status === 'pending' || t.status === 'in_transit'));
+      document.getElementById('cash-transfers-body').innerHTML = pendingCashTransfers.length
+        ? renderTrfRows(pendingCashTransfers, true)
+        : `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تحويلات نقدية معلّقة بالطريق حالياً</td></tr>`;
       document.getElementById('stock-transfers-body').innerHTML = renderTrfRows(state.transfers.filter(t => t.transfer_type === 'stock'), false);
 
       renderItemsTable();
