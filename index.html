@@ -2778,6 +2778,16 @@
             <div class="tile-title">كشف حركة حساب</div>
             <div class="tile-sub">دفتر أستاذ مبسّط لحسابات الشجرة</div>
           </button>
+
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-adjusting', 'قيود التسوية والإقفال')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="8" y="7" width="32" height="34" rx="4" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M15 16H33M15 24H27M15 32H22" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M29 33L37 25L40 28L32 36H29V33Z" fill="#15803d" fill-opacity="0.25" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">قيود التسوية والإقفال</div>
+            <div class="tile-sub">مصاريف مستحقة • إهلاك • إقفال</div>
+          </button>
         </div>
 
         <!-- Reports Detail Wrapper -->
@@ -2814,7 +2824,7 @@
           <div id="rep-panel-accounts" class="rep-sub-panel admin-only hidden">
             <div class="card">
               <div class="card-title">
-                <span>🌳 دليل الحسابات المبسّط (المجموعات 1 – 4)</span>
+                <span>🌳 دليل الحسابات المبسّط (المجموعات 1 – 5)</span>
                 <span class="text-xs text-muted">اضغط على أي حساب لعرض كشف حركته</span>
               </div>
               <div class="grid grid-4 mb-2">
@@ -2825,6 +2835,7 @@
                     <option value="2">2 - رأس المال والمسحوبات</option>
                     <option value="3">3 - المصاريف التشغيلية</option>
                     <option value="4">4 - الإيرادات التشغيلية</option>
+                    <option value="5">5 - المطاليب والالتزامات (مستحقات / قروض)</option>
                   </select>
                 </div>
                 <div>
@@ -3085,6 +3096,99 @@
               </div>
             </div>
           </div>
+
+          <!-- Panel 6: Non-Cash Adjusting & Closing Entries (Admin Only) -->
+          <div id="rep-panel-adjusting" class="rep-sub-panel admin-only hidden">
+            <div class="card">
+              <div class="card-title">
+                <span>📝 قيود التسوية والإقفال (غير النقدية)</span>
+                <span class="badge badge-info">لا تمس الصناديق أو المخازن</span>
+              </div>
+              <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:9px 12px;border-radius:10px;border:1px solid #c5e3d9;line-height:1.6;">
+                💡 هذه القيود مخصصة لإثبات <strong>المصاريف المستحقة الدفع</strong>، و<strong>إهلاك الأصول الثابتة</strong>، و<strong>إقفال الحسابات</strong> بين بنود الميزانية وقائمة الدخل مع ضمان توازن (المدين = الدائن) تلقائياً دون أي مساس بالصناديق أو المخازن.
+              </div>
+
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>قالب القيد المحاسبي</label>
+                  <select id="adj-ent-type" onchange="onAdjustingTypeChange()">
+                    <option value="accrued_expense">1) إثبات مصروف مستحق (غير مدفوع)</option>
+                    <option value="accrued_revenue">2) إثبات إيراد مستحق / مصروف مقدّم</option>
+                    <option value="depreciation">3) إثبات إهلاك أصل ثابت</option>
+                    <option value="closing">4) قيد إقفال / مناقلة بين الحسابات</option>
+                  </select>
+                </div>
+                <div>
+                  <label>تاريخ القيد</label>
+                  <input type="date" id="adj-ent-date" />
+                </div>
+                <div>
+                  <label>الفرع (اختياري)</label>
+                  <select id="adj-ent-branch"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label id="adj-ent-debit-lbl">من حـ / الحساب المدين</label>
+                  <select id="adj-ent-debit" onchange="updateAdjustingPreview()"></select>
+                </div>
+                <div>
+                  <label id="adj-ent-credit-lbl">إلى حـ / الحساب الدائن</label>
+                  <select id="adj-ent-credit" onchange="updateAdjustingPreview()"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>العملة</label>
+                  <select id="adj-ent-currency" onchange="updateAdjustingPreview()">
+                    <option value="SYP">ليرة سورية (SYP)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>المبلغ</label>
+                  <input type="text" id="adj-ent-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);updateAdjustingPreview();" />
+                </div>
+                <div>
+                  <label>البيان / الشرح</label>
+                  <input type="text" id="adj-ent-notes" placeholder="مثال: إيجار شهر 12 مستحق الدفع..." />
+                </div>
+              </div>
+
+              <div id="adj-ent-preview" class="mb-2" style="background:#f0fdfa;border:1.5px dashed #0f766e;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;"></div>
+
+              <button type="button" id="btn-post-adj-ent" class="btn-primary" style="width:100%;" onclick="submitAdjustingEntry()">✅ ترحيل قيد التسوية / الإقفال</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>سجل قيود التسوية والإقفال</span>
+                <button type="button" class="btn-outline btn-sm" onclick="refreshAllData()">🔄 تحديث</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المرجع</th>
+                      <th>التاريخ</th>
+                      <th>القالب</th>
+                      <th>المدين (من حـ)</th>
+                      <th>الدائن (إلى حـ)</th>
+                      <th>المبلغ</th>
+                      <th>البيان</th>
+                      <th>الحالة</th>
+                      <th>إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adj-entries-list-body">
+                    <tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد قيود تسوية مسجلة بعد</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Party Statement Lookup -->
@@ -3295,8 +3399,11 @@
       mfgOrders: [],
       vouchers: [],
       fixedAssetVouchers: [],
+      adjustingEntries: [],
       transfers: []
     };
+    let serverFinancialPos = null;
+    let serverFinancialPosKey = '';
 
     let invLines = [];
     let mfgInputs = [];
@@ -3782,15 +3889,18 @@
       const target = document.getElementById(panelId);
       if (target) target.classList.remove('hidden');
 
-      // Hide shared date/branch filter card when viewing Chart of Accounts
+      // Hide shared date/branch filter card when viewing Chart of Accounts or Adjusting Entries
       const filterCard = document.getElementById('rep-shared-filter-card');
-      if (filterCard) filterCard.classList.toggle('hidden', panelId === 'rep-panel-accounts');
+      if (filterCard) filterCard.classList.toggle('hidden', panelId === 'rep-panel-accounts' || panelId === 'rep-panel-adjusting');
 
       if (panelId === 'rep-panel-account-stmt') {
         filterRepAccounts(false);
         fetchAccountStatement();
+      } else if (panelId === 'rep-panel-adjusting') {
+        onAdjustingTypeChange();
+        renderAdjustingEntriesTable();
       } else if (panelId !== 'rep-panel-accounts') {
-        renderDailySummary();
+        fetchFinancialPositionAndRender();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3814,7 +3924,7 @@
     }
 
     function onReportsFilterChange() {
-      renderDailySummary();
+      fetchFinancialPositionAndRender();
       const accStmtPanel = document.getElementById('rep-panel-account-stmt');
       if (accStmtPanel && !accStmtPanel.classList.contains('hidden')) {
         fetchAccountStatement();
@@ -4293,6 +4403,7 @@
       if (document.getElementById('rep-date-to')) document.getElementById('rep-date-to').value = todayIso;
       if (document.getElementById('inv-report-date')) document.getElementById('inv-report-date').value = todayIso;
       if (document.getElementById('party-opening-date')) document.getElementById('party-opening-date').value = todayIso;
+      if (document.getElementById('adj-ent-date')) document.getElementById('adj-ent-date').value = todayIso;
       localStorage.removeItem('pos_offline_queue');
       await refreshAllData();
       restoreInvoiceDraft();
@@ -4322,12 +4433,13 @@
           sb.from('vouchers').select('*').order('id', { ascending: false }).limit(60),
           sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40),
           isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] }),
-          isAdmin ? sb.from('vouchers').select('*').in('voucher_type', ['asset_buy', 'asset_sell']).eq('status', 'posted').order('id', { ascending: true }).limit(1000) : Promise.resolve({ data: [] })
+          isAdmin ? sb.from('vouchers').select('*').in('voucher_type', ['asset_buy', 'asset_sell']).eq('status', 'posted').order('id', { ascending: true }).limit(1000) : Promise.resolve({ data: [] }),
+          isAdmin ? sb.from('adjusting_entries').select('*').order('id', { ascending: false }).limit(500) : Promise.resolve({ data: [] })
         ];
 
         const [
           resSet, resBr, resCb, resCat, resUnit, resItems, resStock,
-          resParties, resAcc, resInv, resInvItems, resMfg, resVch, resTrf, resProf, resFixedVch
+          resParties, resAcc, resInv, resInvItems, resMfg, resVch, resTrf, resProf, resFixedVch, resAdjEnt
         ] = await Promise.all(queries);
 
         if (resSet.data) state.settings = resSet.data;
@@ -4352,11 +4464,15 @@
         state.transfers = resTrf.data || [];
         state.profiles = resProf.data || [];
         state.fixedAssetVouchers = resFixedVch?.data || [];
+        state.adjustingEntries = (resAdjEnt && !resAdjEnt.error && resAdjEnt.data) ? resAdjEnt.data : [];
+        serverFinancialPos = null;
+        serverFinancialPosKey = '';
 
         updateConnBadge(true);
         renderHeaderAndSelectors();
         renderAllTables();
-        renderDailySummary();
+        renderAdjustingEntriesTable();
+        await fetchFinancialPositionAndRender();
         if (document.getElementById('inv-type').value) onInvoiceTypeChange();
         recalcMfgCost();
         onVoucherTypeChange();
@@ -4417,6 +4533,8 @@
 
       const partyBr = document.getElementById('party-branch');
       if (partyBr) partyBr.innerHTML = `<option value="">مشترك لكل الفروع</option>` + whOpts;
+      const adjEntBr = document.getElementById('adj-ent-branch');
+      if (adjEntBr) adjEntBr.innerHTML = `<option value="">عام (كافة الفروع)</option>` + whOpts;
 
       const repBr = document.getElementById('rep-branch-filter');
       if (repBr) {
@@ -5050,7 +5168,7 @@
       const isPurch = userProfile?.role === 'purchasing';
       const allowedGroups = isPurch
         ? [3]
-        : (vType === 'payment' ? [1, 2, 3] : [1, 2, 4]);
+        : (vType === 'payment' ? [1, 2, 3, 5] : [1, 2, 4, 5]);
       const validAccounts = state.accounts.filter(a => a.is_active && allowedGroups.includes(Number(a.group_no)));
       const sel = document.getElementById('vch-account');
       if (sel) {
@@ -6429,6 +6547,40 @@
       await refreshAllData();
     }
 
+    async function fetchFinancialPositionAndRender() {
+      if (userProfile?.role !== 'admin' || !sb || !navigator.onLine) {
+        serverFinancialPos = null;
+        renderDailySummary();
+        return;
+      }
+      const dateFrom = (document.getElementById('rep-date-from')?.value || '').trim() || null;
+      const dateTo = (document.getElementById('rep-date-to')?.value || '').trim() || null;
+      const selectedBr = document.getElementById('rep-branch-filter')?.value || 'all';
+      const pBranch = selectedBr === 'all' ? null : Number(selectedBr);
+      const reqKey = `${pBranch ?? 'all'}|${dateFrom ?? ''}|${dateTo ?? ''}`;
+
+      if (serverFinancialPos && serverFinancialPosKey === reqKey) {
+        renderDailySummary();
+        return;
+      }
+      try {
+        const { data, error } = await sb.rpc('rpc_get_financial_position', {
+          p_branch_id: pBranch,
+          p_date_from: dateFrom,
+          p_date_to: dateTo
+        });
+        if (!error && data) {
+          serverFinancialPos = data;
+          serverFinancialPosKey = reqKey;
+        } else {
+          serverFinancialPos = null;
+        }
+      } catch {
+        serverFinancialPos = null;
+      }
+      renderDailySummary();
+    }
+
     function renderDailySummary() {
       const fromEl = document.getElementById('rep-date-from');
       const toEl = document.getElementById('rep-date-to');
@@ -6456,57 +6608,138 @@
         return true;
       };
       const inBranch = (brId) => selectedBr === 'all' || Number(brId) === Number(selectedBr);
+      const rate = Math.max(1, Number(serverFinancialPos?.rate || state.settings?.exchange_rate || 15000));
 
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-      const invs = state.invoices.filter(i => inPeriod(i.created_at) && inBranch(i.branch_id));
+      const useServer = isAdmin && serverFinancialPos && serverFinancialPos.period_pnl && serverFinancialPos.balance_sheet;
 
-      const grossSalesSyp = invs.filter(i => i.invoice_type === 'sale' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
-      const saleRetSyp = invs.filter(i => i.invoice_type === 'sale_return' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
-      const netSalesSyp = Math.max(0, grossSalesSyp - saleRetSyp);
+      let netSalesSyp = 0, netSalesUsd = 0, purchSyp = 0, purchUsd = 0;
+      let cogsUsd = 0, combinedExpSyp = 0, combinedRevSyp = 0;
+      let cumNetProfitSyp = 0;
+      let expRowsNormalized = [];
 
-      const grossSalesUsd = invs.filter(i => i.invoice_type === 'sale' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
-      const saleRetUsd = invs.filter(i => i.invoice_type === 'sale_return' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
-      const netSalesUsd = Math.max(0, grossSalesUsd - saleRetUsd);
+      const expAccIds = new Set(state.accounts.filter(a => Number(a.group_no) === 3).map(a => Number(a.id)));
+      const revAccIds = new Set(state.accounts.filter(a => Number(a.group_no) === 4).map(a => Number(a.id)));
 
-      const purchSyp = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
-      const purchUsd = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
+      if (useServer) {
+        const pp = serverFinancialPos.period_pnl;
+        const cp = serverFinancialPos.cumulative_pnl || pp;
+        netSalesSyp = Number(pp.net_sales_syp || 0);
+        netSalesUsd = Number(pp.net_sales_usd || 0);
+        purchSyp = Number(pp.purch_syp || 0);
+        purchUsd = Number(pp.purch_usd || 0);
+        cogsUsd = Math.max(0, Number(pp.cogs_usd || 0));
+        combinedExpSyp = roundSyp(Number(pp.exp_syp || 0) + (Number(pp.exp_usd || 0) * rate));
+        combinedRevSyp = roundSyp(Number(pp.rev_syp || 0) + (Number(pp.rev_usd || 0) * rate));
+
+        const cumSalesSyp = roundSyp(Number(cp.net_sales_syp || 0) + (Number(cp.net_sales_usd || 0) * rate));
+        const cumCogsSyp = roundSyp(Math.max(0, Number(cp.cogs_usd || 0)) * rate);
+        const cumExpSyp = roundSyp(Number(cp.exp_syp || 0) + (Number(cp.exp_usd || 0) * rate));
+        const cumRevSyp = roundSyp(Number(cp.rev_syp || 0) + (Number(cp.rev_usd || 0) * rate));
+        cumNetProfitSyp = (cumSalesSyp + cumRevSyp) - (cumCogsSyp + cumExpSyp);
+
+        expRowsNormalized = (pp.exp_rows || []).map(r => {
+          const amtNum = Number(r.amount || 0);
+          const amtSyp = r.currency === 'SYP' ? amtNum : roundSyp(amtNum * rate);
+          const origHint = r.currency === 'USD' ? ` ($${fmt(amtNum, 2)})` : '';
+          const srcTag = r.source === 'adjusting' ? ' [قيد تسوية]' : '';
+          return {
+            date: r.date || '',
+            branch: r.branch_id ? getBranchName(Number(r.branch_id)) : 'عام',
+            account: r.account || 'مصروف تشغيلي',
+            notes: (r.notes || '-') + origHint + srcTag,
+            amtSyp
+          };
+        });
+      } else {
+        const invs = state.invoices.filter(i => inPeriod(i.created_at) && inBranch(i.branch_id));
+        const grossSalesSyp = invs.filter(i => i.invoice_type === 'sale' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
+        const saleRetSyp = invs.filter(i => i.invoice_type === 'sale_return' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
+        netSalesSyp = Math.max(0, grossSalesSyp - saleRetSyp);
+
+        const grossSalesUsd = invs.filter(i => i.invoice_type === 'sale' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
+        const saleRetUsd = invs.filter(i => i.invoice_type === 'sale_return' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
+        netSalesUsd = Math.max(0, grossSalesUsd - saleRetUsd);
+
+        purchSyp = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'SYP').reduce((a, b) => a + Number(b.net_total || 0), 0);
+        purchUsd = invs.filter(i => i.invoice_type === 'purchase' && i.currency === 'USD').reduce((a, b) => a + Number(b.net_total || 0), 0);
+
+        const invIdsSet = new Set(invs.map(i => i.id));
+        if (state.invoiceItems && state.invoiceItems.length) {
+          for (const line of state.invoiceItems) {
+            if (!invIdsSet.has(line.invoice_id)) continue;
+            const parentInv = invs.find(x => x.id === line.invoice_id);
+            const item = state.items.find(it => it.id === line.item_id);
+            const unitCost = Number(line.cost_usd || line.unit_cost_usd || item?.avg_cost_usd || 0);
+            const qty = Number(line.qty || 0);
+            if (parentInv?.invoice_type === 'sale') cogsUsd += qty * unitCost;
+            else if (parentInv?.invoice_type === 'sale_return') cogsUsd -= qty * unitCost;
+          }
+        }
+        cogsUsd = Math.max(0, cogsUsd);
+
+        // STRICT Group 3 expenses and Group 4 revenues (excludes Group 2 drawings & Group 5 liabilities!)
+        const vchs = state.vouchers.filter(v => v.status === 'posted' && inPeriod(v.created_at) && inBranch(v.branch_id));
+        const expVchs = vchs.filter(v => v.account_id && expAccIds.has(Number(v.account_id)));
+        const revVchs = vchs.filter(v => v.account_id && revAccIds.has(Number(v.account_id)));
+
+        let expSypRaw = 0, expUsdRaw = 0, revSypRaw = 0, revUsdRaw = 0;
+        expVchs.forEach(v => {
+          const sign = (v.voucher_type === 'revenue' || v.voucher_type === 'receipt') ? -1 : 1;
+          const amt = sign * Number(v.amount || 0);
+          if (v.currency === 'SYP') expSypRaw += amt;
+          else expUsdRaw += amt;
+          const accName = state.accounts.find(a => Number(a.id) === Number(v.account_id))?.name || 'مصروف تشغيلي';
+          const amtSyp = v.currency === 'SYP' ? amt : roundSyp(amt * rate);
+          expRowsNormalized.push({
+            date: (v.created_at || '').slice(0, 10),
+            branch: getBranchName(v.branch_id),
+            account: accName,
+            notes: (v.notes || '-') + (v.currency === 'USD' ? ` ($${fmt(amt, 2)})` : ''),
+            amtSyp
+          });
+        });
+        revVchs.forEach(v => {
+          const sign = (v.voucher_type === 'expense' || v.voucher_type === 'payment') ? -1 : 1;
+          const amt = sign * Number(v.amount || 0);
+          if (v.currency === 'SYP') revSypRaw += amt;
+          else revUsdRaw += amt;
+        });
+
+        // Include posted adjusting entries in period
+        (state.adjustingEntries || []).filter(ae => ae.status === 'posted' && inPeriod(ae.entry_date) && (!ae.branch_id || inBranch(ae.branch_id))).forEach(ae => {
+          const amt = Number(ae.amount || 0);
+          if (expAccIds.has(Number(ae.debit_account_id))) {
+            if (ae.currency === 'SYP') expSypRaw += amt; else expUsdRaw += amt;
+            const accName = state.accounts.find(a => Number(a.id) === Number(ae.debit_account_id))?.name || 'مصروف مستحق';
+            expRowsNormalized.push({
+              date: ae.entry_date,
+              branch: ae.branch_id ? getBranchName(ae.branch_id) : 'عام',
+              account: accName,
+              notes: (ae.notes || ae.doc_no || 'قيد تسوية') + ' [قيد تسوية]',
+              amtSyp: ae.currency === 'SYP' ? amt : roundSyp(amt * rate)
+            });
+          }
+          if (expAccIds.has(Number(ae.credit_account_id))) {
+            if (ae.currency === 'SYP') expSypRaw -= amt; else expUsdRaw -= amt;
+          }
+          if (revAccIds.has(Number(ae.credit_account_id))) {
+            if (ae.currency === 'SYP') revSypRaw += amt; else revUsdRaw += amt;
+          }
+          if (revAccIds.has(Number(ae.debit_account_id))) {
+            if (ae.currency === 'SYP') revSypRaw -= amt; else revUsdRaw -= amt;
+          }
+        });
+
+        combinedExpSyp = roundSyp(expSypRaw + (expUsdRaw * rate));
+        combinedRevSyp = roundSyp(revSypRaw + (revUsdRaw * rate));
+      }
 
       const combinedNetSalesSyp = roundSyp(netSalesSyp + (netSalesUsd * rate));
-
-      const invIdsSet = new Set(invs.map(i => i.id));
-      let cogsUsd = 0;
-      if (state.invoiceItems && state.invoiceItems.length) {
-        for (const line of state.invoiceItems) {
-          if (!invIdsSet.has(line.invoice_id)) continue;
-          const parentInv = invs.find(x => x.id === line.invoice_id);
-          const item = state.items.find(it => it.id === line.item_id);
-          const unitCost = Number(line.cost_usd || line.unit_cost_usd || item?.avg_cost_usd || 0);
-          const qty = Number(line.qty || 0);
-          if (parentInv?.invoice_type === 'sale') cogsUsd += qty * unitCost;
-          else if (parentInv?.invoice_type === 'sale_return') cogsUsd -= qty * unitCost;
-        }
-      }
-      cogsUsd = Math.max(0, cogsUsd);
       const cogsSyp = roundSyp(cogsUsd * rate);
-
-      const vchs = state.vouchers.filter(v => v.status === 'posted' && inPeriod(v.created_at) && inBranch(v.branch_id));
-      const expAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 3).map(a => a.id));
-      const revAccounts = new Set(state.accounts.filter(a => Number(a.group_no) === 4).map(a => a.id));
-
-      const expVchs = vchs.filter(v => (v.voucher_type === 'expense' || v.voucher_type === 'payment') && (!v.party_id || (v.account_id && expAccounts.has(v.account_id))));
-      const revVchs = vchs.filter(v => (v.voucher_type === 'revenue' || v.voucher_type === 'receipt') && v.account_id && revAccounts.has(v.account_id));
-
-      const expSypRaw = expVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const expUsdRaw = expVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const combinedExpSyp = roundSyp(expSypRaw + (expUsdRaw * rate));
-
-      const revSypRaw = revVchs.filter(v => v.currency === 'SYP').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const revUsdRaw = revVchs.filter(v => v.currency === 'USD').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const combinedRevSyp = roundSyp(revSypRaw + (revUsdRaw * rate));
-
       const grossProfitSyp = combinedNetSalesSyp - cogsSyp;
       const netProfitSyp = (combinedNetSalesSyp + combinedRevSyp) - (cogsSyp + combinedExpSyp);
-      const netProfitUsdEquiv = netProfitSyp / rate;
+      if (!useServer) cumNetProfitSyp = netProfitSyp;
+      const cumNetProfitUsdEquiv = cumNetProfitSyp / rate;
 
       document.getElementById('rep-sales-syp').textContent = `${fmt(netSalesSyp, 0)} ل.س`;
       document.getElementById('rep-sales-usd').textContent = `$${fmt(netSalesUsd, 2)}`;
@@ -6526,17 +6759,15 @@
       const grossMarginPct = calcSalesPct(grossProfitSyp);
       const netMarginPct = calcSalesPct(netProfitSyp);
 
-      // Group operating expenses by account for expandable drill-down
       const expGroupMap = new Map();
-      for (const v of expVchs) {
-        const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
-        const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
-        const cur = expGroupMap.get(accName) || { account: accName, count: 0, amtSyp: 0 };
+      for (const r of expRowsNormalized) {
+        const cur = expGroupMap.get(r.account) || { account: r.account, count: 0, amtSyp: 0 };
         cur.count += 1;
-        cur.amtSyp += amtSyp;
-        expGroupMap.set(accName, cur);
+        cur.amtSyp += Number(r.amtSyp || 0);
+        expGroupMap.set(r.account, cur);
       }
       const expBreakdown = [...expGroupMap.values()]
+        .filter(g => Math.abs(g.amtSyp) >= 1)
         .map(g => ({
           ...g,
           sharePct: combinedExpSyp > 0 ? Number(((g.amtSyp / combinedExpSyp) * 100).toFixed(1)) : 0
@@ -6552,7 +6783,6 @@
         { key: 'net', sign: '=', signType: 'eq', label: netProfitSyp >= 0 ? 'صافي الربح الإجمالي' : 'صافي الخسارة الإجمالية', value: netProfitSyp, pctOfSales: netMarginPct, style: 'final' }
       ];
 
-      // Update 3-KPI Strip
       const kpiSalesEl = document.getElementById('inc-kpi-sales');
       const kpiGrossEl = document.getElementById('inc-kpi-gross');
       const kpiGrossPctEl = document.getElementById('inc-kpi-gross-pct');
@@ -6655,191 +6885,276 @@
         }).join('');
       }
 
-      // 2. Simplified Balance Sheet (Selectable Currency: SYP or USD — Grouped Sections + Asset Allocation)
+      // 2. Simplified Balance Sheet (Ordered Strictly by Account Numbers: [11]..[14] Assets & [21]..[22] Equity/Liabilities)
       const bsCurr = document.getElementById('bs-currency')?.value || 'SYP';
-      const cbs = selectedBr === 'all' ? state.cashboxes : state.cashboxes.filter(c => Number(c.branch_id) === Number(selectedBr));
-      const cashUsdRaw = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
-      const cashSypRaw = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
-
-      const stockValUsd = state.items.reduce((sum, it) => {
-        const qty = selectedBr === 'all'
-          ? state.branches.reduce((qSum, b) => qSum + getStockQty(b.id, it.id), 0)
-          : getStockQty(Number(selectedBr), it.id);
-        return sum + (qty * Number(it.avg_cost_usd || 0));
-      }, 0);
-
-      const scopedParties = selectedBr === 'all'
-        ? state.parties
-        : state.parties.filter(p => !p.branch_id || Number(p.branch_id) === Number(selectedBr));
-      let openingReceivablesSyp = 0;
-      let openingPayablesSyp = 0;
-      for (const p of scopedParties) {
-        const ob = Number(p.opening_balance || 0);
-        if (ob <= 0) continue;
-        const obSyp = p.currency === 'USD' ? (ob * rate) : ob;
-        if (p.opening_balance_type === 'credit') openingPayablesSyp += obSyp;
-        else openingReceivablesSyp += obSyp;
-      }
-
-      // Fixed Assets (Group 1: asset_buy minus asset_sell, cumulative up to dateTo)
-      const fixedAccMap = new Map(state.accounts.filter(a => Number(a.group_no) === 1).map(a => [Number(a.id), a]));
-      const seenFixedVchIds = new Set();
-      const allFixedVchs = [];
-      for (const v of [...(state.fixedAssetVouchers || []), ...(state.vouchers || [])]) {
-        if (!v || v.status !== 'posted' || seenFixedVchIds.has(v.id)) continue;
-        const isFixedVch = v.voucher_type === 'asset_buy'
-          || v.voucher_type === 'asset_sell'
-          || (v.account_id && fixedAccMap.has(Number(v.account_id)));
-        if (!isFixedVch) continue;
-        seenFixedVchIds.add(v.id);
-        if (!inBranch(v.branch_id)) continue;
-        const vDate = (v.created_at || v.posted_at || '').slice(0, 10);
-        if (dateTo && vDate && vDate > dateTo) continue;
-        allFixedVchs.push(v);
-      }
-
-      const fixedByAcc = new Map();
-      for (const v of allFixedVchs) {
-        const accId = Number(v.account_id || 0);
-        const accObj = fixedAccMap.get(accId);
-        const label = accObj ? `[${accObj.code}] ${accObj.name}` : 'أصول ثابتة أخرى';
-        const sortCode = accObj ? String(accObj.code || '') : '9999';
-        const rawAmt = Number(v.amount || 0);
-        const evalAmt = bsCurr === 'SYP'
-          ? (v.currency === 'USD' ? roundSyp(rawAmt * rate) : rawAmt)
-          : (v.currency === 'SYP' ? (rawAmt / rate) : rawAmt);
-        const isDisposal = v.voucher_type === 'asset_sell' || v.voucher_type === 'receipt' || v.voucher_type === 'revenue';
-        const signedAmt = isDisposal ? -evalAmt : evalAmt;
-        const cur = fixedByAcc.get(label) || { label, sortCode, value: 0 };
-        cur.value += signedAmt;
-        fixedByAcc.set(label, cur);
-      }
-      const fixedAssetEntries = [...fixedByAcc.values()]
-        .filter(x => Math.abs(x.value) >= (bsCurr === 'SYP' ? 1 : 0.01))
-        .sort((a, b) => a.sortCode.localeCompare(b.sortCode, 'en'));
-      const fixedTotal = fixedAssetEntries.reduce((s, r) => s + r.value, 0);
-
-      const assetsColHdr = document.getElementById('bs-assets-col-hdr');
-      const liabColHdr = document.getElementById('bs-liab-col-hdr');
-      const assetsBody = document.getElementById('bs-assets-body');
-      const liabBody = document.getElementById('bs-liab-body');
-
       const bsUnit = bsCurr === 'SYP' ? 'ل.س' : '$';
       const bsDec = bsCurr === 'SYP' ? 0 : 2;
       const fmtBs = (v) => bsCurr === 'SYP'
         ? `${v < 0 ? '-' : ''}${fmt(Math.abs(v), 0)} ل.س`
         : `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 2)}`;
+      const evalPair = (sypVal, usdVal) => bsCurr === 'SYP'
+        ? roundSyp(Number(sypVal || 0) + (Number(usdVal || 0) * rate))
+        : (Number(usdVal || 0) + (Number(sypVal || 0) / rate));
+      const minThreshold = bsCurr === 'SYP' ? 1 : 0.01;
 
-      let cashPart1 = 0, cashPart2 = 0, cashTotal = 0, stockVal = 0, recVal = 0, payVal = 0, capitalVal = 0, profitVal = 0;
-      let cashPart1Lbl = '', cashPart2Lbl = '', stockLbl = '';
+      let cashSypRaw = 0, cashUsdRaw = 0, cashTransitSypRaw = 0, cashTransitUsdRaw = 0;
+      let stockValUsd = 0, stockTransitUsd = 0;
+      let recSypRaw = 0, recUsdRaw = 0, recCount = 0;
+      let paySypRaw = 0, payUsdRaw = 0, payCount = 0;
+      let groupAccountsRaw = [];
 
-      if (bsCurr === 'SYP') {
-        if (assetsColHdr) assetsColHdr.textContent = 'القيمة (ل.س)';
-        if (liabColHdr) liabColHdr.textContent = 'القيمة (ل.س)';
-
-        cashPart1 = roundSyp(cashSypRaw);
-        cashPart2 = roundSyp(cashUsdRaw * rate);
-        cashTotal = cashPart1 + cashPart2;
-        stockVal = roundSyp(stockValUsd * rate);
-        recVal = roundSyp(openingReceivablesSyp);
-        payVal = roundSyp(openingPayablesSyp);
-        profitVal = netProfitSyp;
-        cashPart1Lbl = 'صناديق الليرة السورية';
-        cashPart2Lbl = 'صناديق الدولار (مقوّمة بالليرة)';
-        stockLbl = 'تقييم المخزون (مقوّماً بالليرة)';
+      if (useServer) {
+        const b = serverFinancialPos.balance_sheet;
+        cashSypRaw = Number(b.cash_syp || 0);
+        cashUsdRaw = Number(b.cash_usd || 0);
+        cashTransitSypRaw = Number(b.cash_transit_syp || 0);
+        cashTransitUsdRaw = Number(b.cash_transit_usd || 0);
+        stockValUsd = Number(b.stock_usd || 0);
+        stockTransitUsd = Number(b.stock_transit_usd || 0);
+        recSypRaw = Number(b.rec_syp || 0);
+        recUsdRaw = Number(b.rec_usd || 0);
+        recCount = Number(b.rec_count || 0);
+        paySypRaw = Number(b.pay_syp || 0);
+        payUsdRaw = Number(b.pay_usd || 0);
+        payCount = Number(b.pay_count || 0);
+        groupAccountsRaw = Array.isArray(b.group_accounts) ? b.group_accounts : [];
       } else {
-        if (assetsColHdr) assetsColHdr.textContent = 'القيمة ($ USD)';
-        if (liabColHdr) liabColHdr.textContent = 'القيمة ($ USD)';
+        const cbs = selectedBr === 'all' ? state.cashboxes : state.cashboxes.filter(c => Number(c.branch_id) === Number(selectedBr));
+        cashUsdRaw = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
+        cashSypRaw = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
 
-        cashPart1 = cashUsdRaw;
-        cashPart2 = cashSypRaw / rate;
-        cashTotal = cashPart1 + cashPart2;
-        stockVal = stockValUsd;
-        recVal = openingReceivablesSyp / rate;
-        payVal = openingPayablesSyp / rate;
-        profitVal = netProfitUsdEquiv;
-        cashPart1Lbl = 'صناديق الدولار ($ USD)';
-        cashPart2Lbl = 'صناديق الليرة (مقوّمة بالدولار)';
-        stockLbl = 'تقييم المخزون بالمتوسط المرجّح';
+        const inTransitTrfs = (state.transfers || []).filter(t => (t.status === 'pending' || t.status === 'in_transit') && inBranch(t.from_branch_id));
+        cashTransitSypRaw = inTransitTrfs.filter(t => t.transfer_type === 'cash' && t.currency === 'SYP').reduce((s, t) => s + Number(t.amount || 0), 0);
+        cashTransitUsdRaw = inTransitTrfs.filter(t => t.transfer_type === 'cash' && t.currency === 'USD').reduce((s, t) => s + Number(t.amount || 0), 0);
+
+        stockValUsd = state.items.reduce((sum, it) => {
+          const qty = selectedBr === 'all'
+            ? state.branches.reduce((qSum, b) => qSum + getStockQty(b.id, it.id), 0)
+            : getStockQty(Number(selectedBr), it.id);
+          return sum + (qty * Number(it.avg_cost_usd || 0));
+        }, 0);
+
+        inTransitTrfs.filter(t => t.transfer_type === 'stock').forEach(t => {
+          (t.transfer_items || []).forEach(ti => {
+            const it = state.items.find(x => x.id === ti.item_id);
+            stockTransitUsd += Number(ti.qty || 0) * Number(it?.avg_cost_usd || 0);
+          });
+        });
+
+        // Fallback actual party balances from loaded data
+        const scopedParties = selectedBr === 'all'
+          ? state.parties
+          : state.parties.filter(p => !p.branch_id || Number(p.branch_id) === Number(selectedBr));
+        for (const p of scopedParties) {
+          const pCurr = p.currency || 'SYP';
+          let bal = Number(p.opening_balance || 0) * (p.opening_balance_type === 'credit' ? -1 : 1);
+          const toPCurr = (amt, c, r) => (!c || c === pCurr) ? Number(amt || 0) : (pCurr === 'SYP' ? Number(amt || 0) * (r || rate) : Number(amt || 0) / (r || rate));
+          state.invoices.filter(i => i.party_id === p.id && inBranch(i.branch_id) && (!dateTo || (i.created_at || '').slice(0, 10) <= dateTo)).forEach(i => {
+            const ir = Math.max(1, Number(i.paid_usd_rate || i.exchange_rate || rate));
+            const net = toPCurr(i.net_total, i.currency, ir);
+            const paidRaw = i.currency === 'SYP'
+              ? Math.max(0, Number(i.paid_syp || 0) + Number(i.paid_usd || 0) * ir - Number(i.change_syp || 0))
+              : Math.max(0, Number(i.paid_usd || 0));
+            const paid = toPCurr(paidRaw, i.currency, ir);
+            if (i.invoice_type === 'sale') bal += (net - paid);
+            else if (i.invoice_type === 'sale_return') bal -= (net - paid);
+            else if (i.invoice_type === 'purchase') bal -= (net - paid);
+            else if (i.invoice_type === 'purchase_return') bal += (net - paid);
+          });
+          state.vouchers.filter(v => v.party_id === p.id && v.status === 'posted' && inBranch(v.branch_id) && (!dateTo || (v.created_at || '').slice(0, 10) <= dateTo)).forEach(v => {
+            const amt = toPCurr(v.amount, v.currency, Number(v.exchange_rate || rate));
+            if (v.voucher_type === 'receipt' || v.voucher_type === 'receipt_customer') bal -= amt;
+            else if (v.voucher_type === 'payment' || v.voucher_type === 'payment_supplier') bal += amt;
+          });
+          if (bal > 0.01) {
+            recCount++;
+            if (pCurr === 'SYP') recSypRaw += bal; else recUsdRaw += bal;
+          } else if (bal < -0.01) {
+            payCount++;
+            if (pCurr === 'SYP') paySypRaw += Math.abs(bal); else payUsdRaw += Math.abs(bal);
+          }
+        }
+
+        // Fallback Group 1, 2, 5 balances from loaded vouchers + fixedAssetVouchers + adjustingEntries
+        const accMap = new Map(state.accounts.filter(a => [1, 2, 5].includes(Number(a.group_no))).map(a => [Number(a.id), { account_id: a.id, code: a.code, name: a.name, group_no: Number(a.group_no), net_syp: 0, net_usd: 0 }]));
+        const seenV = new Set();
+        for (const v of [...(state.fixedAssetVouchers || []), ...(state.vouchers || [])]) {
+          if (!v || v.status !== 'posted' || seenV.has(v.id)) continue;
+          seenV.add(v.id);
+          const rec = accMap.get(Number(v.account_id));
+          if (!rec || !inBranch(v.branch_id)) continue;
+          const vd = (v.created_at || v.posted_at || '').slice(0, 10);
+          if (dateTo && vd && vd > dateTo) continue;
+          const sign = ['asset_buy', 'expense', 'payment'].includes(v.voucher_type) ? 1 : (['asset_sell', 'revenue', 'receipt'].includes(v.voucher_type) ? -1 : 0);
+          if (v.currency === 'SYP') rec.net_syp += sign * Number(v.amount || 0);
+          else rec.net_usd += sign * Number(v.amount || 0);
+        }
+        (state.adjustingEntries || []).filter(ae => ae.status === 'posted' && (!ae.branch_id || inBranch(ae.branch_id)) && (!dateTo || ae.entry_date <= dateTo)).forEach(ae => {
+          const dr = accMap.get(Number(ae.debit_account_id));
+          const cr = accMap.get(Number(ae.credit_account_id));
+          if (dr) { if (ae.currency === 'SYP') dr.net_syp += Number(ae.amount || 0); else dr.net_usd += Number(ae.amount || 0); }
+          if (cr) { if (ae.currency === 'SYP') cr.net_syp -= Number(ae.amount || 0); else cr.net_usd -= Number(ae.amount || 0); }
+        });
+        groupAccountsRaw = [...accMap.values()].filter(x => Math.abs(x.net_syp) >= 0.01 || Math.abs(x.net_usd) >= 0.0001);
       }
 
-      const bsTotalVal = cashTotal + stockVal + fixedTotal + recVal;
-      capitalVal = bsTotalVal - payVal - profitVal;
-      const equityTotal = capitalVal + profitVal;
+      const sortByCode = (a, b) => String(a.code || '').localeCompare(String(b.code || ''), 'en', { numeric: true });
+
+      // Group 1 (Fixed Assets: positive = debit = asset)
+      const fixedAssetEntries = groupAccountsRaw
+        .filter(a => Number(a.group_no) === 1)
+        .sort(sortByCode)
+        .map(a => ({ code: a.code, label: `[${a.code}] ${a.name}`, value: evalPair(a.net_syp, a.net_usd) }))
+        .filter(x => Math.abs(x.value) >= minThreshold);
+      const fixedTotal = fixedAssetEntries.reduce((s, r) => s + r.value, 0);
+
+      // Group 2 (Capital & Drawings: negative net = credit = positive equity, positive net = debit = drawings/negative equity)
+      const equityAccountEntries = groupAccountsRaw
+        .filter(a => Number(a.group_no) === 2)
+        .sort(sortByCode)
+        .map(a => ({ code: a.code, label: `[${a.code}] ${a.name}`, value: -evalPair(a.net_syp, a.net_usd) }))
+        .filter(x => Math.abs(x.value) >= minThreshold);
+      const equityAccountsTotal = equityAccountEntries.reduce((s, r) => s + r.value, 0);
+
+      // Group 5 (Liabilities & Accrued Expenses: negative net = credit = liability)
+      const liabilityAccountEntries = groupAccountsRaw
+        .filter(a => Number(a.group_no) === 5)
+        .sort(sortByCode)
+        .map(a => ({ code: a.code, label: `[${a.code}] ${a.name}`, value: -evalPair(a.net_syp, a.net_usd) }))
+        .filter(x => Math.abs(x.value) >= minThreshold);
+      const liabAccountsTotal = liabilityAccountEntries.reduce((s, r) => s + r.value, 0);
+
+      const assetsColHdr = document.getElementById('bs-assets-col-hdr');
+      const liabColHdr = document.getElementById('bs-liab-col-hdr');
+      const assetsBody = document.getElementById('bs-assets-body');
+      const liabBody = document.getElementById('bs-liab-body');
+      if (assetsColHdr) assetsColHdr.textContent = bsCurr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($ USD)';
+      if (liabColHdr) liabColHdr.textContent = bsCurr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($ USD)';
+
+      const cashPart1 = bsCurr === 'SYP' ? roundSyp(cashSypRaw) : cashUsdRaw;
+      const cashPart2 = bsCurr === 'SYP' ? roundSyp(cashUsdRaw * rate) : (cashSypRaw / rate);
+      const cashTransitVal = evalPair(cashTransitSypRaw, cashTransitUsdRaw);
+      const cashTotal = cashPart1 + cashPart2 + cashTransitVal;
+
+      const stockVal = bsCurr === 'SYP' ? roundSyp(stockValUsd * rate) : stockValUsd;
+      const stockTransitVal = bsCurr === 'SYP' ? roundSyp(stockTransitUsd * rate) : stockTransitUsd;
+      const stockTotal = stockVal + stockTransitVal;
+
+      const recVal = evalPair(recSypRaw, recUsdRaw);
+      const payVal = evalPair(paySypRaw, payUsdRaw);
+      const profitVal = bsCurr === 'SYP' ? cumNetProfitSyp : cumNetProfitUsdEquiv;
+
+      const bsTotalVal = fixedTotal + stockTotal + recVal + cashTotal;
+      const totalLiabilities = payVal + liabAccountsTotal;
+      const fxAndOpeningResid = bsTotalVal - totalLiabilities - equityAccountsTotal - profitVal;
+      const totalEquity = equityAccountsTotal + profitVal + fxAndOpeningResid;
 
       const calcBsPct = (v) => (bsTotalVal > 0 ? Number(((v / bsTotalVal) * 100).toFixed(1)) : 0);
       const clampPosPct = (v) => (bsTotalVal > 0 ? Math.max(0, Math.min(100, Number(((Math.max(0, v) / bsTotalVal) * 100).toFixed(1)))) : 0);
 
       const bsAlloc = {
         cashVal: cashTotal, cashPct: clampPosPct(cashTotal),
-        stockVal, stockPct: clampPosPct(stockVal),
+        stockVal: stockTotal, stockPct: clampPosPct(stockTotal),
         fixedVal: fixedTotal, fixedPct: clampPosPct(fixedTotal),
         recVal, recPct: clampPosPct(recVal)
       };
 
-      const bsAssetsSections = [
-        {
-          title: '💵 النقدية والصناديق (السيولة)',
-          total: cashTotal,
-          pct: calcBsPct(cashTotal),
-          rows: [
-            { label: cashPart1Lbl, value: cashPart1, pct: calcBsPct(cashPart1) },
-            { label: cashPart2Lbl, value: cashPart2, pct: calcBsPct(cashPart2) }
-          ]
-        },
-        {
-          title: '📦 المخزون السلعي',
-          total: stockVal,
-          pct: calcBsPct(stockVal),
-          rows: [
-            { label: stockLbl, value: stockVal, pct: calcBsPct(stockVal) }
-          ]
-        }
-      ];
+      // Assets Side (1) — Strictly Ordered: [11] Fixed Assets -> [12] Inventory -> [13] Receivables -> [14] Cash
+      const bsAssetsSections = [];
       if (fixedAssetEntries.length > 0) {
         bsAssetsSections.push({
-          title: '🏢 الأصول الثابتة',
+          title: '🏢 [11] الأصول الثابتة',
           total: fixedTotal,
           pct: calcBsPct(fixedTotal),
           rows: fixedAssetEntries.map(r => ({ label: r.label, value: r.value, pct: calcBsPct(r.value) }))
         });
       }
-      if (recVal > 0) {
+
+      const stockRows = [{
+        label: bsCurr === 'SYP' ? '[121] المخزون بالمستودعات (مقوّماً بالليرة)' : '[121] المخزون بالمستودعات (بالمتوسط المرجّح)',
+        value: stockVal,
+        pct: calcBsPct(stockVal)
+      }];
+      if (Math.abs(stockTransitVal) >= minThreshold) {
+        stockRows.push({ label: '[122] بضاعة بالطريق (تحويلات معلّقة)', value: stockTransitVal, pct: calcBsPct(stockTransitVal) });
+      }
+      bsAssetsSections.push({
+        title: '📦 [12] المخزون السلعي',
+        total: stockTotal,
+        pct: calcBsPct(stockTotal),
+        rows: stockRows
+      });
+
+      if (recVal >= minThreshold) {
         bsAssetsSections.push({
-          title: '📋 الذمم المدينة',
+          title: '📋 [13] الذمم المدينة (الزبائن)',
           total: recVal,
           pct: calcBsPct(recVal),
-          rows: [
-            { label: 'ذمم افتتاحية مدينة (لنا)', value: recVal, pct: calcBsPct(recVal) }
-          ]
+          rows: [{ label: `[131] صافي الذمم المدينة الفعلية (${recCount} حساب)`, value: recVal, pct: calcBsPct(recVal) }]
         });
+      }
+
+      const cashRows = bsCurr === 'SYP'
+        ? [
+            { label: '[141] صناديق الليرة السورية', value: cashPart1, pct: calcBsPct(cashPart1) },
+            { label: '[142] صناديق الدولار (مقوّمة بالليرة)', value: cashPart2, pct: calcBsPct(cashPart2) }
+          ]
+        : [
+            { label: '[141] صناديق الدولار ($ USD)', value: cashPart1, pct: calcBsPct(cashPart1) },
+            { label: '[142] صناديق الليرة (مقوّمة بالدولار)', value: cashPart2, pct: calcBsPct(cashPart2) }
+          ];
+      if (Math.abs(cashTransitVal) >= minThreshold) {
+        cashRows.push({ label: '[143] نقدية بالطريق (تحويلات معلّقة)', value: cashTransitVal, pct: calcBsPct(cashTransitVal) });
+      }
+      bsAssetsSections.push({
+        title: '💵 [14] النقدية والصناديق (السيولة)',
+        total: cashTotal,
+        pct: calcBsPct(cashTotal),
+        rows: cashRows
+      });
+
+      // Liabilities & Equity Side (2) — Strictly Ordered: [21] Equity -> [22] Liabilities
+      const equityRows = [
+        ...equityAccountEntries.map(r => ({ label: r.label, value: r.value, pct: calcBsPct(r.value), isProfit: r.value < 0 })),
+        { label: '[219] صافي الأرباح / الخسائر التراكمي', value: profitVal, pct: calcBsPct(profitVal), isProfit: true }
+      ];
+      if (Math.abs(fxAndOpeningResid) >= minThreshold) {
+        equityRows.push({
+          label: '[210] رصيد أول المدة وفروقات تقييم العملة',
+          value: fxAndOpeningResid,
+          pct: calcBsPct(fxAndOpeningResid)
+        });
+      }
+
+      const liabRows = [];
+      if (payVal >= minThreshold) {
+        liabRows.push({ label: `[221] ذمم الموردين الدائنة الفعلية (${payCount} حساب)`, value: payVal, pct: calcBsPct(payVal) });
+      }
+      liabilityAccountEntries.forEach(r => {
+        liabRows.push({ label: r.label, value: r.value, pct: calcBsPct(r.value) });
+      });
+      if (!liabRows.length) {
+        liabRows.push({ label: 'لا توجد التزامات مسجلة', value: 0, pct: 0, muted: true });
       }
 
       const bsLiabSections = [
         {
-          title: '📑 المطاليب (الالتزامات)',
-          total: payVal,
-          pct: calcBsPct(payVal),
-          rows: payVal > 0
-            ? [{ label: 'ذمم افتتاحية دائنة (علينا)', value: payVal, pct: calcBsPct(payVal) }]
-            : [{ label: 'لا توجد التزامات مسجلة', value: 0, pct: 0, muted: true }]
+          title: '🏛️ [21] حقوق الملكية',
+          total: totalEquity,
+          pct: calcBsPct(totalEquity),
+          rows: equityRows
         },
         {
-          title: '🏛️ حقوق الملكية',
-          total: equityTotal,
-          pct: calcBsPct(equityTotal),
-          rows: [
-            { label: 'رأس المال والأرصدة الافتتاحية', value: capitalVal, pct: calcBsPct(capitalVal) },
-            { label: 'صافي أرباح / خسائر الفترة', value: profitVal, pct: calcBsPct(profitVal), isProfit: true }
-          ]
+          title: '📑 [22] المطاليب والالتزامات',
+          total: totalLiabilities,
+          pct: calcBsPct(totalLiabilities),
+          rows: liabRows
         }
       ];
 
-      // Flat rows for Excel & compatibility
       const bsAssetsRows = bsAssetsSections.flatMap(sec => sec.rows.map(r => ({ group: sec.title, label: r.label, value: r.value, pct: r.pct })));
       const bsLiabRows = bsLiabSections.flatMap(sec => sec.rows.filter(r => !r.muted).map(r => ({ group: sec.title, label: r.label, value: r.value, pct: r.pct })));
 
-      // Update Visual Asset Allocation Bar
       const allocTotEl = document.getElementById('bs-alloc-total');
       const barCash = document.getElementById('bs-bar-cash');
       const barStock = document.getElementById('bs-bar-stock');
@@ -6898,26 +7213,11 @@
       if (liabBody) liabBody.innerHTML = renderBsSectionsHtml(bsLiabSections, 'إجمالي المطاليب وحقوق الملكية');
 
       // 3. Expenses Statement Table (Always in SYP)
-      const expenseRows = expVchs.map(v => {
-        const accName = v.account_id ? (state.accounts.find(a => a.id === v.account_id)?.name || 'مصروف تشغيلي') : 'مصروف تشغيلي';
-        const amtSyp = v.currency === 'SYP' ? Number(v.amount || 0) : roundSyp(Number(v.amount || 0) * rate);
-        const origHint = v.currency === 'USD' ? ` ($${fmt(v.amount, 2)})` : '';
-        return {
-          date: (v.created_at || '').slice(0, 10),
-          branch: getBranchName(v.branch_id),
-          account: accName,
-          notes: (v.notes || '-') + origHint,
-          amtSyp
-        };
-      });
-
       const expBody = document.getElementById('expenses-stmt-body');
       const expTotalEl = document.getElementById('exp-stmt-total');
-      if (expTotalEl) {
-        expTotalEl.textContent = `الإجمالي: ${fmt(combinedExpSyp, 0)} ل.س`;
-      }
+      if (expTotalEl) expTotalEl.textContent = `الإجمالي: ${fmt(combinedExpSyp, 0)} ل.س`;
       if (expBody) {
-        expBody.innerHTML = expenseRows.map(r => `
+        expBody.innerHTML = expRowsNormalized.map(r => `
           <tr>
             <td class="text-xs">${r.date}</td>
             <td>${r.branch}</td>
@@ -6935,8 +7235,156 @@
         grossMarginPct, netMarginPct, expBreakdown,
         incomeRows,
         bsCurr, bsUnit, bsDec, bsAssetsRows, bsLiabRows, bsAssetsSections, bsLiabSections, bsAlloc, bsTotalVal, bsTotalFormatted: fmtBs(bsTotalVal),
-        expenseRows
+        expenseRows: expRowsNormalized
       };
+    }
+
+    // =========================================================================
+    // NON-CASH ADJUSTING & CLOSING ENTRIES (قيود التسوية والإقفال — للمحاسب فقط)
+    // =========================================================================
+    function onAdjustingTypeChange() {
+      const eType = document.getElementById('adj-ent-type')?.value || 'accrued_expense';
+      const drSel = document.getElementById('adj-ent-debit');
+      const crSel = document.getElementById('adj-ent-credit');
+      const drLbl = document.getElementById('adj-ent-debit-lbl');
+      const crLbl = document.getElementById('adj-ent-credit-lbl');
+      if (!drSel || !crSel) return;
+
+      const activeAccs = state.accounts.filter(a => a.is_active).sort((a, b) => Number(a.group_no) - Number(b.group_no) || String(a.code || '').localeCompare(String(b.code || ''), 'en', { numeric: true }));
+      const fmtOpts = (list, emptyMsg) => list.length
+        ? list.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('')
+        : `<option value="">${emptyMsg}</option>`;
+
+      if (eType === 'accrued_expense') {
+        drLbl.textContent = 'من حـ / حساب المصروف (مجموعة 3)';
+        crLbl.textContent = 'إلى حـ / المصروف المستحق الدفع (مجموعة 5)';
+        drSel.innerHTML = fmtOpts(activeAccs.filter(a => Number(a.group_no) === 3), 'أضف حساب مصروف في المجموعة 3 أولاً');
+        crSel.innerHTML = fmtOpts(activeAccs.filter(a => Number(a.group_no) === 5), 'أضف حساب مستحق في المجموعة 5 أولاً');
+      } else if (eType === 'accrued_revenue') {
+        drLbl.textContent = 'من حـ / أصل أو تخفيض التزام (مجموعة 1 أو 5)';
+        crLbl.textContent = 'إلى حـ / حساب الإيراد (مجموعة 4)';
+        drSel.innerHTML = fmtOpts(activeAccs.filter(a => [1, 5].includes(Number(a.group_no))), 'لا توجد حسابات في المجموعة 1 أو 5');
+        crSel.innerHTML = fmtOpts(activeAccs.filter(a => Number(a.group_no) === 4), 'أضف حساب إيراد في المجموعة 4 أولاً');
+      } else if (eType === 'depreciation') {
+        drLbl.textContent = 'من حـ / مصروف الاهتلاك (مجموعة 3)';
+        crLbl.textContent = 'إلى حـ / الأصل الثابت المُهتلك (مجموعة 1)';
+        drSel.innerHTML = fmtOpts(activeAccs.filter(a => Number(a.group_no) === 3), 'أضف حساب مصروف اهتلاك في المجموعة 3 أولاً');
+        crSel.innerHTML = fmtOpts(activeAccs.filter(a => Number(a.group_no) === 1), 'لا توجد أصول ثابتة في المجموعة 1');
+      } else {
+        drLbl.textContent = 'من حـ / الحساب المدين (إقفال / تخفيض)';
+        crLbl.textContent = 'إلى حـ / الحساب الدائن (إقفال / زيادة)';
+        drSel.innerHTML = fmtOpts(activeAccs, 'لا توجد حسابات');
+        crSel.innerHTML = fmtOpts(activeAccs, 'لا توجد حسابات');
+        if (activeAccs.length > 1) crSel.value = String(activeAccs[1].id);
+      }
+      updateAdjustingPreview();
+    }
+
+    function updateAdjustingPreview() {
+      const box = document.getElementById('adj-ent-preview');
+      if (!box) return;
+      const drSel = document.getElementById('adj-ent-debit');
+      const crSel = document.getElementById('adj-ent-credit');
+      const curr = document.getElementById('adj-ent-currency')?.value || 'SYP';
+      const amt = parseFormattedNum(document.getElementById('adj-ent-amount')?.value);
+      const drTxt = drSel?.options[drSel.selectedIndex]?.text || '—';
+      const crTxt = crSel?.options[crSel.selectedIndex]?.text || '—';
+      const amtStr = amt > 0 ? (curr === 'SYP' ? `${fmt(amt, 0)} ل.س` : `$${fmt(amt, 2)}`) : '0';
+
+      box.innerHTML = `
+        <div class="font-bold" style="color:var(--primary-dark);margin-bottom:4px;">معاينة القيد المحاسبي المزدوج (متوازن تلقائياً):</div>
+        <div><strong style="color:#b91c1c;" class="num">${amtStr}</strong> &nbsp;من حـ / <strong>${drTxt}</strong> <span class="text-xs text-muted">(مدين)</span></div>
+        <div><strong style="color:#15803d;" class="num">${amtStr}</strong> &nbsp;إلى حـ / <strong>${crTxt}</strong> <span class="text-xs text-muted">(دائن)</span></div>
+      `;
+    }
+
+    async function submitAdjustingEntry() {
+      const entryDate = document.getElementById('adj-ent-date')?.value || new Date().toISOString().slice(0, 10);
+      const entryType = document.getElementById('adj-ent-type')?.value || 'accrued_expense';
+      const brVal = document.getElementById('adj-ent-branch')?.value || '';
+      const debitId = Number(document.getElementById('adj-ent-debit')?.value || 0);
+      const creditId = Number(document.getElementById('adj-ent-credit')?.value || 0);
+      const curr = document.getElementById('adj-ent-currency')?.value || 'SYP';
+      const amt = parseFormattedNum(document.getElementById('adj-ent-amount')?.value);
+      const notes = (document.getElementById('adj-ent-notes')?.value || '').trim();
+
+      if (!debitId || !creditId) {
+        toast('يرجى اختيار الحساب المدين والحساب الدائن أولاً (أضف حسابات المجموعة 5 من دليل الحسابات إذا لزم)', 'error');
+        return;
+      }
+      if (debitId === creditId) {
+        toast('لا يمكن أن يكون الحساب المدين هو نفسه الحساب الدائن', 'error');
+        return;
+      }
+      if (!amt || amt <= 0) {
+        toast('يرجى إدخال مبلغ صحيح أكبر من الصفر', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-post-adj-ent');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الترحيل...'; }
+
+      const { data, error } = await sb.rpc('rpc_post_adjusting_entry', {
+        p_entry_date: entryDate,
+        p_entry_type: entryType,
+        p_branch_id: brVal ? Number(brVal) : null,
+        p_debit_account_id: debitId,
+        p_credit_account_id: creditId,
+        p_currency: curr,
+        p_amount: amt,
+        p_notes: notes || null
+      });
+
+      if (btn) { btn.disabled = false; btn.textContent = '✅ ترحيل قيد التسوية / الإقفال'; }
+      if (error) {
+        toast('تعذر ترحيل القيد: ' + error.message, 'error');
+        return;
+      }
+
+      toast(`تم ترحيل القيد (${data?.doc_no || ''}) بنجاح!`, 'success');
+      document.getElementById('adj-ent-amount').value = '';
+      document.getElementById('adj-ent-notes').value = '';
+      updateAdjustingPreview();
+      await refreshAllData();
+    }
+
+    async function voidAdjustingEntry(id, docNo) {
+      const reason = await uiPromptReason(`إلغاء القيد رقم ${docNo}. اكتب سبب الإلغاء:`, 'إلغاء قيد تسوية', 'اكتب سبب الإلغاء...');
+      if (!reason) return;
+      const { error } = await sb.rpc('rpc_void_adjusting_entry', { p_entry_id: id, p_reason: reason.trim() });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم إلغاء القيد بنجاح', 'success');
+      await refreshAllData();
+    }
+
+    function renderAdjustingEntriesTable() {
+      const tbody = document.getElementById('adj-entries-list-body');
+      if (!tbody) return;
+      const typeLabels = {
+        accrued_expense: '<span class="badge badge-warning">مصروف مستحق</span>',
+        accrued_revenue: '<span class="badge badge-info">إيراد مستحق</span>',
+        depreciation: '<span class="badge badge-danger">إهلاك أصل</span>',
+        closing: '<span class="badge badge-gray">قيد إقفال</span>'
+      };
+      const accMap = new Map(state.accounts.map(a => [Number(a.id), `[${a.code}] ${a.name}`]));
+
+      tbody.innerHTML = (state.adjustingEntries || []).map(ae => {
+        const isPosted = ae.status === 'posted';
+        const amtText = ae.currency === 'USD' ? `$${fmt(ae.amount, 2)}` : `${fmt(ae.amount, 0)} ل.س`;
+        return `
+          <tr style="${!isPosted ? 'opacity:0.55;' : ''}">
+            <td class="num font-bold">${ae.doc_no || `ADJ-${ae.id}`}</td>
+            <td class="text-xs num">${ae.entry_date}</td>
+            <td>${typeLabels[ae.entry_type] || ae.entry_type}</td>
+            <td class="font-bold" style="color:#b91c1c;">${accMap.get(Number(ae.debit_account_id)) || ae.debit_account_id}</td>
+            <td class="font-bold" style="color:#15803d;">${accMap.get(Number(ae.credit_account_id)) || ae.credit_account_id}</td>
+            <td class="num font-bold">${amtText}</td>
+            <td class="text-xs">${ae.notes || '-'}</td>
+            <td>${isPosted ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td>
+            <td>${isPosted ? `<button type="button" class="btn-danger btn-sm" onclick="voidAdjustingEntry(${ae.id}, '${ae.doc_no || ('ADJ-' + ae.id)}')">إلغاء</button>` : '—'}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد قيود تسوية مسجلة بعد</td></tr>`;
     }
 
     function toggleIncomeExpensesBreakdown() {
@@ -7969,7 +8417,8 @@
       { no: 1, code: '1', name: 'الأصول الثابتة', short: 'أصول' },
       { no: 2, code: '2', name: 'رأس المال والمسحوبات', short: 'رأس مال' },
       { no: 3, code: '3', name: 'المصاريف التشغيلية', short: 'مصاريف' },
-      { no: 4, code: '4', name: 'الإيرادات التشغيلية', short: 'إيرادات' }
+      { no: 4, code: '4', name: 'الإيرادات التشغيلية', short: 'إيرادات' },
+      { no: 5, code: '5', name: 'المطاليب والالتزامات', short: 'مطاليب' }
     ];
 
     function filterRepAccounts(autoFetch = true) {
@@ -7977,8 +8426,8 @@
       if (!sel) return;
       const prevVal = sel.value;
       const q = (document.getElementById('rep-acc-search')?.value || '').trim().toLowerCase();
-      const grpShort = { 1: 'أصول', 2: 'رأس مال', 3: 'مصاريف', 4: 'إيرادات' };
-      const grpCompact = { 1: 'الأصول الثابتة', 2: 'رأس المال', 3: 'المصاريف', 4: 'الإيرادات' };
+      const grpShort = { 1: 'أصول', 2: 'رأس مال', 3: 'مصاريف', 4: 'إيرادات', 5: 'مطاليب' };
+      const grpCompact = { 1: 'الأصول الثابتة', 2: 'رأس المال', 3: 'المصاريف', 4: 'الإيرادات', 5: 'المطاليب' };
 
       const matchedGroups = ACCOUNT_GROUPS_META.filter(g =>
         !q || g.name.toLowerCase().includes(q) || g.short.toLowerCase().includes(q) || g.code === q || `مجموعة ${g.code}`.includes(q)
@@ -8043,7 +8492,7 @@
       let accCode = '';
       let accName = '';
       let accGroupLabel = '';
-      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال والمسحوبات', 3: '3 - المصاريف التشغيلية', 4: '4 - الإيرادات التشغيلية' };
+      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال والمسحوبات', 3: '3 - المصاريف التشغيلية', 4: '4 - الإيرادات التشغيلية', 5: '5 - المطاليب والالتزامات' };
 
       if (isGroup) {
         const grpNo = Number(rawVal.split(':')[1]);
@@ -8118,7 +8567,14 @@
         asset_sell: { label: 'بيع أصل', badge: '<span class="badge badge-info">بيع أصل</span>', side: 'credit' }
       };
 
-      const normalized = rawVouchers.map(v => {
+      const adjTypeLabels = {
+        accrued_expense: { label: 'قيد استحقاق مصروف', badge: '<span class="badge badge-warning">استحقاق مصروف</span>' },
+        accrued_revenue: { label: 'قيد إيراد مستحق', badge: '<span class="badge badge-info">إيراد مستحق</span>' },
+        depreciation: { label: 'قيد إهلاك أصل', badge: '<span class="badge badge-danger">إهلاك أصل</span>' },
+        closing: { label: 'قيد إقفال / تسوية', badge: '<span class="badge badge-gray">قيد إقفال</span>' }
+      };
+
+      const normalizedVouchers = rawVouchers.map(v => {
         const ts = v.created_at || v.posted_at || '';
         const localDate = getLocalIsoDate(ts);
         const rawAmt = Number(v.amount || 0);
@@ -8149,7 +8605,51 @@
           debit: meta.side === 'debit' ? evalAmt : 0,
           credit: meta.side === 'credit' ? evalAmt : 0
         };
-      }).sort((a, b) => {
+      });
+
+      const normalizedAdj = [];
+      (state.adjustingEntries || []).filter(ae =>
+        ae.status === 'posted'
+        && (brFilter === 'all' || Number(ae.branch_id) === Number(brFilter))
+        && (currMode === 'ALL_SYP' || ae.currency === currMode)
+      ).forEach(ae => {
+        const drHit = targetAccIds.includes(Number(ae.debit_account_id));
+        const crHit = targetAccIds.includes(Number(ae.credit_account_id));
+        if (!drHit && !crHit) return;
+        const rawAmt = Number(ae.amount || 0);
+        const vRate = Math.max(1, Number(ae.exchange_rate || rateFallback));
+        const evalAmt = currMode === 'ALL_SYP'
+          ? (ae.currency === 'USD' ? roundSyp(rawAmt * vRate) : rawAmt)
+          : rawAmt;
+        const meta = adjTypeLabels[ae.entry_type] || { label: 'قيد تسوية', badge: '<span class="badge badge-gray">قيد تسوية</span>' };
+        const pushSide = (accId, isDebit) => {
+          const subAcc = accById.get(Number(accId));
+          const subAccLabel = subAcc ? `[${subAcc.code}] ${subAcc.name}` : '-';
+          const noteTxt = (ae.notes || '').trim();
+          const descCombined = isGroup
+            ? (noteTxt ? `${subAccLabel} — ${noteTxt}` : subAccLabel)
+            : (noteTxt || meta.label);
+          normalizedAdj.push({
+            sortTs: `${ae.entry_date}T23:59:00`,
+            localDate: ae.entry_date,
+            sortId: 1000000 + Number(ae.id || 0),
+            date: ae.entry_date,
+            ref: ae.doc_no || `ADJ-${ae.id}`,
+            branch: ae.branch_id ? getBranchName(ae.branch_id) : 'عام',
+            subAccLabel,
+            typePlain: meta.label,
+            typeBadge: meta.badge,
+            desc: descCombined,
+            origAmtText: ae.currency === 'USD' ? `$${fmt(rawAmt, 2)}` : `${fmt(rawAmt, 0)} ل.س`,
+            debit: isDebit ? evalAmt : 0,
+            credit: isDebit ? 0 : evalAmt
+          });
+        };
+        if (drHit) pushSide(ae.debit_account_id, true);
+        if (crHit) pushSide(ae.credit_account_id, false);
+      });
+
+      const normalized = [...normalizedVouchers, ...normalizedAdj].sort((a, b) => {
         const tCmp = String(a.sortTs || '').localeCompare(String(b.sortTs || ''));
         return tCmp !== 0 ? tCmp : (a.sortId - b.sortId);
       });
@@ -9134,7 +9634,7 @@
           <tr><td class="num font-bold">${idx + 1}</td><td class="font-bold">${u.name}</td></tr>`).join('')
           || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد وحدات قياس مسجلة</td></tr>`;
       }
-      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات' };
+      const grpNames = { 1: '1 - الأصول الثابتة', 2: '2 - رأس المال', 3: '3 - المصاريف', 4: '4 - الإيرادات', 5: '5 - المطاليب والالتزامات' };
       document.getElementById('accounts-list-body').innerHTML = state.accounts.map(a => `
         <tr style="cursor:pointer;" onclick="openAccountStatementPanel(${a.id})">
           <td class="num font-bold">${a.code}</td>
