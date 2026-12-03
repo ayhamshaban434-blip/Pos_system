@@ -767,6 +767,151 @@
     }
     .fin-exp-subrow:last-child { border-bottom: none; }
 
+    /* Simplified Balance Sheet Visual Allocation & Side-by-Side Executive Cards */
+    .bs-alloc-card {
+      background: #f7fcfa;
+      border: 1.5px solid #c5e3d9;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .bs-alloc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .bs-alloc-bar {
+      display: flex;
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #d5ebe4;
+      margin-bottom: 8px;
+    }
+    .bs-seg-cash { background: #15803d; transition: width 0.25s ease; }
+    .bs-seg-stock { background: #0f766e; transition: width 0.25s ease; }
+    .bs-seg-rec { background: #d97706; transition: width 0.25s ease; }
+    .bs-alloc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .bs-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bs-leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .bs-t-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .bs-t-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .bs-side-card {
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid #b7dcd0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f7fcfa;
+    }
+    .bs-side-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .bs-side-hdr-liab {
+      background: #134e4a;
+    }
+    .bs-side-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .bs-sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 13px;
+      background: #e6f4ef;
+      border-bottom: 1px solid #c5e3d9;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .bs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      border-bottom: 1px dashed #d5ebe4;
+      background: #f7fcfa;
+    }
+    .bs-row:last-child { border-bottom: none; }
+    .bs-row-lbl {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .bs-row-val-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    .bs-row-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .bs-row-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      direction: ltr;
+    }
+    .bs-side-total {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 13px;
+      background: #dcfce7;
+      border-top: 2px solid #15803d;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #14532d;
+    }
+
     .bnav-center .bnav-ico {
       width: 24px;
       height: 24px;
@@ -2800,27 +2945,42 @@
                     <option value="SYP">بالليرة السورية (ل.س)</option>
                     <option value="USD">بالدولار الأمريكي ($ USD)</option>
                   </select>
-                  <span class="badge badge-info" id="bs-balance-status">متوازنة</span>
+                  <span class="badge badge-success" id="bs-balance-status">متوازنة ✓</span>
                   <button type="button" class="btn-secondary btn-sm" onclick="exportAdminReportPdf('balance')">📄 تصدير PDF</button>
                   <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('balance_sheet')">📥 تصدير Excel</button>
                 </div>
               </div>
-              <div class="grid grid-2">
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr><th>الموجودات (الأصول)</th><th id="bs-assets-col-hdr">القيمة (ل.س)</th></tr>
-                    </thead>
-                    <tbody id="bs-assets-body"></tbody>
-                  </table>
+
+              <!-- Visual Asset Allocation Bar -->
+              <div class="bs-alloc-card">
+                <div class="bs-alloc-head">
+                  <span>📊 توزيع الموجودات (السيولة مقابل المخزون والذمم)</span>
+                  <span class="num" id="bs-alloc-total" style="color:var(--primary-dark);">0 ل.س</span>
                 </div>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr><th>المطاليب وحقوق الملكية</th><th id="bs-liab-col-hdr">القيمة (ل.س)</th></tr>
-                    </thead>
-                    <tbody id="bs-liab-body"></tbody>
-                  </table>
+                <div class="bs-alloc-bar">
+                  <div class="bs-seg-cash" id="bs-bar-cash" style="width:0%;"></div>
+                  <div class="bs-seg-stock" id="bs-bar-stock" style="width:0%;"></div>
+                  <div class="bs-seg-rec" id="bs-bar-rec" style="width:0%;"></div>
+                </div>
+                <div class="bs-alloc-legend" id="bs-alloc-legend"></div>
+              </div>
+
+              <!-- Side-by-Side T-Account Cards -->
+              <div class="bs-t-grid">
+                <div class="bs-side-card">
+                  <div class="bs-side-hdr">
+                    <span>الموجودات (الأصول)</span>
+                    <span id="bs-assets-col-hdr">القيمة (ل.س)</span>
+                  </div>
+                  <div class="bs-side-body" id="bs-assets-body"></div>
+                </div>
+
+                <div class="bs-side-card">
+                  <div class="bs-side-hdr bs-side-hdr-liab">
+                    <span>المطاليب وحقوق الملكية</span>
+                    <span id="bs-liab-col-hdr">القيمة (ل.س)</span>
+                  </div>
+                  <div class="bs-side-body" id="bs-liab-body"></div>
                 </div>
               </div>
             </div>
@@ -6490,7 +6650,7 @@
         }).join('');
       }
 
-      // 2. Simplified Balance Sheet (Selectable Currency: SYP or USD)
+      // 2. Simplified Balance Sheet (Selectable Currency: SYP or USD — Grouped Sections + Asset Allocation)
       const bsCurr = document.getElementById('bs-currency')?.value || 'SYP';
       const cbs = selectedBr === 'all' ? state.cashboxes : state.cashboxes.filter(c => Number(c.branch_id) === Number(selectedBr));
       const cashUsdRaw = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
@@ -6521,63 +6681,164 @@
       const assetsBody = document.getElementById('bs-assets-body');
       const liabBody = document.getElementById('bs-liab-body');
 
-      const bsAssetsRows = [];
-      const bsLiabRows = [];
-      let bsTotalVal = 0;
       const bsUnit = bsCurr === 'SYP' ? 'ل.س' : '$';
       const bsDec = bsCurr === 'SYP' ? 0 : 2;
       const fmtBs = (v) => bsCurr === 'SYP'
         ? `${v < 0 ? '-' : ''}${fmt(Math.abs(v), 0)} ل.س`
         : `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 2)}`;
 
+      let cashPart1 = 0, cashPart2 = 0, cashTotal = 0, stockVal = 0, recVal = 0, payVal = 0, capitalVal = 0, profitVal = 0;
+      let cashPart1Lbl = '', cashPart2Lbl = '', stockLbl = '';
+
       if (bsCurr === 'SYP') {
         if (assetsColHdr) assetsColHdr.textContent = 'القيمة (ل.س)';
         if (liabColHdr) liabColHdr.textContent = 'القيمة (ل.س)';
 
-        const cashSypVal = roundSyp(cashSypRaw);
-        const cashUsdInSyp = roundSyp(cashUsdRaw * rate);
-        const stockValSyp = roundSyp(stockValUsd * rate);
-        const recSyp = roundSyp(openingReceivablesSyp);
-        const paySyp = roundSyp(openingPayablesSyp);
-        bsTotalVal = cashSypVal + cashUsdInSyp + stockValSyp + recSyp;
-        const capitalSyp = bsTotalVal - paySyp - netProfitSyp;
-
-        bsAssetsRows.push({ label: 'صناديق الليرة السورية', value: cashSypVal });
-        bsAssetsRows.push({ label: 'صناديق الدولار (مقوّمة بالليرة)', value: cashUsdInSyp });
-        bsAssetsRows.push({ label: 'تقييم المخزون (مقوّماً بالليرة)', value: stockValSyp });
-        if (recSyp > 0) bsAssetsRows.push({ label: 'ذمم افتتاحية مدينة (لنا)', value: recSyp });
-
-        if (paySyp > 0) bsLiabRows.push({ label: 'ذمم افتتاحية دائنة (علينا)', value: paySyp });
-        bsLiabRows.push({ label: 'رأس المال والأرصدة الافتتاحية', value: capitalSyp });
-        bsLiabRows.push({ label: 'صافي أرباح / خسائر الفترة', value: netProfitSyp });
+        cashPart1 = roundSyp(cashSypRaw);
+        cashPart2 = roundSyp(cashUsdRaw * rate);
+        cashTotal = cashPart1 + cashPart2;
+        stockVal = roundSyp(stockValUsd * rate);
+        recVal = roundSyp(openingReceivablesSyp);
+        payVal = roundSyp(openingPayablesSyp);
+        profitVal = netProfitSyp;
+        cashPart1Lbl = 'صناديق الليرة السورية';
+        cashPart2Lbl = 'صناديق الدولار (مقوّمة بالليرة)';
+        stockLbl = 'تقييم المخزون (مقوّماً بالليرة)';
       } else {
         if (assetsColHdr) assetsColHdr.textContent = 'القيمة ($ USD)';
         if (liabColHdr) liabColHdr.textContent = 'القيمة ($ USD)';
 
-        const cashSypInUsd = cashSypRaw / rate;
-        const recUsd = openingReceivablesSyp / rate;
-        const payUsd = openingPayablesSyp / rate;
-        bsTotalVal = cashUsdRaw + cashSypInUsd + stockValUsd + recUsd;
-        const capitalUsd = bsTotalVal - payUsd - netProfitUsdEquiv;
-
-        bsAssetsRows.push({ label: 'صناديق الدولار ($ USD)', value: cashUsdRaw });
-        bsAssetsRows.push({ label: 'صناديق الليرة (مقوّمة بالدولار)', value: cashSypInUsd });
-        bsAssetsRows.push({ label: 'تقييم المخزون بالمتوسط المرجّح', value: stockValUsd });
-        if (recUsd > 0) bsAssetsRows.push({ label: 'ذمم افتتاحية مدينة (لنا)', value: recUsd });
-
-        if (payUsd > 0) bsLiabRows.push({ label: 'ذمم افتتاحية دائنة (علينا)', value: payUsd });
-        bsLiabRows.push({ label: 'رأس المال والأرصدة الافتتاحية', value: capitalUsd });
-        bsLiabRows.push({ label: 'صافي أرباح / خسائر الفترة', value: netProfitUsdEquiv });
+        cashPart1 = cashUsdRaw;
+        cashPart2 = cashSypRaw / rate;
+        cashTotal = cashPart1 + cashPart2;
+        stockVal = stockValUsd;
+        recVal = openingReceivablesSyp / rate;
+        payVal = openingPayablesSyp / rate;
+        profitVal = netProfitUsdEquiv;
+        cashPart1Lbl = 'صناديق الدولار ($ USD)';
+        cashPart2Lbl = 'صناديق الليرة (مقوّمة بالدولار)';
+        stockLbl = 'تقييم المخزون بالمتوسط المرجّح';
       }
 
-      if (assetsBody) {
-        assetsBody.innerHTML = bsAssetsRows.map(r => `<tr><td>${r.label}</td><td class="num font-bold">${fmtBs(r.value)}</td></tr>`).join('')
-          + `<tr style="background:#eaf5f1;"><td class="font-bold">إجمالي الموجودات</td><td class="num font-bold">${fmtBs(bsTotalVal)}</td></tr>`;
+      const bsTotalVal = cashTotal + stockVal + recVal;
+      capitalVal = bsTotalVal - payVal - profitVal;
+      const equityTotal = capitalVal + profitVal;
+
+      const calcBsPct = (v) => (bsTotalVal > 0 ? Number(((v / bsTotalVal) * 100).toFixed(1)) : 0);
+      const clampPosPct = (v) => (bsTotalVal > 0 ? Math.max(0, Math.min(100, Number(((Math.max(0, v) / bsTotalVal) * 100).toFixed(1)))) : 0);
+
+      const bsAlloc = {
+        cashVal: cashTotal, cashPct: clampPosPct(cashTotal),
+        stockVal, stockPct: clampPosPct(stockVal),
+        recVal, recPct: clampPosPct(recVal)
+      };
+
+      const bsAssetsSections = [
+        {
+          title: '💵 النقدية والصناديق (السيولة)',
+          total: cashTotal,
+          pct: calcBsPct(cashTotal),
+          rows: [
+            { label: cashPart1Lbl, value: cashPart1, pct: calcBsPct(cashPart1) },
+            { label: cashPart2Lbl, value: cashPart2, pct: calcBsPct(cashPart2) }
+          ]
+        },
+        {
+          title: '📦 المخزون السلعي',
+          total: stockVal,
+          pct: calcBsPct(stockVal),
+          rows: [
+            { label: stockLbl, value: stockVal, pct: calcBsPct(stockVal) }
+          ]
+        }
+      ];
+      if (recVal > 0) {
+        bsAssetsSections.push({
+          title: '📋 الذمم المدينة',
+          total: recVal,
+          pct: calcBsPct(recVal),
+          rows: [
+            { label: 'ذمم افتتاحية مدينة (لنا)', value: recVal, pct: calcBsPct(recVal) }
+          ]
+        });
       }
-      if (liabBody) {
-        liabBody.innerHTML = bsLiabRows.map(r => `<tr><td>${r.label}</td><td class="num font-bold">${fmtBs(r.value)}</td></tr>`).join('')
-          + `<tr style="background:#eaf5f1;"><td class="font-bold">إجمالي المطاليب وحقوق الملكية</td><td class="num font-bold">${fmtBs(bsTotalVal)}</td></tr>`;
+
+      const bsLiabSections = [
+        {
+          title: '📑 المطاليب (الالتزامات)',
+          total: payVal,
+          pct: calcBsPct(payVal),
+          rows: payVal > 0
+            ? [{ label: 'ذمم افتتاحية دائنة (علينا)', value: payVal, pct: calcBsPct(payVal) }]
+            : [{ label: 'لا توجد التزامات مسجلة', value: 0, pct: 0, muted: true }]
+        },
+        {
+          title: '🏛️ حقوق الملكية',
+          total: equityTotal,
+          pct: calcBsPct(equityTotal),
+          rows: [
+            { label: 'رأس المال والأرصدة الافتتاحية', value: capitalVal, pct: calcBsPct(capitalVal) },
+            { label: 'صافي أرباح / خسائر الفترة', value: profitVal, pct: calcBsPct(profitVal), isProfit: true }
+          ]
+        }
+      ];
+
+      // Flat rows for Excel & compatibility
+      const bsAssetsRows = bsAssetsSections.flatMap(sec => sec.rows.map(r => ({ group: sec.title, label: r.label, value: r.value, pct: r.pct })));
+      const bsLiabRows = bsLiabSections.flatMap(sec => sec.rows.filter(r => !r.muted).map(r => ({ group: sec.title, label: r.label, value: r.value, pct: r.pct })));
+
+      // Update Visual Asset Allocation Bar
+      const allocTotEl = document.getElementById('bs-alloc-total');
+      const barCash = document.getElementById('bs-bar-cash');
+      const barStock = document.getElementById('bs-bar-stock');
+      const barRec = document.getElementById('bs-bar-rec');
+      const allocLeg = document.getElementById('bs-alloc-legend');
+
+      if (allocTotEl) allocTotEl.textContent = fmtBs(bsTotalVal);
+      if (barCash) barCash.style.width = `${bsAlloc.cashPct}%`;
+      if (barStock) barStock.style.width = `${bsAlloc.stockPct}%`;
+      if (barRec) barRec.style.width = `${bsAlloc.recPct}%`;
+      if (allocLeg) {
+        const legItems = [
+          `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#15803d;"></span>السيولة: <strong class="num">${bsAlloc.cashPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.cashVal)})</span></span>`,
+          `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0f766e;"></span>المخزون: <strong class="num">${bsAlloc.stockPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.stockVal)})</span></span>`
+        ];
+        if (bsAlloc.recVal > 0) {
+          legItems.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#d97706;"></span>الذمم: <strong class="num">${bsAlloc.recPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.recVal)})</span></span>`);
+        }
+        allocLeg.innerHTML = legItems.join('');
       }
+
+      const renderBsSectionsHtml = (sections, totalLabel) => {
+        const parts = sections.map(sec => `
+          <div class="bs-sec-hdr">
+            <span>${sec.title}</span>
+            <span class="num">${fmtBs(sec.total)} (${sec.pct}%)</span>
+          </div>
+          ${sec.rows.map(r => {
+            const valColor = r.muted ? 'var(--muted)' : (r.isProfit ? (r.value >= 0 ? '#15803d' : '#b91c1c') : 'var(--secondary)');
+            return `
+              <div class="bs-row">
+                <span class="bs-row-lbl" style="${r.muted ? 'color:var(--muted);' : ''}">${r.label}</span>
+                <div class="bs-row-val-wrap">
+                  <span class="bs-row-val num" style="color:${valColor};">${fmtBs(r.value)}</span>
+                  ${!r.muted ? `<span class="bs-row-pct">${r.pct}%</span>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `).join('');
+
+        return parts + `
+          <div class="bs-side-total">
+            <span>${totalLabel}</span>
+            <span class="num">${fmtBs(bsTotalVal)}</span>
+          </div>
+        `;
+      };
+
+      if (assetsBody) assetsBody.innerHTML = renderBsSectionsHtml(bsAssetsSections, 'إجمالي الموجودات');
+      if (liabBody) liabBody.innerHTML = renderBsSectionsHtml(bsLiabSections, 'إجمالي المطاليب وحقوق الملكية');
 
       // 3. Expenses Statement Table (Always in SYP)
       const expenseRows = expVchs.map(v => {
@@ -6616,7 +6877,7 @@
         combinedNetSalesSyp, cogsSyp, grossProfitSyp, combinedRevSyp, combinedExpSyp, netProfitSyp,
         grossMarginPct, netMarginPct, expBreakdown,
         incomeRows,
-        bsCurr, bsUnit, bsDec, bsAssetsRows, bsLiabRows, bsTotalVal, bsTotalFormatted: fmtBs(bsTotalVal),
+        bsCurr, bsUnit, bsDec, bsAssetsRows, bsLiabRows, bsAssetsSections, bsLiabSections, bsAlloc, bsTotalVal, bsTotalFormatted: fmtBs(bsTotalVal),
         expenseRows
       };
     }
@@ -7039,7 +7300,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', footerNote = '' }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '' }) {
       const win = window.open('', '_blank');
       if (!win) {
         toast('يرجى السماح للمتصفح بفتح النوافذ المنبثقة لتصدير التقرير بصيغة PDF', 'error');
@@ -7158,6 +7419,23 @@
     tr.row-return td { color: #b91c1c !important; background: #fef2f2 !important; font-weight: 700; }
     tr.row-opening td { background: #fefce8 !important; }
     .footer-note { margin-top: 12px; font-size: 11.5px; color: #64748b; text-align: center; }
+    .pdf-t-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch;
+    }
+    .pdf-t-col {
+      display: flex; flex-direction: column; border: 1.5px solid #0f766e; border-radius: 8px; overflow: hidden;
+    }
+    .pdf-t-col table { width: 100%; border-collapse: collapse; font-size: 12px; flex: 1; }
+    .pdf-t-col th { background: #0f766e; color: #fff; padding: 7px 8px; font-size: 12px; border: none; }
+    .pdf-t-col.liab th { background: #134e4a; }
+    .pdf-t-col td { padding: 6px 8px; border: none; border-bottom: 1px dashed #d1e7df; text-align: right; }
+    .pdf-t-col td.num { text-align: left; }
+    .pdf-t-sec td { background: #e6f4ef !important; font-weight: 800; color: #115e59; font-size: 11.5px; border-bottom: 1px solid #b7dcd0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-t-foot {
+      margin-top: auto; display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; background: #dcfce7; border-top: 2px solid #15803d; font-weight: 800; font-size: 13px; color: #14532d;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
     .signatures {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 26px; padding-top: 12px;
       border-top: 1px dashed #cbd5e1; font-size: 12.5px; font-weight: 700; color: #334155; text-align: center;
@@ -7200,10 +7478,10 @@
     </div>
     <div class="meta-bar">${metaHtml}</div>
     ${summaryHtml}
-    <table>
+    ${customBodyHtml ? customBodyHtml : `<table>
       <thead><tr>${thHtml}</tr></thead>
       <tbody>${rowsHtml}</tbody>
-    </table>
+    </table>`}
     ${finalFooterText ? `<div class="footer-note">${escapeHtmlText(finalFooterText)}</div>` : ''}
     <div class="signatures">
       <div>توقيع أمين المستودع / الفرع<div class="sig-line"></div></div>
@@ -8068,32 +8346,56 @@
         const fmtVal = (v) => snap.bsCurr === 'SYP'
           ? `${v < 0 ? '-' : ''}${fmt(Math.abs(v), 0)} ل.س`
           : `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 2)}`;
-        const combinedRows = [
-          ...snap.bsAssetsRows.map(r => ({ side: 'الموجودات (الأصول)', label: r.label, val: fmtVal(r.value), total: false })),
-          { side: 'الموجودات (الأصول)', label: 'إجمالي الموجودات', val: snap.bsTotalFormatted, total: true },
-          ...snap.bsLiabRows.map(r => ({ side: 'المطاليب وحقوق الملكية', label: r.label, val: fmtVal(r.value), total: false })),
-          { side: 'المطاليب وحقوق الملكية', label: 'إجمالي المطاليب وحقوق الملكية', val: snap.bsTotalFormatted, total: true }
-        ];
-        const rowsHtml = combinedRows.map((r, i) => `
-          <tr class="${r.total ? 'row-opening' : ''}">
-            <td class="center num">${i + 1}</td>
-            <td class="bold">${escapeHtmlText(r.side)}</td>
-            <td class="${r.total ? 'bold' : ''}">${escapeHtmlText(r.label)}</td>
-            <td class="num bold">${escapeHtmlText(r.val)}</td>
-          </tr>
-        `).join('');
 
+        const buildSideHtml = (sections, colTitle, totalTitle, extraCls = '') => {
+          const bodyRows = sections.map(sec => {
+            const secHdr = `<tr class="pdf-t-sec"><td>${escapeHtmlText(sec.title)}</td><td class="num">${escapeHtmlText(fmtVal(sec.total))} (${sec.pct}%)</td></tr>`;
+            const itemRows = sec.rows.map(r => `
+              <tr>
+                <td>${escapeHtmlText(r.label)}</td>
+                <td class="num bold ${r.isProfit && r.value < 0 ? 'text-danger' : ''}">${escapeHtmlText(fmtVal(r.value))}</td>
+              </tr>
+            `).join('');
+            return secHdr + itemRows;
+          }).join('');
+
+          return `
+            <div class="pdf-t-col ${extraCls}">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="text-align:right;">${escapeHtmlText(colTitle)}</th>
+                    <th style="text-align:left;">القيمة (${escapeHtmlText(snap.bsCurr)})</th>
+                  </tr>
+                </thead>
+                <tbody>${bodyRows}</tbody>
+              </table>
+              <div class="pdf-t-foot">
+                <span>${escapeHtmlText(totalTitle)}</span>
+                <span class="num">${escapeHtmlText(snap.bsTotalFormatted)}</span>
+              </div>
+            </div>
+          `;
+        };
+
+        const tAccountHtml = `
+          <div class="pdf-t-grid">
+            ${buildSideHtml(snap.bsAssetsSections || [], 'الموجودات (الأصول)', 'إجمالي الموجودات')}
+            ${buildSideHtml(snap.bsLiabSections || [], 'المطاليب وحقوق الملكية', 'إجمالي المطاليب وحقوق الملكية', 'liab')}
+          </div>
+        `;
+
+        const alloc = snap.bsAlloc || { cashPct: 0, stockPct: 0 };
         openStyledPrintPdf({
-          reportTitle: `قائمة الميزانية المبسطة (${snap.bsCurr})`,
+          reportTitle: `قائمة الميزانية المبسطة — المركز المالي (${snap.bsCurr})`,
           metaItems: [...commonMeta, { label: 'عملة التقييم', value: snap.bsCurr }],
           summaryBoxes: [
-            { label: 'إجمالي الموجودات', value: snap.bsTotalFormatted, num: true },
-            { label: 'إجمالي المطاليب وحقوق الملكية', value: snap.bsTotalFormatted, num: true },
-            { label: 'حالة الميزانية', value: 'متوازنة', accent: true }
+            { label: `السيولة النقدية (${alloc.cashPct}%)`, value: fmtVal(alloc.cashVal || 0), num: true },
+            { label: `تقييم المخزون (${alloc.stockPct}%)`, value: fmtVal(alloc.stockVal || 0), num: true },
+            { label: 'إجمالي الميزانية (متوازنة ✓)', value: snap.bsTotalFormatted, num: true, accent: true }
           ],
-          headers: ['#', 'الجانب', 'البند', `القيمة (${snap.bsCurr})`],
-          rowsHtml,
-          footerNote: 'قائمة المركز المالي المبسطة صادرة عن ' + getCompanyName() + '.'
+          customBodyHtml: tAccountHtml,
+          footerNote: 'قائمة المركز المالي المبسطة (بصيغة حرف T) صادرة عن ' + getCompanyName() + '.'
         });
       } else if (kind === 'expenses') {
         if (!snap.expenseRows.length) {
@@ -8390,10 +8692,10 @@
         const snap = lastFinancialReportSnapshot;
         if (!snap) return;
         const rows = [
-          ...snap.bsAssetsRows.map(r => ({ 'الجانب': 'الموجودات', 'البند': r.label, [`القيمة (${snap.bsCurr})`]: Number(r.value.toFixed(snap.bsDec)) })),
-          { 'الجانب': 'الموجودات', 'البند': 'إجمالي الموجودات', [`القيمة (${snap.bsCurr})`]: Number(snap.bsTotalVal.toFixed(snap.bsDec)) },
-          ...snap.bsLiabRows.map(r => ({ 'الجانب': 'المطاليب وحقوق الملكية', 'البند': r.label, [`القيمة (${snap.bsCurr})`]: Number(r.value.toFixed(snap.bsDec)) })),
-          { 'الجانب': 'المطاليب وحقوق الملكية', 'البند': 'إجمالي المطاليب وحقوق الملكية', [`القيمة (${snap.bsCurr})`]: Number(snap.bsTotalVal.toFixed(snap.bsDec)) }
+          ...snap.bsAssetsRows.map(r => ({ 'الجانب': 'الموجودات', 'التصنيف': r.group || '', 'البند': r.label, [`القيمة (${snap.bsCurr})`]: Number(r.value.toFixed(snap.bsDec)), 'النسبة (%)': `${r.pct ?? 0}%` })),
+          { 'الجانب': 'الموجودات', 'التصنيف': 'الإجمالي', 'البند': 'إجمالي الموجودات', [`القيمة (${snap.bsCurr})`]: Number(snap.bsTotalVal.toFixed(snap.bsDec)), 'النسبة (%)': '100%' },
+          ...snap.bsLiabRows.map(r => ({ 'الجانب': 'المطاليب وحقوق الملكية', 'التصنيف': r.group || '', 'البند': r.label, [`القيمة (${snap.bsCurr})`]: Number(r.value.toFixed(snap.bsDec)), 'النسبة (%)': `${r.pct ?? 0}%` })),
+          { 'الجانب': 'المطاليب وحقوق الملكية', 'التصنيف': 'الإجمالي', 'البند': 'إجمالي المطاليب وحقوق الملكية', [`القيمة (${snap.bsCurr})`]: Number(snap.bsTotalVal.toFixed(snap.bsDec)), 'النسبة (%)': '100%' }
         ];
         downloadSheet(rows, 'الميزانية', 'قائمة_الميزانية_المبسطة');
       } else if (kind === 'expenses_stmt') {
