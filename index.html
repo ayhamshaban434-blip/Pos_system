@@ -2312,6 +2312,20 @@
             <input type="text" id="rep-party-search" placeholder="🔍 ابحث عن زبون أو مورد بالاسم..." oninput="filterRepParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
             <select id="rep-party-select" onchange="renderPartyStatement()"></select>
           </div>
+          <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
+            <div>
+              <label>من تاريخ (اختياري)</label>
+              <input type="date" id="rep-ps-date-from" onchange="renderPartyStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+            </div>
+            <div>
+              <label>إلى تاريخ (اختياري)</label>
+              <input type="date" id="rep-ps-date-to" onchange="renderPartyStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('today')">اليوم</button>
+              <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('all')">الكل</button>
+            </div>
+          </div>
           <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
             <div class="stat-box">
               <div class="stat-label" id="rep-ps-opening-lbl">الرصيد الافتتاحي</div>
@@ -5252,6 +5266,31 @@
       if (autoRender) renderPartyStatement();
     }
 
+    function getLocalIsoDate(isoStr) {
+      if (!isoStr) return '';
+      const s = String(isoStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s.slice(0, 10);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function setPartyStatementRange(mode) {
+      const fromEl = document.getElementById('rep-ps-date-from');
+      const toEl = document.getElementById('rep-ps-date-to');
+      if (!fromEl || !toEl) return;
+      if (mode === 'today') {
+        const today = getLocalIsoDate(new Date().toISOString());
+        fromEl.value = today;
+        toEl.value = today;
+      } else {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      renderPartyStatement();
+    }
+
     function renderPartyStatement() {
       const partyId = Number(document.getElementById('rep-party-select').value);
       const tbody = document.getElementById('rep-party-body');
@@ -5268,6 +5307,10 @@
       const party = state.parties.find(p => p.id === partyId);
       if (!party) return;
 
+      const dateFrom = (document.getElementById('rep-ps-date-from')?.value || '').trim();
+      const dateTo = (document.getElementById('rep-ps-date-to')?.value || '').trim();
+      const hasDateFilter = Boolean(dateFrom || dateTo);
+
       const partyCurr = party.currency || 'SYP';
       const dec = partyCurr === 'SYP' ? 0 : 2;
       const rateFallback = Math.max(1, Number(state.settings?.exchange_rate || 15000));
@@ -5278,31 +5321,17 @@
         return partyCurr === 'SYP' ? roundSyp(val * r) : Number((val / r).toFixed(4));
       };
 
-      const openingRows = [];
       const openingVal = Number(party.opening_balance || 0);
       const openingIsCredit = party.opening_balance_type === 'credit';
-      if (openingVal > 0) {
-        openingRows.push({
-          sortTs: '0000-00-00T00:00:00',
-          sortSub: 0,
-          sortId: 0,
-          date: party.opening_balance_date || (party.created_at || '').slice(0, 10) || '-',
-          ref: 'رصيد افتتاحي',
-          desc: openingIsCredit ? 'رصيد افتتاحي (دائن / له علينا)' : 'رصيد افتتاحي (مدين / لنا عليه)',
-          debit: openingIsCredit ? 0 : openingVal,
-          credit: openingIsCredit ? openingVal : 0,
-          currency: partyCurr,
-          isOpening: true,
-          isReturn: false
-        });
-      }
+      const openingDate = party.opening_balance_date || getLocalIsoDate(party.created_at) || '';
+      const openingSigned = openingVal > 0 ? (openingIsCredit ? -openingVal : openingVal) : 0;
 
       const movementRows = [];
-      let netInvoices = 0;
 
       // Invoices + inline cash payments inside invoices
       state.invoices.filter(i => i.party_id === partyId).forEach(i => {
         const ts = i.created_at || i.posted_at || '';
+        const localDate = getLocalIsoDate(ts);
         const dateLbl = formatStmtDateTime(ts);
         const docRef = `فاتورة #${i.doc_no || i.id}`;
         const invRate = Number(i.paid_usd_rate || i.exchange_rate || rateFallback);
@@ -5313,59 +5342,55 @@
         const paid = toPartyCurr(paidRaw, i.currency, invRate);
 
         if (i.invoice_type === 'sale') {
-          netInvoices += net;
           movementRows.push({
-            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            sortTs: ts, localDate, sortSub: 0, sortId: Number(i.id || 0),
             date: dateLbl, ref: docRef, desc: 'فاتورة بيع',
-            debit: net, credit: 0, currency: partyCurr, isReturn: false
+            debit: net, credit: 0, invNetDelta: net, currency: partyCurr, isReturn: false
           });
           if (paid > 0) {
             movementRows.push({
-              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              sortTs: ts, localDate, sortSub: 1, sortId: Number(i.id || 0),
               date: dateLbl, ref: docRef, desc: `دفعة نقدية مع ${docRef}`,
-              debit: 0, credit: paid, currency: partyCurr, isReturn: false
+              debit: 0, credit: paid, invNetDelta: 0, currency: partyCurr, isReturn: false
             });
           }
         } else if (i.invoice_type === 'sale_return') {
-          netInvoices -= net;
           movementRows.push({
-            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            sortTs: ts, localDate, sortSub: 0, sortId: Number(i.id || 0),
             date: dateLbl, ref: docRef, desc: i.return_reason ? `مرتجع بيع (${i.return_reason})` : 'مرتجع بيع',
-            debit: 0, credit: net, currency: partyCurr, isReturn: true
+            debit: 0, credit: net, invNetDelta: -net, currency: partyCurr, isReturn: true
           });
           if (paid > 0) {
             movementRows.push({
-              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              sortTs: ts, localDate, sortSub: 1, sortId: Number(i.id || 0),
               date: dateLbl, ref: docRef, desc: `رد نقدي مع ${docRef}`,
-              debit: paid, credit: 0, currency: partyCurr, isReturn: false
+              debit: paid, credit: 0, invNetDelta: 0, currency: partyCurr, isReturn: false
             });
           }
         } else if (i.invoice_type === 'purchase') {
-          netInvoices += net;
           movementRows.push({
-            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            sortTs: ts, localDate, sortSub: 0, sortId: Number(i.id || 0),
             date: dateLbl, ref: docRef, desc: 'فاتورة شراء',
-            debit: 0, credit: net, currency: partyCurr, isReturn: false
+            debit: 0, credit: net, invNetDelta: net, currency: partyCurr, isReturn: false
           });
           if (paid > 0) {
             movementRows.push({
-              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              sortTs: ts, localDate, sortSub: 1, sortId: Number(i.id || 0),
               date: dateLbl, ref: docRef, desc: `دفعة نقدية مع ${docRef}`,
-              debit: paid, credit: 0, currency: partyCurr, isReturn: false
+              debit: paid, credit: 0, invNetDelta: 0, currency: partyCurr, isReturn: false
             });
           }
         } else if (i.invoice_type === 'purchase_return') {
-          netInvoices -= net;
           movementRows.push({
-            sortTs: ts, sortSub: 0, sortId: Number(i.id || 0),
+            sortTs: ts, localDate, sortSub: 0, sortId: Number(i.id || 0),
             date: dateLbl, ref: docRef, desc: i.return_reason ? `مرتجع شراء (${i.return_reason})` : 'مرتجع شراء',
-            debit: net, credit: 0, currency: partyCurr, isReturn: true
+            debit: net, credit: 0, invNetDelta: -net, currency: partyCurr, isReturn: true
           });
           if (paid > 0) {
             movementRows.push({
-              sortTs: ts, sortSub: 1, sortId: Number(i.id || 0),
+              sortTs: ts, localDate, sortSub: 1, sortId: Number(i.id || 0),
               date: dateLbl, ref: docRef, desc: `قبض نقدي مع ${docRef}`,
-              debit: 0, credit: paid, currency: partyCurr, isReturn: false
+              debit: 0, credit: paid, invNetDelta: 0, currency: partyCurr, isReturn: false
             });
           }
         }
@@ -5374,16 +5399,18 @@
       // Posted vouchers for party
       state.vouchers.filter(v => v.party_id === partyId && v.status === 'posted').forEach(v => {
         const ts = v.created_at || v.posted_at || '';
+        const localDate = getLocalIsoDate(ts);
         const amt = toPartyCurr(v.amount, v.currency, v.exchange_rate || rateFallback);
         const isReceipt = v.voucher_type === 'receipt_customer' || v.voucher_type === 'receipt';
         const baseDesc = isReceipt ? 'سند قبض' : 'سند صرف';
         movementRows.push({
-          sortTs: ts, sortSub: 0, sortId: Number(v.id || 0),
+          sortTs: ts, localDate, sortSub: 0, sortId: Number(v.id || 0),
           date: formatStmtDateTime(ts),
           ref: `سند #${v.doc_no || v.id}`,
           desc: v.notes ? `${baseDesc} — ${v.notes}` : baseDesc,
           debit: isReceipt ? 0 : amt,
           credit: isReceipt ? amt : 0,
+          invNetDelta: 0,
           currency: partyCurr,
           isReturn: false
         });
@@ -5397,7 +5424,83 @@
         return a.sortSub - b.sortSub;
       });
 
-      const allRows = [...openingRows, ...movementRows];
+      // Split prior movements into carried-forward balance if dateFrom is set
+      const initialRows = [];
+      let carriedBalance = 0;
+      let isCarriedMode = false;
+      const periodMovements = [];
+
+      if (dateFrom) {
+        isCarriedMode = true;
+        // Include opening balance in carried balance if its date is before dateFrom (or unspecified)
+        if (openingVal > 0 && (!openingDate || openingDate < dateFrom)) {
+          carriedBalance += openingSigned;
+        }
+        for (const r of movementRows) {
+          if (r.localDate && r.localDate < dateFrom) {
+            carriedBalance = Number((carriedBalance + (Number(r.debit || 0) - Number(r.credit || 0))).toFixed(4));
+          } else if (!dateTo || !r.localDate || r.localDate <= dateTo) {
+            periodMovements.push(r);
+          }
+        }
+
+        if (Math.abs(carriedBalance) >= 0.0001) {
+          const isDeb = carriedBalance > 0;
+          initialRows.push({
+            sortTs: '0000-00-00T00:00:00',
+            sortSub: 0,
+            sortId: 0,
+            date: `قبل ${dateFrom}`,
+            ref: 'رصيد مدوّر',
+            desc: isDeb ? 'رصيد مدوّر سابق (مدين / لنا عليه)' : 'رصيد مدوّر سابق (دائن / له علينا)',
+            debit: isDeb ? Math.abs(carriedBalance) : 0,
+            credit: isDeb ? 0 : Math.abs(carriedBalance),
+            currency: partyCurr,
+            isOpening: true,
+            isReturn: false
+          });
+        }
+        // If opening balance falls within [dateFrom, dateTo], show it as opening balance
+        if (openingVal > 0 && openingDate && openingDate >= dateFrom && (!dateTo || openingDate <= dateTo)) {
+          initialRows.push({
+            sortTs: '0000-00-00T00:00:01',
+            sortSub: 0,
+            sortId: 0,
+            date: openingDate,
+            ref: 'رصيد افتتاحي',
+            desc: openingIsCredit ? 'رصيد افتتاحي (دائن / له علينا)' : 'رصيد افتتاحي (مدين / لنا عليه)',
+            debit: openingIsCredit ? 0 : openingVal,
+            credit: openingIsCredit ? openingVal : 0,
+            currency: partyCurr,
+            isOpening: true,
+            isReturn: false
+          });
+        }
+      } else {
+        if (openingVal > 0 && (!dateTo || !openingDate || openingDate <= dateTo)) {
+          initialRows.push({
+            sortTs: '0000-00-00T00:00:00',
+            sortSub: 0,
+            sortId: 0,
+            date: openingDate || '-',
+            ref: 'رصيد افتتاحي',
+            desc: openingIsCredit ? 'رصيد افتتاحي (دائن / له علينا)' : 'رصيد افتتاحي (مدين / لنا عليه)',
+            debit: openingIsCredit ? 0 : openingVal,
+            credit: openingIsCredit ? openingVal : 0,
+            currency: partyCurr,
+            isOpening: true,
+            isReturn: false
+          });
+        }
+        for (const r of movementRows) {
+          if (!dateTo || !r.localDate || r.localDate <= dateTo) {
+            periodMovements.push(r);
+          }
+        }
+      }
+
+      const netInvoices = periodMovements.reduce((s, r) => s + Number(r.invNetDelta || 0), 0);
+      const allRows = [...initialRows, ...periodMovements];
       let runningBalance = 0;
 
       currentPartyStatementRows = allRows.map(r => {
@@ -5411,19 +5514,38 @@
         };
       });
 
-      const openingDisplay = openingVal > 0
-        ? `${fmt(openingVal, dec)} (${openingIsCredit ? 'دائن' : 'مدين'})`
-        : '0';
+      const firstBoxLabel = isCarriedMode
+        ? `الرصيد المدوّر السابق (${partyCurr})`
+        : `الرصيد الافتتاحي (${partyCurr})`;
+      const firstBoxDisplay = isCarriedMode
+        ? (Math.abs(carriedBalance) >= 0.0001
+            ? `${fmt(Math.abs(carriedBalance), dec)} (${carriedBalance > 0 ? 'مدين' : 'دائن'})`
+            : '0')
+        : (openingVal > 0
+            ? `${fmt(openingVal, dec)} (${openingIsCredit ? 'دائن' : 'مدين'})`
+            : '0');
+
+      const netInvBoxLabel = hasDateFilter
+        ? `صافي فواتير الفترة (${partyCurr})`
+        : `صافي الفواتير (${partyCurr})`;
+
+      const periodText = (dateFrom && dateTo)
+        ? (dateFrom === dateTo ? `تاريخ: ${dateFrom}` : `من ${dateFrom} إلى ${dateTo}`)
+        : (dateFrom ? `من ${dateFrom} حتى اليوم` : (dateTo ? `حتى تاريخ ${dateTo}` : 'كامل الحركات (منذ البداية)'));
+
       const finalBalInfo = formatPartyRunningBalance(runningBalance, dec, party.party_type, true);
 
       currentPartyStatementSummary = {
-        openingDisplay,
-        openingVal,
+        firstBoxLabel,
+        openingDisplay: firstBoxDisplay,
+        openingVal: isCarriedMode ? Math.abs(carriedBalance) : openingVal,
+        netInvBoxLabel,
         netInvoices,
         netInvoicesDisplay: `${netInvoices < 0 ? '-' : ''}${fmt(Math.abs(netInvoices), dec)}`,
         finalBalance: runningBalance,
         finalBalanceDisplay: finalBalInfo.text,
         finalIsNegative: finalBalInfo.isNegative,
+        periodText,
         currency: partyCurr,
         dec
       };
@@ -5431,9 +5553,9 @@
       // Update on-screen 3-box summary
       if (sumWrap) {
         sumWrap.classList.remove('hidden');
-        document.getElementById('rep-ps-opening-lbl').textContent = `الرصيد الافتتاحي (${partyCurr})`;
-        document.getElementById('rep-ps-opening').textContent = openingDisplay;
-        document.getElementById('rep-ps-net-inv-lbl').textContent = `صافي الفواتير (${partyCurr})`;
+        document.getElementById('rep-ps-opening-lbl').textContent = firstBoxLabel;
+        document.getElementById('rep-ps-opening').textContent = firstBoxDisplay;
+        document.getElementById('rep-ps-net-inv-lbl').textContent = netInvBoxLabel;
         document.getElementById('rep-ps-net-inv').textContent = currentPartyStatementSummary.netInvoicesDisplay;
         document.getElementById('rep-ps-final-lbl').textContent = `صافي الرصيد النهائي (${partyCurr})`;
         const finalEl = document.getElementById('rep-ps-final');
@@ -5472,7 +5594,7 @@
             <td class="font-bold" style="${balColor}">${r.balanceText}</td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة لهذا الحساب</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة في الفترة المحددة</td></tr>`;
     }
 
     // =========================================================================
@@ -5789,11 +5911,12 @@
           { label: isCustomer ? 'اسم الزبون' : 'اسم المورد', value: party.name },
           { label: 'نوع الحساب', value: isCustomer ? 'زبون' : 'مورد' },
           { label: 'العملة', value: party.currency },
-          { label: 'الفرع', value: partyBranch }
+          { label: 'الفرع', value: partyBranch },
+          { label: 'الفترة', value: sum.periodText }
         ],
         summaryBoxes: [
-          { label: `الرصيد الافتتاحي (${sum.currency})`, value: sum.openingDisplay },
-          { label: `صافي الفواتير (${sum.currency})`, value: sum.netInvoicesDisplay, num: true },
+          { label: sum.firstBoxLabel, value: sum.openingDisplay },
+          { label: sum.netInvBoxLabel, value: sum.netInvoicesDisplay, num: true },
           { label: `صافي الرصيد النهائي (${sum.currency})`, value: sum.finalBalanceDisplay, accent: true }
         ],
         headers,
