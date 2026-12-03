@@ -797,6 +797,7 @@
     .bs-seg-cash { background: #15803d; transition: width 0.25s ease; }
     .bs-seg-stock { background: #0f766e; transition: width 0.25s ease; }
     .bs-seg-rec { background: #d97706; transition: width 0.25s ease; }
+    .bs-seg-fixed { background: #0284c7; transition: width 0.25s ease; }
     .bs-alloc-legend {
       display: flex;
       flex-wrap: wrap;
@@ -2954,12 +2955,13 @@
               <!-- Visual Asset Allocation Bar -->
               <div class="bs-alloc-card">
                 <div class="bs-alloc-head">
-                  <span>📊 توزيع الموجودات (السيولة مقابل المخزون والذمم)</span>
+                  <span>📊 توزيع الموجودات (السيولة • المخزون • الأصول الثابتة)</span>
                   <span class="num" id="bs-alloc-total" style="color:var(--primary-dark);">0 ل.س</span>
                 </div>
                 <div class="bs-alloc-bar">
                   <div class="bs-seg-cash" id="bs-bar-cash" style="width:0%;"></div>
                   <div class="bs-seg-stock" id="bs-bar-stock" style="width:0%;"></div>
+                  <div class="bs-seg-fixed" id="bs-bar-fixed" style="width:0%;"></div>
                   <div class="bs-seg-rec" id="bs-bar-rec" style="width:0%;"></div>
                 </div>
                 <div class="bs-alloc-legend" id="bs-alloc-legend"></div>
@@ -3292,6 +3294,7 @@
       invoices: [],
       mfgOrders: [],
       vouchers: [],
+      fixedAssetVouchers: [],
       transfers: []
     };
 
@@ -4318,12 +4321,13 @@
           sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(40),
           sb.from('vouchers').select('*').order('id', { ascending: false }).limit(60),
           sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40),
-          isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] })
+          isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] }),
+          isAdmin ? sb.from('vouchers').select('*').in('voucher_type', ['asset_buy', 'asset_sell']).eq('status', 'posted').order('id', { ascending: true }).limit(1000) : Promise.resolve({ data: [] })
         ];
 
         const [
           resSet, resBr, resCb, resCat, resUnit, resItems, resStock,
-          resParties, resAcc, resInv, resInvItems, resMfg, resVch, resTrf, resProf
+          resParties, resAcc, resInv, resInvItems, resMfg, resVch, resTrf, resProf, resFixedVch
         ] = await Promise.all(queries);
 
         if (resSet.data) state.settings = resSet.data;
@@ -4347,6 +4351,7 @@
         state.vouchers = resVch.data || [];
         state.transfers = resTrf.data || [];
         state.profiles = resProf.data || [];
+        state.fixedAssetVouchers = resFixedVch?.data || [];
 
         updateConnBadge(true);
         renderHeaderAndSelectors();
@@ -6676,6 +6681,44 @@
         else openingReceivablesSyp += obSyp;
       }
 
+      // Fixed Assets (Group 1: asset_buy minus asset_sell, cumulative up to dateTo)
+      const fixedAccMap = new Map(state.accounts.filter(a => Number(a.group_no) === 1).map(a => [Number(a.id), a]));
+      const seenFixedVchIds = new Set();
+      const allFixedVchs = [];
+      for (const v of [...(state.fixedAssetVouchers || []), ...(state.vouchers || [])]) {
+        if (!v || v.status !== 'posted' || seenFixedVchIds.has(v.id)) continue;
+        const isFixedVch = v.voucher_type === 'asset_buy'
+          || v.voucher_type === 'asset_sell'
+          || (v.account_id && fixedAccMap.has(Number(v.account_id)));
+        if (!isFixedVch) continue;
+        seenFixedVchIds.add(v.id);
+        if (!inBranch(v.branch_id)) continue;
+        const vDate = (v.created_at || v.posted_at || '').slice(0, 10);
+        if (dateTo && vDate && vDate > dateTo) continue;
+        allFixedVchs.push(v);
+      }
+
+      const fixedByAcc = new Map();
+      for (const v of allFixedVchs) {
+        const accId = Number(v.account_id || 0);
+        const accObj = fixedAccMap.get(accId);
+        const label = accObj ? `[${accObj.code}] ${accObj.name}` : 'أصول ثابتة أخرى';
+        const sortCode = accObj ? String(accObj.code || '') : '9999';
+        const rawAmt = Number(v.amount || 0);
+        const evalAmt = bsCurr === 'SYP'
+          ? (v.currency === 'USD' ? roundSyp(rawAmt * rate) : rawAmt)
+          : (v.currency === 'SYP' ? (rawAmt / rate) : rawAmt);
+        const isDisposal = v.voucher_type === 'asset_sell' || v.voucher_type === 'receipt' || v.voucher_type === 'revenue';
+        const signedAmt = isDisposal ? -evalAmt : evalAmt;
+        const cur = fixedByAcc.get(label) || { label, sortCode, value: 0 };
+        cur.value += signedAmt;
+        fixedByAcc.set(label, cur);
+      }
+      const fixedAssetEntries = [...fixedByAcc.values()]
+        .filter(x => Math.abs(x.value) >= (bsCurr === 'SYP' ? 1 : 0.01))
+        .sort((a, b) => a.sortCode.localeCompare(b.sortCode, 'en'));
+      const fixedTotal = fixedAssetEntries.reduce((s, r) => s + r.value, 0);
+
       const assetsColHdr = document.getElementById('bs-assets-col-hdr');
       const liabColHdr = document.getElementById('bs-liab-col-hdr');
       const assetsBody = document.getElementById('bs-assets-body');
@@ -6720,7 +6763,7 @@
         stockLbl = 'تقييم المخزون بالمتوسط المرجّح';
       }
 
-      const bsTotalVal = cashTotal + stockVal + recVal;
+      const bsTotalVal = cashTotal + stockVal + fixedTotal + recVal;
       capitalVal = bsTotalVal - payVal - profitVal;
       const equityTotal = capitalVal + profitVal;
 
@@ -6730,6 +6773,7 @@
       const bsAlloc = {
         cashVal: cashTotal, cashPct: clampPosPct(cashTotal),
         stockVal, stockPct: clampPosPct(stockVal),
+        fixedVal: fixedTotal, fixedPct: clampPosPct(fixedTotal),
         recVal, recPct: clampPosPct(recVal)
       };
 
@@ -6752,6 +6796,14 @@
           ]
         }
       ];
+      if (fixedAssetEntries.length > 0) {
+        bsAssetsSections.push({
+          title: '🏢 الأصول الثابتة',
+          total: fixedTotal,
+          pct: calcBsPct(fixedTotal),
+          rows: fixedAssetEntries.map(r => ({ label: r.label, value: r.value, pct: calcBsPct(r.value) }))
+        });
+      }
       if (recVal > 0) {
         bsAssetsSections.push({
           title: '📋 الذمم المدينة',
@@ -6791,18 +6843,23 @@
       const allocTotEl = document.getElementById('bs-alloc-total');
       const barCash = document.getElementById('bs-bar-cash');
       const barStock = document.getElementById('bs-bar-stock');
+      const barFixed = document.getElementById('bs-bar-fixed');
       const barRec = document.getElementById('bs-bar-rec');
       const allocLeg = document.getElementById('bs-alloc-legend');
 
       if (allocTotEl) allocTotEl.textContent = fmtBs(bsTotalVal);
       if (barCash) barCash.style.width = `${bsAlloc.cashPct}%`;
       if (barStock) barStock.style.width = `${bsAlloc.stockPct}%`;
+      if (barFixed) barFixed.style.width = `${bsAlloc.fixedPct}%`;
       if (barRec) barRec.style.width = `${bsAlloc.recPct}%`;
       if (allocLeg) {
         const legItems = [
           `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#15803d;"></span>السيولة: <strong class="num">${bsAlloc.cashPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.cashVal)})</span></span>`,
           `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0f766e;"></span>المخزون: <strong class="num">${bsAlloc.stockPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.stockVal)})</span></span>`
         ];
+        if (bsAlloc.fixedVal > 0) {
+          legItems.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0284c7;"></span>الأصول الثابتة: <strong class="num">${bsAlloc.fixedPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.fixedVal)})</span></span>`);
+        }
         if (bsAlloc.recVal > 0) {
           legItems.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#d97706;"></span>الذمم: <strong class="num">${bsAlloc.recPct}%</strong> <span class="text-xs text-muted num">(${fmtBs(bsAlloc.recVal)})</span></span>`);
         }
@@ -7389,7 +7446,7 @@
     }
     .meta-lbl { color: #4b6b66; font-weight: 600; }
     .summary-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px;
     }
     .sum-box {
       background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; text-align: center;
@@ -8385,15 +8442,20 @@
           </div>
         `;
 
-        const alloc = snap.bsAlloc || { cashPct: 0, stockPct: 0 };
+        const alloc = snap.bsAlloc || { cashPct: 0, stockPct: 0, fixedPct: 0, fixedVal: 0 };
+        const bsPdfBoxes = [
+          { label: `السيولة النقدية (${alloc.cashPct}%)`, value: fmtVal(alloc.cashVal || 0), num: true },
+          { label: `تقييم المخزون (${alloc.stockPct}%)`, value: fmtVal(alloc.stockVal || 0), num: true }
+        ];
+        if ((alloc.fixedVal || 0) > 0) {
+          bsPdfBoxes.push({ label: `الأصول الثابتة (${alloc.fixedPct}%)`, value: fmtVal(alloc.fixedVal || 0), num: true });
+        }
+        bsPdfBoxes.push({ label: 'إجمالي الميزانية (متوازنة ✓)', value: snap.bsTotalFormatted, num: true, accent: true });
+
         openStyledPrintPdf({
           reportTitle: `قائمة الميزانية المبسطة — المركز المالي (${snap.bsCurr})`,
           metaItems: [...commonMeta, { label: 'عملة التقييم', value: snap.bsCurr }],
-          summaryBoxes: [
-            { label: `السيولة النقدية (${alloc.cashPct}%)`, value: fmtVal(alloc.cashVal || 0), num: true },
-            { label: `تقييم المخزون (${alloc.stockPct}%)`, value: fmtVal(alloc.stockVal || 0), num: true },
-            { label: 'إجمالي الميزانية (متوازنة ✓)', value: snap.bsTotalFormatted, num: true, accent: true }
-          ],
+          summaryBoxes: bsPdfBoxes,
           customBodyHtml: tAccountHtml,
           footerNote: 'قائمة المركز المالي المبسطة (بصيغة حرف T) صادرة عن ' + getCompanyName() + '.'
         });
